@@ -1,0 +1,23 @@
+{
+  "image_selector_title": "Elige una imagen",
+  "image_selector_title_multiple": "Elige imágenes",
+  "image_selector_search_placeholder": "Buscar imágenes por título",
+  "image_selector_search": "Buscar",
+  "image_selector_selected": "Imágenes seleccionadas",
+  "image_selector_clear": "Quitar las imágenes seleccionadas",
+  "image_selector_choose": "Elegir",
+  "image_selector_cancel": "Cancelar",
+  "image_selector_empty": "No se encontraron imágenes",
+  "image_selector_load_error": "No se pudieron cargar las imágenes.",
+  "image_selector_retry": "Reintentar",
+  "image_selector_loading": "Cargando imágenes…",
+  "image_selector_select": "Seleccionar imagen",
+  "image_selector_enlarge_hint": "Haz doble clic para ampliar",
+  "image_input_label": "Foto",
+  "image_input_enlarge": "Ampliar la imagen",
+  "image_input_edit": "Cambiar la imagen",
+  "image_input_previous": "Imagen anterior",
+  "image_input_next": "Imagen siguiente",
+  "clear_selection": "Borrar la selección",
+  "select_image": "Seleccionar una imagen"
+}

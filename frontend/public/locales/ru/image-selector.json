@@ -1,0 +1,23 @@
+{
+  "image_selector_title": "Выбор изображения",
+  "image_selector_title_multiple": "Выбор изображений",
+  "image_selector_search_placeholder": "Поиск изображений по названию",
+  "image_selector_search": "Поиск",
+  "image_selector_selected": "Выбранные изображения",
+  "image_selector_clear": "Очистить выбранные изображения",
+  "image_selector_choose": "Выбрать",
+  "image_selector_cancel": "Отмена",
+  "image_selector_empty": "Изображения не найдены",
+  "image_selector_load_error": "Не удалось загрузить изображения.",
+  "image_selector_retry": "Повторить",
+  "image_selector_loading": "Загрузка изображений…",
+  "image_selector_select": "Выбрать изображение",
+  "image_selector_enlarge_hint": "Двойной щелчок — увеличить",
+  "image_input_label": "Фото",
+  "image_input_enlarge": "Увеличить изображение",
+  "image_input_edit": "Изменить изображение",
+  "image_input_previous": "Предыдущее изображение",
+  "image_input_next": "Следующее изображение",
+  "clear_selection": "Сбросить выбор",
+  "select_image": "Выбрать изображение"
+}

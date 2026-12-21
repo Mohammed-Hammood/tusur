@@ -1,0 +1,12 @@
+{
+    "question": "What was your experience?",
+    "thanks": "Thanks for the feedback",
+    "submit": "Submit",
+    "submitting": "Sending…",
+    "error": "Could not send your feedback. Please try again.",
+    "awful": "Awful",
+    "bad": "Bad",
+    "ok": "Ok",
+    "good": "Good",
+    "amazing": "Amazing"
+}

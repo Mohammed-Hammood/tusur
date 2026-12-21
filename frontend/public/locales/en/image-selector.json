@@ -1,0 +1,23 @@
+{
+  "image_selector_title": "Choose an image",
+  "image_selector_title_multiple": "Choose images",
+  "image_selector_search_placeholder": "Search images by title",
+  "image_selector_search": "Search",
+  "image_selector_selected": "Selected images",
+  "image_selector_clear": "Clear selected images",
+  "image_selector_choose": "Choose",
+  "image_selector_cancel": "Cancel",
+  "image_selector_empty": "No images found",
+  "image_selector_load_error": "Could not load the images.",
+  "image_selector_retry": "Try again",
+  "image_selector_loading": "Loading images…",
+  "image_selector_select": "Select image",
+  "image_selector_enlarge_hint": "Double click to enlarge",
+  "image_input_label": "Photo",
+  "image_input_enlarge": "Enlarge image",
+  "image_input_edit": "Change image",
+  "image_input_previous": "Previous image",
+  "image_input_next": "Next image",
+  "clear_selection": "Clear the selection",
+  "select_image": "Select an image"
+}

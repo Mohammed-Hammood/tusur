@@ -1,0 +1,23 @@
+{
+  "image_selector_title": "اختيار صورة",
+  "image_selector_title_multiple": "اختيار الصور",
+  "image_selector_search_placeholder": "البحث عن الصور حسب العنوان",
+  "image_selector_search": "بحث",
+  "image_selector_selected": "الصور المحددة",
+  "image_selector_clear": "مسح الصور المحددة",
+  "image_selector_choose": "اختيار",
+  "image_selector_cancel": "إلغاء",
+  "image_selector_empty": "لم يتم العثور على صور",
+  "image_selector_load_error": "تعذّر تحميل الصور.",
+  "image_selector_retry": "حاول مرة أخرى",
+  "image_selector_loading": "جارٍ تحميل الصور…",
+  "image_selector_select": "اختيار الصورة",
+  "image_selector_enlarge_hint": "انقر مرتين للتكبير",
+  "image_input_label": "صورة",
+  "image_input_enlarge": "تكبير الصورة",
+  "image_input_edit": "تغيير الصورة",
+  "image_input_previous": "الصورة السابقة",
+  "image_input_next": "الصورة التالية",
+  "clear_selection": "مسح التحديد",
+  "select_image": "اختر صورة"
+}

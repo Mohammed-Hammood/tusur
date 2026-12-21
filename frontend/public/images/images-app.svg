@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0369a1"/><stop offset="1" stop-color="#db2777"/>
+    </linearGradient>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#7dd3fc"/><stop offset="1" stop-color="#e0f2fe"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="360" fill="url(#bg)"/>
+  <!-- back photos -->
+  <g transform="rotate(-12 250 180)">
+    <rect x="150" y="80" width="200" height="160" rx="10" fill="#ffffff"/>
+    <rect x="162" y="92" width="176" height="114" rx="6" fill="#fde68a"/>
+    <circle cx="250" cy="150" r="30" fill="#f97316"/>
+  </g>
+  <g transform="rotate(10 400 180)">
+    <rect x="300" y="80" width="200" height="160" rx="10" fill="#ffffff"/>
+    <rect x="312" y="92" width="176" height="114" rx="6" fill="#bbf7d0"/>
+    <path d="M330 206c20-40 40-60 60-60s40 20 60 60z" fill="#16a34a"/>
+  </g>
+  <!-- front photo -->
+  <rect x="210" y="70" width="220" height="220" rx="12" fill="#ffffff"/>
+  <rect x="224" y="84" width="192" height="160" rx="8" fill="url(#sky)"/>
+  <circle cx="380" cy="118" r="18" fill="#fbbf24"/>
+  <path d="M224 244l60-74l40 46l26-28l66 56z" fill="#0f766e"/>
+  <path d="M224 244l60-74l20 24l-36 50z" fill="#115e59"/>
+  <rect x="250" y="258" width="140" height="10" rx="5" fill="#e2e8f0"/>
+</svg>

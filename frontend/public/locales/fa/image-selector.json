@@ -1,0 +1,23 @@
+{
+  "image_selector_title": "انتخاب تصویر",
+  "image_selector_title_multiple": "انتخاب تصاویر",
+  "image_selector_search_placeholder": "جستجوی تصاویر بر اساس عنوان",
+  "image_selector_search": "جستجو",
+  "image_selector_selected": "تصاویر انتخاب‌شده",
+  "image_selector_clear": "پاک کردن تصاویر انتخاب‌شده",
+  "image_selector_choose": "انتخاب",
+  "image_selector_cancel": "انصراف",
+  "image_selector_empty": "تصویری پیدا نشد",
+  "image_selector_load_error": "بارگذاری تصاویر انجام نشد.",
+  "image_selector_retry": "تلاش دوباره",
+  "image_selector_loading": "در حال بارگذاری تصاویر…",
+  "image_selector_select": "انتخاب تصویر",
+  "image_selector_enlarge_hint": "برای بزرگ‌نمایی دو بار کلیک کنید",
+  "image_input_label": "عکس",
+  "image_input_enlarge": "بزرگ‌نمایی تصویر",
+  "image_input_edit": "تغییر تصویر",
+  "image_input_previous": "تصویر قبلی",
+  "image_input_next": "تصویر بعدی",
+  "clear_selection": "پاک کردن انتخاب",
+  "select_image": "انتخاب تصویر"
+}
