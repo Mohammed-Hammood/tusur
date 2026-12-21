@@ -73,10 +73,10 @@ jobs:
           context: backend
           push: true
           tags: |
-            ghcr.io/${{ steps.names.outputs.owner }}/wot-tusur-api:${{ github.sha }}
-            ghcr.io/${{ steps.names.outputs.owner }}/wot-tusur-api:main
-          cache-from: type=gha,scope=wot-tusur-api
-          cache-to: type=gha,scope=wot-tusur-api,mode=max
+            ghcr.io/${{ steps.names.outputs.owner }}/wt-api:${{ github.sha }}
+            ghcr.io/${{ steps.names.outputs.owner }}/wt-api:main
+          cache-from: type=gha,scope=wt-api
+          cache-to: type=gha,scope=wt-api,mode=max
       - uses: docker/build-push-action@v6
         with:
           context: frontend
@@ -85,16 +85,16 @@ jobs:
           build-args: |
             NEXT_PUBLIC_BACKEND_API_URL=https://tusur-api.worldoftechnology.net/api
           tags: |
-            ghcr.io/${{ steps.names.outputs.owner }}/wot-tusur-frontend:${{ github.sha }}
-            ghcr.io/${{ steps.names.outputs.owner }}/wot-tusur-frontend:main
-          cache-from: type=gha,scope=wot-tusur-frontend
-          cache-to: type=gha,scope=wot-tusur-frontend,mode=max
+            ghcr.io/${{ steps.names.outputs.owner }}/wt-frontend:${{ github.sha }}
+            ghcr.io/${{ steps.names.outputs.owner }}/wt-frontend:main
+          cache-from: type=gha,scope=wt-frontend
+          cache-to: type=gha,scope=wt-frontend,mode=max
 
   deploy:
     runs-on: ubuntu-latest
     needs: [publish]
     # one deploy at a time; a newer push waits for the running one
-    concurrency: deploy-tusur
+    concurrency: deploy-wt
     permissions:
       contents: read
       packages: read
@@ -107,7 +107,7 @@ jobs:
           username: ${{ secrets.TUSUR_SSH_USER }}
           key: ${{ secrets.TUSUR_SSH_KEY }}
           source: deploy/compose.yaml,deploy/Caddyfile
-          target: /opt/wot-tusur
+          target: /opt/wt
           strip_components: 1
       - name: Pull the new images and restart
         uses: appleboy/ssh-action@v1.2.0
@@ -122,8 +122,8 @@ jobs:
           envs: IMAGE_TAG,GHCR_USER,GHCR_TOKEN
           script: |
             set -e
-            cd /opt/wot-tusur
-            test -f .env || { echo "Missing /opt/wot-tusur/.env: copy deploy/env.example and fill it in"; exit 1; }
+            cd /opt/wt
+            test -f .env || { echo "Missing /opt/wt/.env: copy deploy/env.example and fill it in"; exit 1; }
             echo "$GHCR_TOKEN" | docker login ghcr.io -u "$GHCR_USER" --password-stdin
             export IMAGE_TAG
             docker compose pull --quiet
