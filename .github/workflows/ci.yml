@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [course-project]
+    branches: [main]
   pull_request:
 
 jobs:
@@ -47,11 +47,11 @@ jobs:
       - uses: actions/checkout@v4
       - run: docker compose build
 
-  # ---------------------------------------------------------------- course-project: deploy to timeweb.cloud
-  # A push to course-project that passes the tests builds both images, pushes them to GitHub's registry
+  # ---------------------------------------------------------------- deploy to the Beget VPS
+  # A push to main that passes the tests builds both images, pushes them to GitHub's registry
   # (ghcr.io) and starts them on the server with deploy/compose.yaml. Setup: deploy/README.md.
   publish:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/course-project'
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     needs: [backend, frontend]
     permissions:
@@ -74,7 +74,7 @@ jobs:
           push: true
           tags: |
             ghcr.io/${{ steps.names.outputs.owner }}/wot-tusur-api:${{ github.sha }}
-            ghcr.io/${{ steps.names.outputs.owner }}/wot-tusur-api:course-project
+            ghcr.io/${{ steps.names.outputs.owner }}/wot-tusur-api:main
           cache-from: type=gha,scope=wot-tusur-api
           cache-to: type=gha,scope=wot-tusur-api,mode=max
       - uses: docker/build-push-action@v6
@@ -83,10 +83,10 @@ jobs:
           push: true
           # baked into the browser bundle
           build-args: |
-            NEXT_PUBLIC_BACKEND_API_URL=https://tusur.api.worldoftechnology.net/api
+            NEXT_PUBLIC_BACKEND_API_URL=https://tusur-api.worldoftechnology.net/api
           tags: |
             ghcr.io/${{ steps.names.outputs.owner }}/wot-tusur-frontend:${{ github.sha }}
-            ghcr.io/${{ steps.names.outputs.owner }}/wot-tusur-frontend:course-project
+            ghcr.io/${{ steps.names.outputs.owner }}/wot-tusur-frontend:main
           cache-from: type=gha,scope=wot-tusur-frontend
           cache-to: type=gha,scope=wot-tusur-frontend,mode=max
 
