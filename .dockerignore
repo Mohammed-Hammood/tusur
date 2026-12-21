@@ -30,8 +30,11 @@
 **/obj
 **/secrets.dev.yaml
 **/values.dev.yaml
-**/f_env
-**/env
-
+**/backend/assets
+**/backend/static
+**/.cache
+**/charts
+**/build
+**/dist
 LICENSE
 README.md

@@ -1,0 +1,14 @@
+Django>=5.2,<5.3
+djangorestframework>=3.16,<4
+drf-spectacular>=0.28
+channels>=4.3,<5
+channels-redis>=4.3,<5
+daphne>=4.2,<5
+redis>=5
+django-environ>=0.12
+django-cors-headers>=4.6
+psycopg[binary]>=3.2
+markdown>=3.7
+nh3>=0.3
+pillow>=11
+whitenoise>=6.8

@@ -1,0 +1,97 @@
+name: world_of_technology
+
+# The whole site: nginx -> Next.js (frontend/) and Django (backend/), with PostgreSQL and Redis.
+#   docker compose up --build
+# Then open http://localhost:8080 (API at /api, OpenAPI schema at /api/openapi.json).
+# backend/.env (optional) is loaded for the secrets (email, image APIs); the addresses below override it.
+
+services:
+    nginx:
+        image: nginx:1.27-alpine
+        ports:
+            - ${WEB_PORT:-8080}:80
+        volumes:
+            - ./nginx/compose.conf:/etc/nginx/conf.d/default.conf:ro
+        depends_on:
+            - api
+            - frontend
+        restart: unless-stopped
+
+    frontend:
+        build:
+            context: ./frontend
+            args:
+                # What the browser calls: same origin, through nginx.
+                NEXT_PUBLIC_BACKEND_API_URL: ${PUBLIC_URL:-http://localhost:8080}/api
+        environment:
+            # What server-side rendering calls: straight to the API container.
+            API_URL: http://api:8000/api
+            PUBLIC_SITE_URL: ${PUBLIC_URL:-http://localhost:8080}
+        depends_on:
+            - api
+        restart: unless-stopped
+
+    api:
+        build:
+            context: ./backend
+        env_file:
+            - path: ./backend/.env
+              required: false
+        environment:
+            DATABASE_URL: postgres://postgres:postgres@db:5432/postgres
+            REDIS_URL: redis://redis:6379/0
+            SECRET_KEY: ${SECRET_KEY:-change-me-local-compose-only}
+            ALLOWED_HOSTS: localhost,127.0.0.1,api
+            FRONTEND_URL: ${PUBLIC_URL:-http://localhost:8080}
+            CSRF_TRUSTED_ORIGINS: ${PUBLIC_URL:-http://localhost:8080}
+            # The browser's origin: also the only one allowed to open the notifications websocket.
+            CORS_ALLOWED_ORIGINS: ${PUBLIC_URL:-http://localhost:8080}
+            API_ORIGIN: ${PUBLIC_URL:-http://localhost:8080}
+            NUM_PROXIES: 1
+            SERVE_MEDIA: "true"
+            # Plain HTTP locally; put TLS in front and turn these back on in production.
+            SECURE_SSL_REDIRECT: "false"
+            SECURE_HSTS_SECONDS: 0
+        volumes:
+            - media:/app/media
+        depends_on:
+            db:
+                condition: service_healthy
+            redis:
+                condition: service_healthy
+        healthcheck:
+            test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health/')"]
+            interval: 10s
+            timeout: 5s
+            retries: 10
+        restart: unless-stopped
+
+    db:
+        image: postgres:16
+        environment:
+            POSTGRES_DB: postgres
+            POSTGRES_PASSWORD: postgres
+        volumes:
+            - postgres_data:/var/lib/postgresql/data
+        healthcheck:
+            test: ["CMD", "pg_isready", "-U", "postgres"]
+            interval: 5s
+            timeout: 5s
+            retries: 10
+        restart: unless-stopped
+
+    redis:
+        image: redis:7
+        volumes:
+            - redis_data:/data
+        healthcheck:
+            test: ["CMD", "redis-cli", "ping"]
+            interval: 5s
+            timeout: 3s
+            retries: 10
+        restart: unless-stopped
+
+volumes:
+    postgres_data:
+    redis_data:
+    media:

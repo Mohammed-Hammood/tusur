@@ -1,0 +1,9 @@
+{
+    "diffEditor.wordWrap": "off",
+    "github.gitAuthentication": false,
+    "cSpell.words": [
+        "queryset"
+    ],
+    "python.terminal.useEnvFile": true,
+    
+}

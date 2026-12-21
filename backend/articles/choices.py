@@ -1,0 +1,63 @@
+"""The categories of an article: only these are accepted by the API (the frontend list is `ArticleCategories`).
+
+Articles have their own list; the shared `core.choices.CATEGORY_CHOICES` is for images.
+"""
+
+ARTICLE_CATEGORY_CHOICES = [
+    ("accounting", "Accounting"),
+    ("agriculture", "Agriculture"),
+    ("anthropology", "Anthropology"),
+    ("archaeology", "Archaeology"),
+    ("architecture", "Architecture"),
+    ("art", "Art"),
+    ("astronomy", "Astronomy"),
+    ("biochemistry", "Biochemistry"),
+    ("biology", "Biology"),
+    ("business", "Business"),
+    ("chemistry", "Chemistry"),
+    ("computer_science", "Computer science"),
+    ("dentistry", "Dentistry"),
+    ("earth_science", "Earth science"),
+    ("ecology", "Ecology"),
+    ("economics", "Economics"),
+    ("education", "Education"),
+    ("engineering", "Engineering"),
+    ("environmental_science", "Environmental science"),
+    ("ethics", "Ethics"),
+    ("finance", "Finance"),
+    ("forestry", "Forestry"),
+    ("genetics", "Genetics"),
+    ("geography", "Geography"),
+    ("geology", "Geology"),
+    ("history", "History"),
+    ("information_science", "Information science"),
+    ("languages", "Languages"),
+    ("law", "Law"),
+    ("linguistics", "Linguistics"),
+    ("literature", "Literature"),
+    ("logic", "Logic"),
+    ("management", "Management"),
+    ("mathematics", "Mathematics"),
+    ("medicine", "Medicine"),
+    ("meteorology", "Meteorology"),
+    ("music", "Music"),
+    ("neuroscience", "Neuroscience"),
+    ("nursing", "Nursing"),
+    ("oceanography", "Oceanography"),
+    ("pharmacy", "Pharmacy"),
+    ("philosophy", "Philosophy"),
+    ("physics", "Physics"),
+    ("political_science", "Political science"),
+    ("psychology", "Psychology"),
+    ("public_health", "Public health"),
+    ("religion", "Religion"),
+    ("sociology", "Sociology"),
+    ("statistics", "Statistics"),
+    ("theology", "Theology"),
+    ("urban_planning", "Urban planning"),
+    ("veterinary_science", "Veterinary science"),
+]
+
+ARTICLE_CATEGORY_VALUES = tuple(value for value, _ in ARTICLE_CATEGORY_CHOICES)
+# The list filter accepts "all" too.
+ARTICLE_CATEGORY_FILTER_VALUES = ("all", *ARTICLE_CATEGORY_VALUES)
