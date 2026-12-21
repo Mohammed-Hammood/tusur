@@ -1,0 +1,103 @@
+name: wt
+
+# Production on one server (Beget VPS): Caddy (HTTPS) -> Next.js and Django, with PostgreSQL and Redis.
+#   https://tusur.worldoftechnology.net       the site (frontend/)
+#   https://tusur-api.worldoftechnology.net   the API and the notifications websocket (backend/)
+# The images are built and pushed by GitHub Actions (.github/workflows/ci.yml); see deploy/README.md.
+# Secrets live next to this file in .env (copy deploy/env.example).
+
+x-domains: &domains
+    FRONTEND_DOMAIN: ${FRONTEND_DOMAIN:-tusur.worldoftechnology.net}
+    API_DOMAIN: ${API_DOMAIN:-tusur-api.worldoftechnology.net}
+
+services:
+    caddy:
+        image: caddy:2
+        ports:
+            - 80:80
+            - 443:443
+            - 443:443/udp
+        environment: *domains
+        volumes:
+            - ./Caddyfile:/etc/caddy/Caddyfile:ro
+            - caddy_data:/data
+            - caddy_config:/config
+        networks:
+            default:
+                # Server-side rendering calls the API by its public address; inside Docker it lands here
+                # directly (no trip through the internet), and the URLs it gets back are the public ones.
+                aliases:
+                    - ${API_DOMAIN:-tusur-api.worldoftechnology.net}
+        depends_on:
+            - api
+            - frontend
+        restart: unless-stopped
+
+    frontend:
+        image: ghcr.io/${IMAGE_OWNER:?set IMAGE_OWNER in .env}/wt-frontend:${IMAGE_TAG:-main}
+        environment:
+            API_URL: https://${API_DOMAIN:-tusur-api.worldoftechnology.net}/api
+            PUBLIC_SITE_URL: https://${FRONTEND_DOMAIN:-tusur.worldoftechnology.net}
+        depends_on:
+            - api
+        restart: unless-stopped
+
+    api:
+        image: ghcr.io/${IMAGE_OWNER:?set IMAGE_OWNER in .env}/wt-api:${IMAGE_TAG:-main}
+        env_file: .env
+        environment:
+            DATABASE_URL: postgres://postgres:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}@db:5432/postgres
+            REDIS_URL: redis://redis:6379/0
+            ALLOWED_HOSTS: ${API_DOMAIN:-tusur-api.worldoftechnology.net},localhost
+            FRONTEND_URL: https://${FRONTEND_DOMAIN:-tusur.worldoftechnology.net}
+            CSRF_TRUSTED_ORIGINS: https://${API_DOMAIN:-tusur-api.worldoftechnology.net}
+            API_ORIGIN: https://${API_DOMAIN:-tusur-api.worldoftechnology.net}
+            NUM_PROXIES: 1
+            SERVE_MEDIA: "true"
+        volumes:
+            - media:/app/media
+        depends_on:
+            db:
+                condition: service_healthy
+            redis:
+                condition: service_healthy
+        healthcheck:
+            test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health/')"]
+            interval: 10s
+            timeout: 5s
+            retries: 10
+        restart: unless-stopped
+
+    db:
+        image: postgres:16
+        environment:
+            POSTGRES_DB: postgres
+            POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+        volumes:
+            - postgres_data:/var/lib/postgresql/data
+        healthcheck:
+            test: ["CMD", "pg_isready", "-U", "postgres"]
+            interval: 5s
+            timeout: 5s
+            retries: 10
+        restart: unless-stopped
+
+    # The cache of the public pages and the websocket messages (channel layer).
+    redis:
+        image: redis:7
+        command: ["redis-server", "--appendonly", "yes"]
+        volumes:
+            - redis_data:/data
+        healthcheck:
+            test: ["CMD", "redis-cli", "ping"]
+            interval: 5s
+            timeout: 3s
+            retries: 10
+        restart: unless-stopped
+
+volumes:
+    postgres_data:
+    redis_data:
+    media:
+    caddy_data:
+    caddy_config:

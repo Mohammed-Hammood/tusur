@@ -1,0 +1,17 @@
+# HTTPS certificates (Let's Encrypt) are issued and renewed by Caddy; HTTP is redirected to HTTPS.
+# The domains come from deploy/compose.yaml (FRONTEND_DOMAIN, API_DOMAIN).
+
+{$FRONTEND_DOMAIN} {
+	encode zstd gzip
+	reverse_proxy frontend:3000
+}
+
+# The API, the uploaded images (/media) and the notifications websocket (/api/notifications/ws:
+# Caddy passes websockets through as they are).
+{$API_DOMAIN} {
+	encode zstd gzip
+	request_body {
+		max_size 20MB
+	}
+	reverse_proxy api:8000
+}

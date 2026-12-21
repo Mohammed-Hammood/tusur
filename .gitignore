@@ -4,7 +4,6 @@
 
 # Course materials and data exports with personal data: never commit
 /data/
-/deploy/
 
 # Backend (Django)
 backend/.venv/
