@@ -8,6 +8,7 @@ os.environ.setdefault("DEBUG", "False")
 os.environ.setdefault("SECURE_SSL_REDIRECT", "False")
 os.environ.setdefault("REDIS_URL", "")
 os.environ.setdefault("EMAIL_HOST", "")
+os.environ.setdefault("RESEND_API_KEY", "")
 
 from .settings import *  # noqa: E402,F403
 

@@ -165,9 +165,13 @@ SERVE_MEDIA = env.bool("SERVE_MEDIA", default=False)
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
-# Email. Without EMAIL_HOST the emails are printed to the console.
+# Email: through the API of Resend (RESEND_API_KEY) or an SMTP server (EMAIL_HOST).
+# With neither the emails are only printed to the console (the log), never sent.
+RESEND_API_KEY = env("RESEND_API_KEY", default="").strip()
 EMAIL_HOST = env("EMAIL_HOST", default="")
-if EMAIL_HOST:
+if RESEND_API_KEY:
+    EMAIL_BACKEND = "core.email.ResendBackend"
+elif EMAIL_HOST:
     EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
     EMAIL_HOST_USER = env("EMAIL_HOST_USER", default="")
     EMAIL_HOST_PASSWORD = env("EMAIL_HOST_PASSWORD", default="")
@@ -176,7 +180,7 @@ if EMAIL_HOST:
     EMAIL_TIMEOUT = 10
 else:
     EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
-DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL", default="World of Technology <no-reply@worldoftechnology.app>")
+DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL", default="World of Technology <no-reply@worldoftechnology.net>")
 
 REST_FRAMEWORK = {
     "DEFAULT_AUTHENTICATION_CLASSES": ["core.auth.TokenAuthentication"],
