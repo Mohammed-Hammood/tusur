@@ -1,7 +1,6 @@
 """
 [r]
 Settings for the World of Technology API.
-
 everything that differs between machines comes from the environment (or a `.env` file next to
 manage.py, see `.env.example`). With no environment at all we get a working dev setup:
     DEBUG on,
