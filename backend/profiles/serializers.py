@@ -37,6 +37,7 @@ class MyProfileSerializer(ProfileSerializer):
     """The logged in user's own profile, with the private fields."""
 
     email = serializers.EmailField(source="user.email")
+    is_email_verified = serializers.BooleanField(source="user.is_email_verified")
     is_staff = serializers.BooleanField(source="user.is_staff")
     is_superuser = serializers.BooleanField(source="user.is_superuser")
     gender = serializers.CharField()

@@ -115,5 +115,17 @@
     "settings_saved": "تم الحفظ",
     "settings_address_description": "عنوان صفحة ملفك الشخصي (users/عنوانك).",
     "settings_email_description": "بريدك الإلكتروني لا يراه أحد غيرك. تغييره يتطلب كلمة المرور.",
-    "back_to_profile": "العودة إلى ملفي الشخصي"
+    "back_to_profile": "العودة إلى ملفي الشخصي",
+    "email_verified": "موثَّق",
+    "email_not_verified": "غير موثَّق",
+    "verify_email": "وثِّق بريدك الإلكتروني",
+    "verification_code_label": "رمز التحقق",
+    "verification_code_placeholder": "أدخل الرمز",
+    "verification_code_length": "يتكون الرمز من {{length}} أرقام.",
+    "verification_verify": "تحقق",
+    "verification_resend": "إعادة إرسال الرمز",
+    "verification_resend_in": "إعادة الإرسال بعد {{seconds}} ث",
+    "verification_code_sent": "تم إرسال رمز جديد إلى بريدك الإلكتروني.",
+    "verification_done": "تم تأكيد بريدك الإلكتروني",
+    "verification_sent_to": "أدخل الرمز الذي أرسلناه إلى {{email}}. لم يصلك الرمز؟ أعد إرساله."
 }

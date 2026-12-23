@@ -3,7 +3,7 @@ import { toProfile, type BackendMyProfileT } from "@/shared/api/backend"
 import { Endpoints } from "@/shared/constants"
 import type { ProfileTypes } from "@/shared/types"
 
-export type CurrentUserT = { profile: ProfileTypes }
+export type CurrentUserT = { profile: ProfileTypes; emailVerified: boolean }
 
 /**
  * The profile of the logged in user, from the new API (GET /profiles/me), in the frontend's shape.
@@ -15,5 +15,5 @@ export async function fetchCurrentUser(
     { apiURL = Endpoints.apiURL, ...init }: { apiURL?: string; signal?: AbortSignal; cache?: RequestCache } = {},
 ): Promise<CurrentUserT> {
     const me = await request<BackendMyProfileT>(`${apiURL}/profiles/me`, { token, ...init })
-    return { profile: toProfile(me) }
+    return { profile: toProfile(me), emailVerified: me.is_email_verified }
 }

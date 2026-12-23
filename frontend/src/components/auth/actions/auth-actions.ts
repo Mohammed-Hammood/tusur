@@ -3,11 +3,12 @@ import { toProfile, type BackendAuthT } from "@/shared/api/backend";
 import type { ProfileTypes } from "@/shared/types";
 
 /** What login and register give to `useAuth().login`. */
-export type AuthResultT = { token: string; profile: ProfileTypes };
+export type AuthResultT = { token: string; profile: ProfileTypes; email_verified: boolean };
 
 const toAuthResult = ({ token, profile }: BackendAuthT): AuthResultT => ({
     token,
     profile: toProfile(profile),
+    email_verified: profile.is_email_verified,
 });
 
 const post = (url: string, data: object) =>

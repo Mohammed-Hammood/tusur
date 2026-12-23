@@ -9,7 +9,7 @@ export const useAuth = () => {
   const storeLogin = state.login;
 
   // the store saves the token in the cookie
-  const login = useCallback((data: { profile: ProfileTypes; token?: string }) => {
+  const login = useCallback((data: { profile: ProfileTypes; token?: string; email_verified?: boolean }) => {
     storeLogin(data);
   }, [storeLogin]);
 
@@ -17,6 +17,7 @@ export const useAuth = () => {
     token: state.token,
     isAuthenticated: state.isAuthenticated,
     isLoading: state.isLoading,
+    emailVerified: state.emailVerified,
     isAdmin: state.isAdmin,
     profile: state.profile,
     login,

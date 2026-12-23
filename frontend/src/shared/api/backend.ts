@@ -43,6 +43,7 @@ export type BackendMyProfileT = {
     settings: Record<string, unknown>;
     created_at: string;
     email: string;
+    is_email_verified: boolean;
     is_staff: boolean;
     is_superuser: boolean;
     gender: string;

@@ -17,18 +17,23 @@ function setCookie(value: string, expires: number = 31605000000) {
 export type InitialAuthT = {
   token: string | null;
   profile?: ProfileTypes;
+  emailVerified?: boolean;
   /** The server could not check the token (API unreachable): the browser checks it (useSession). */
   checking?: boolean;
 };
 
 interface AuthStore extends AuthenticationTypes {
+  /** Without `email_verified` the store keeps what it knew (a profile change does not verify anything). */
   login: (payload: {
     profile: ProfileTypes;
+    email_verified?: boolean;
     token?: string;
   }) => void;
   logout: () => void;
+  setEmailVerification: (value: boolean) => void;
   setUser: (payload: {
     profile: ProfileTypes;
+    email_verified?: boolean;
     token?: string;
   }) => void;
   setAuthenticating: (value: boolean) => void;
@@ -39,19 +44,21 @@ interface AuthStore extends AuthenticationTypes {
  * server loaded (`InitialAuthT`), so the first render is already logged in and identical on both sides.
  * A module-level store would be shared by every request on the server.
  */
-export const createAuthStore = ({ token, profile, checking }: InitialAuthT) =>
+export const createAuthStore = ({ token, profile, emailVerified, checking }: InitialAuthT) =>
   createStore<AuthStore>((set) => ({
     token,
     isAuthenticated: !!profile,
     isLoading: !!checking,
+    emailVerified: emailVerified ?? false,
     isAdmin: profile?.user.is_staff ?? false,
     profile,
 
-    login({ profile, token }) {
+    login({ profile, email_verified, token }) {
       set({
         isAuthenticated: true,
         isLoading: false,
         profile,
+        ...(email_verified !== undefined ? { emailVerified: email_verified } : {}),
         isAdmin: profile.user.is_staff,
         ...(token ? { token } : {}),
       });
@@ -65,13 +72,19 @@ export const createAuthStore = ({ token, profile, checking }: InitialAuthT) =>
         isLoading: false,
         profile: undefined,
         isAuthenticated: false,
+        emailVerified: false,
         isAdmin: false,
       });
     },
 
-    setUser({ profile, token }) {
+    setEmailVerification(emailVerified) {
+      set({ emailVerified });
+    },
+
+    setUser({ profile, email_verified, token }) {
       set({
         profile,
+        ...(email_verified !== undefined ? { emailVerified: email_verified } : {}),
         isAuthenticated: true,
         isLoading: false,
         isAdmin: profile.user.is_staff,

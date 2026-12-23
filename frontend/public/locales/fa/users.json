@@ -115,5 +115,17 @@
     "settings_saved": "ذخیره شد",
     "settings_address_description": "نشانی صفحهٔ پروفایل شما (users/نشانی-شما).",
     "settings_email_description": "ایمیل شما را فقط خودتان می‌بینید. تغییر آن گذرواژه را می‌خواهد.",
-    "back_to_profile": "بازگشت به پروفایل من"
+    "back_to_profile": "بازگشت به پروفایل من",
+    "email_verified": "تأییدشده",
+    "email_not_verified": "تأییدنشده",
+    "verify_email": "ایمیل خود را تأیید کنید",
+    "verification_code_label": "کد تأیید",
+    "verification_code_placeholder": "کد را وارد کنید",
+    "verification_code_length": "کد {{length}} رقم دارد.",
+    "verification_verify": "تأیید",
+    "verification_resend": "ارسال دوباره کد",
+    "verification_resend_in": "ارسال مجدد تا {{seconds}} ثانیه دیگر",
+    "verification_code_sent": "کد جدید به ایمیل شما ارسال شد.",
+    "verification_done": "ایمیل شما تأیید شد",
+    "verification_sent_to": "کدی را که به {{email}} فرستادیم وارد کنید. کدی نرسید؟ دوباره بفرستید."
 }

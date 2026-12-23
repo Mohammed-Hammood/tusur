@@ -22,6 +22,10 @@ class AuthSerializer(serializers.Serializer):
     profile = MyProfileSerializer()
 
 
+class CodeSerializer(serializers.Serializer):
+    code = serializers.CharField(min_length=6, max_length=6)
+
+
 class EmailChangeSerializer(serializers.Serializer):
     email = serializers.EmailField()
     password = serializers.CharField(max_length=128, trim_whitespace=False)

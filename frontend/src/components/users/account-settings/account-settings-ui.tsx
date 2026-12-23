@@ -12,7 +12,7 @@ import {
     RiMailLine,
     RiUserLine,
 } from "react-icons/ri"
-import { Button, Card } from "@/components/shared/shadcn-ui"
+import { Badge, Button, Card } from "@/components/shared/shadcn-ui"
 import { SideCard, SideColumn, SideLayout } from "@/components/shared/side-card"
 import { AppRoutes } from "@/shared/routes"
 import type { ProfileTypes } from "@/shared/types"
@@ -20,6 +20,7 @@ import { cn } from "@/shared/lib"
 import { GeneralForm } from "./general-form"
 import { AddressForm } from "./address-form"
 import { EmailForm } from "./email-form"
+import { EmailVerificationForm } from "./email-verification-form"
 import { PasswordForm } from "./password-form"
 import { DeleteAccountForm } from "./delete-account-form"
 
@@ -45,7 +46,7 @@ function Section({ id, title, icon, description, danger, children }: SectionT & 
  * profile, the email, the password and the deletion of the account. Private things (the email) are shown only here.
  * Texts live in users.json.
  */
-export function AccountSettings({ profile }: { profile: ProfileTypes }) {
+export function AccountSettings({ profile, emailVerified }: { profile: ProfileTypes; emailVerified: boolean }) {
     const { t, i18n } = useTranslation("users")
     const router = useRouter()
     // a new key resets the password form after "Done"
@@ -101,7 +102,11 @@ export function AccountSettings({ profile }: { profile: ProfileTypes }) {
                 <Section {...email} description={t("settings_email_description")}>
                     <div className="flex flex-wrap items-center gap-2 text-sm">
                         <span dir="ltr" className="font-medium">{profile.user.email}</span>
+                        {emailVerified
+                            ? <Badge variant="secondary">{t("email_verified")}</Badge>
+                            : <Badge variant="destructive">{t("email_not_verified")}</Badge>}
                     </div>
+                    {!emailVerified && <EmailVerificationForm email={profile.user.email} />}
                     <EmailForm profile={profile} onClose={saved} />
                 </Section>
 

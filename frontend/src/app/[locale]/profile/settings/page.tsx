@@ -7,14 +7,14 @@ import { AppRoutes } from "@/shared/routes"
 
 /** The account settings of the logged in user (names, address, email, password, deletion). */
 export default function ProfileSettingsPage() {
-    const { profile, isLoading, isAuthenticated } = useAuth()
+    const { profile, isLoading, isAuthenticated, emailVerified } = useAuth()
 
     if (!isAuthenticated || isLoading || !profile) return <LoginRequired position="relative" />
 
     return (
         <main className="flex flex-col gap-2.5">
             <PathBar subPaths={[{ title: "my_profile", path: AppRoutes.myProfile }, { title: "profile_settings", path: "" }]} />
-            <AccountSettings profile={profile} />
+            <AccountSettings profile={profile} emailVerified={emailVerified} />
         </main>
     )
 }

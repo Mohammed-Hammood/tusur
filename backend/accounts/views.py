@@ -17,6 +17,7 @@ from .emails import send_code
 from .models import AuthToken, OneTimeCode, User
 from .serializers import (
     AuthSerializer,
+    CodeSerializer,
     EmailChangeSerializer,
     LoginSerializer,
     PasswordChangeSerializer,
@@ -55,6 +56,7 @@ class RegisterView(ApiView):
             Profile.objects.filter(user=user).update(
                 first_name=data["first_name"].strip(), last_name=data["last_name"].strip()
             )
+        send_code(user, OneTimeCode.Purpose.VERIFY_EMAIL)
         return Response(_login(request, user), status=status.HTTP_201_CREATED)
 
 
@@ -87,12 +89,40 @@ class LogoutAllView(ApiView):
         return _no_content()
 
 
+class SendVerificationCodeView(ApiView):
+    throttles = {"POST": limit("email", "5/hour")}
+
+    @extend_schema(request=None, responses={204: None})
+    def post(self, request):
+        """Emails a new verification code (the previous one stops working)."""
+        if request.user.is_email_verified:
+            raise ApiError(409, "Your email is already verified.")
+        send_code(request.user, OneTimeCode.Purpose.VERIFY_EMAIL)
+        return _no_content()
+
+
+class VerifyEmailView(ApiView):
+    throttles = {"POST": limit("verify-email", "20/hour")}
+
+    @extend_schema(request=CodeSerializer, responses={204: None})
+    def post(self, request):
+        """Marks the email as verified with the emailed code. Already verified: nothing to do (204)."""
+        code = body(request, CodeSerializer)["code"]
+        user = request.user
+        if not user.is_email_verified:
+            if not OneTimeCode.consume(user, OneTimeCode.Purpose.VERIFY_EMAIL, code):
+                raise ApiError(400, "The code is not correct or has expired.")
+            user.is_email_verified = True
+            user.save(update_fields=["is_email_verified"])
+        return _no_content()
+
+
 class ChangeEmailView(ApiView):
     throttles = {"PUT": limit("email", "5/hour")}
 
     @extend_schema(request=EmailChangeSerializer, responses=MyProfileSerializer)
     def put(self, request):
-        """Changes the email (password required)."""
+        """Changes the email (password required). The new email must be verified again."""
         data = body(request, EmailChangeSerializer)
         user = request.user
         if not user.check_password(data["password"]):
@@ -102,7 +132,9 @@ class ChangeEmailView(ApiView):
             raise ApiError(409, "An account with this email already exists.")
         if email != user.email:
             user.email = email
-            user.save(update_fields=["email"])
+            user.is_email_verified = False
+            user.save(update_fields=["email", "is_email_verified"])
+            send_code(user, OneTimeCode.Purpose.VERIFY_EMAIL)
         return Response(out(MyProfileSerializer, my_profile(user), request))
 
 
@@ -154,7 +186,9 @@ class PasswordResetConfirmView(ApiView):
         if user is None or not OneTimeCode.consume(user, OneTimeCode.Purpose.RESET_PASSWORD, data["code"]):
             raise ApiError(400, "The code is not correct or has expired.")
         user.set_password(data["new_password"])
-        user.save(update_fields=["password"])
+        # Receiving the code proves the user owns the email.
+        user.is_email_verified = True
+        user.save(update_fields=["password", "is_email_verified"])
         AuthToken.objects.filter(user=user).delete()
         return _no_content()
 

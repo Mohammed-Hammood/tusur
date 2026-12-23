@@ -6,4 +6,5 @@ export interface AuthenticationTypes {
     isLoading:boolean;
     profile?:ProfileTypes;
     isAdmin:boolean;
+    emailVerified:boolean;
 }

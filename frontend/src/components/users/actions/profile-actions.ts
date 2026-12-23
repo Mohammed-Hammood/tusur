@@ -7,10 +7,12 @@ import { toProfile, type BackendMyProfileT } from "@/shared/api/backend";
 export type ProfileUpdateResponse = {
   profile: ProfileTypes;
   token?: string;
+  email_verified?: boolean;
 };
 
 const asUpdate = (me: BackendMyProfileT): ProfileUpdateResponse => ({
   profile: toProfile(me),
+  email_verified: me.is_email_verified,
 });
 
 /** PATCH /profiles/me: changes some fields of the profile of the logged in user. */
@@ -52,7 +54,7 @@ export const updateProfileGeneral = (
     token,
   );
 
-/** Changes the email (the current password confirms it). */
+/** Changes the email (the current password confirms it). The new email must be verified again. */
 export const updateUserEmail = async (data: { email: string; password: string }, token: string | null) =>
   asUpdate(await request<BackendMyProfileT>(Endpoints.accountsEmail, { method: "PUT", body: data, token }));
 

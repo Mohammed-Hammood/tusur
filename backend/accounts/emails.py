@@ -8,6 +8,10 @@ from .models import OneTimeCode, User
 logger = logging.getLogger(__name__)
 
 _MESSAGES = {
+    OneTimeCode.Purpose.VERIFY_EMAIL: (
+        "Your World of Technology verification code",
+        "Your verification code is {code}.\n\nIt expires in {minutes} minutes.",
+    ),
     OneTimeCode.Purpose.RESET_PASSWORD: (
         "Reset your World of Technology password",
         "Your password reset code is {code}.\n\nIt expires in {minutes} minutes. "

@@ -115,5 +115,17 @@
     "settings_saved": "Сохранено",
     "settings_address_description": "Адрес страницы вашего профиля (users/ваш-адрес).",
     "settings_email_description": "Ваш email видите только вы. Для изменения нужен пароль.",
-    "back_to_profile": "Вернуться в мой профиль"
+    "back_to_profile": "Вернуться в мой профиль",
+    "email_verified": "Подтверждён",
+    "email_not_verified": "Не подтверждён",
+    "verify_email": "Подтвердите email",
+    "verification_code_label": "Код подтверждения",
+    "verification_code_placeholder": "Введите код",
+    "verification_code_length": "Код состоит из {{length}} цифр.",
+    "verification_verify": "Подтвердить",
+    "verification_resend": "Отправить код ещё раз",
+    "verification_resend_in": "Повторно через {{seconds}} с",
+    "verification_code_sent": "Новый код отправлен на вашу почту.",
+    "verification_done": "Ваша почта подтверждена",
+    "verification_sent_to": "Введите код, который мы отправили на {{email}}. Нет кода? Отправьте его снова."
 }

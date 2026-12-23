@@ -24,8 +24,8 @@ def test_register_returns_a_working_token_and_sends_a_code(anon):
     body = res.json()
     assert body["profile"]["email"] == "new@example.com"
     assert body["profile"]["first_name"] == "Ada"
-    assert "is_email_verified" not in body["profile"]
-    assert len(mail.outbox) == 0  # no verification email
+    assert body["profile"]["is_email_verified"] is False
+    assert len(mail.outbox) == 1  # the verification code
 
     res = anon.client.get("/api/profiles/me", HTTP_AUTHORIZATION=f"Token {body['token']}")
     assert res.status_code == 200
@@ -79,6 +79,35 @@ def test_change_password_logs_out_other_devices(user):
     assert laptop.get("/profiles/me").status_code == 401
 
 
+def test_email_verification(api, user):
+    assert api.post("/accounts/email/send-code").status_code == 204
+    code = _code_from_last_email()
+    wrong = "000000" if code != "000000" else "111111"
+    assert api.post("/accounts/email/verify", {"code": wrong}).status_code == 400
+    assert api.post("/accounts/email/verify", {"code": code}).status_code == 204
+    user.refresh_from_db()
+    assert user.is_email_verified
+    assert api.get("/profiles/me").json()["is_email_verified"] is True
+    assert api.post("/accounts/email/send-code").status_code == 409  # nothing left to verify
+
+
+def test_verification_code_stops_working_after_too_many_attempts(api, user):
+    api.post("/accounts/email/send-code")
+    code = _code_from_last_email()
+    wrong = "000000" if code != "000000" else "111111"
+    for _ in range(5):
+        api.post("/accounts/email/verify", {"code": wrong})
+    assert api.post("/accounts/email/verify", {"code": code}).status_code == 400
+
+
+def test_password_reset_verifies_the_email(anon, user):
+    anon.post("/accounts/password-reset/request", {"email": user.email})
+    data = {"email": user.email, "code": _code_from_last_email(), "new_password": "brand-New-pass-789"}
+    assert anon.post("/accounts/password-reset/confirm", data).status_code == 204
+    user.refresh_from_db()
+    assert user.is_email_verified
+
+
 def test_reset_code_stops_working_after_too_many_attempts(anon, user):
     anon.post("/accounts/password-reset/request", {"email": user.email})
     code = _code_from_last_email()
@@ -124,12 +153,16 @@ def test_password_reset(anon, user):
     assert res.status_code == 400
 
 
-def test_change_email_needs_the_password(api, user, other_user):
+def test_change_email_needs_password_and_new_verification(api, user, other_user):
+    user.is_email_verified = True
+    user.save(update_fields=["is_email_verified"])
     assert api.put("/accounts/email", {"email": "new@example.com", "password": "wrong"}).status_code == 403
     assert api.put("/accounts/email", {"email": other_user.email, "password": PASSWORD}).status_code == 409
     res = api.put("/accounts/email", {"email": "new@example.com", "password": PASSWORD})
     assert res.status_code == 200
     assert res.json()["email"] == "new@example.com"
+    assert res.json()["is_email_verified"] is False
+    assert mail.outbox[-1].to == ["new@example.com"]  # a code to the new address
 
 
 def test_delete_account_needs_the_password(api, user):
@@ -152,4 +185,5 @@ def test_rate_limits_have_separate_counters(anon, api, user):
     """The 5/hour email limit must not be eaten by the user's other requests."""
     for _ in range(10):
         assert api.get("/profiles/me").status_code == 200
+    assert api.post("/accounts/email/send-code").status_code == 204
     assert api.put("/accounts/email", {"email": "other@example.com", "password": PASSWORD}).status_code == 200

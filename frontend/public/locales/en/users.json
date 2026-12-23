@@ -115,5 +115,17 @@
     "settings_saved": "Saved",
     "settings_address_description": "The address of your profile page (users/your-address).",
     "settings_email_description": "Only you see your email. Changing it asks for your password.",
-    "back_to_profile": "Back to my profile"
+    "back_to_profile": "Back to my profile",
+    "email_verified": "Verified",
+    "email_not_verified": "Not verified",
+    "verify_email": "Verify your email",
+    "verification_code_label": "Verification code",
+    "verification_code_placeholder": "Enter the code",
+    "verification_code_length": "The code has {{length}} digits.",
+    "verification_verify": "Verify",
+    "verification_resend": "Resend code",
+    "verification_resend_in": "Resend in {{seconds}} s",
+    "verification_code_sent": "A new code was sent to your email.",
+    "verification_done": "Your email is verified",
+    "verification_sent_to": "Enter the code we sent to {{email}}. No code? Resend it."
 }

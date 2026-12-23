@@ -115,5 +115,17 @@
     "settings_saved": "Guardado",
     "settings_address_description": "La dirección de tu página de perfil (users/tu-dirección).",
     "settings_email_description": "Solo tú ves tu email. Para cambiarlo se pide tu contraseña.",
-    "back_to_profile": "Volver a mi perfil"
+    "back_to_profile": "Volver a mi perfil",
+    "email_verified": "Verificado",
+    "email_not_verified": "No verificado",
+    "verify_email": "Verifica tu email",
+    "verification_code_label": "Código de verificación",
+    "verification_code_placeholder": "Introduce el código",
+    "verification_code_length": "El código tiene {{length}} dígitos.",
+    "verification_verify": "Verificar",
+    "verification_resend": "Reenviar el código",
+    "verification_resend_in": "Reenviar en {{seconds}} s",
+    "verification_code_sent": "Te hemos enviado un código nuevo al correo.",
+    "verification_done": "Tu correo está verificado",
+    "verification_sent_to": "Escribe el código que enviamos a {{email}}. ¿No te llegó? Vuelve a enviarlo."
 }

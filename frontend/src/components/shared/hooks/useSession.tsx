@@ -47,7 +47,7 @@ export function useSession({ rejected = false }: { rejected?: boolean } = {}) {
     }, [])
 
     useEffect(() => {
-        if (data) login({ profile: data.profile })
+        if (data) login({ profile: data.profile, email_verified: data.emailVerified })
     }, [data, login])
 
     useEffect(() => {

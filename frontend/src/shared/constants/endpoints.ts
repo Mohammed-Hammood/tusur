@@ -47,6 +47,10 @@ export const Endpoints = {
   accountsDelete: `${apiURL}/accounts/delete-account`,
   accountsEmail: `${apiURL}/accounts/email`,
   accountsPassword: `${apiURL}/accounts/password`,
+  /** POST: emails a new verification code to the logged in user (409 when already verified). */
+  emailSendCode: `${apiURL}/accounts/email/send-code`,
+  /** POST `{ code }`: marks the email as verified (204), or 400 when the code is wrong or expired. */
+  emailVerify: `${apiURL}/accounts/email/verify`,
   /** POST `{ email }`: emails a 6 digit code. Always 204, whether the account exists or not. */
   accountsPasswordResetRequest: `${apiURL}/accounts/password-reset/request`,
   /** POST `{ email, code, new_password }`: 204, or 400 when the code is wrong or expired. Logs out every device. */

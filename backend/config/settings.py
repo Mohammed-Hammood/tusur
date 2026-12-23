@@ -138,7 +138,7 @@ AUTH_PASSWORD_VALIDATORS = [
 # [r] API tokens: how long a login lasts without being used. Every use extends it.
 AUTH_TOKEN_TTL_DAYS = env.int("AUTH_TOKEN_TTL_DAYS", default=30)
 
-# [r] One-time codes sent by email (password reset).
+# [r] One-time codes sent by email (email verification, password reset).
 ONE_TIME_CODE_TTL_MINUTES = env.int("ONE_TIME_CODE_TTL_MINUTES", default=15)
 ONE_TIME_CODE_MAX_ATTEMPTS = 5
 

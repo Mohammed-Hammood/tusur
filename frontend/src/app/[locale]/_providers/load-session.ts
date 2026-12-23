@@ -20,12 +20,12 @@ export type SessionT = InitialAuthT & {
 export async function loadSession(token: string | undefined): Promise<SessionT> {
   if (!token) return { token: null };
   try {
-    const { profile } = await fetchCurrentUser(token, {
+    const { profile, emailVerified } = await fetchCurrentUser(token, {
       apiURL: SERVER_API_URL,
       cache: "no-store",
       signal: AbortSignal.timeout(TIMEOUT_MS),
     });
-    return { token, profile };
+    return { token, profile, emailVerified };
   } catch (error) {
     if (error instanceof ApiError && error.status === 401) return { token: null, rejected: true };
     // API down, timeout, 5xx: the token may still be good, so it is kept and checked again in the browser.

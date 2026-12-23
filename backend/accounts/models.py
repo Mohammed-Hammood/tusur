@@ -28,6 +28,7 @@ class UserManager(BaseUserManager):
     def create_superuser(self, email: str, password: str | None = None, **extra_fields):
         extra_fields["is_staff"] = True
         extra_fields["is_superuser"] = True
+        extra_fields.setdefault("is_email_verified", True)
         return self._create_user(email, password, **extra_fields)
 
 
@@ -35,6 +36,7 @@ class User(AbstractBaseUser, PermissionsMixin):
     """Users log in with their email. The public part (name, picture, handle) is in `profiles.Profile`."""
 
     email = models.EmailField(unique=True)
+    is_email_verified = models.BooleanField(default=False)
     is_active = models.BooleanField(default=True)
     is_staff = models.BooleanField(default=False)
     date_joined = models.DateTimeField(default=timezone.now)
@@ -102,9 +104,10 @@ class AuthToken(models.Model):
 
 
 class OneTimeCode(models.Model):
-    """A 6 digit code sent by email (password reset). Expires, allows a few attempts, works once."""
+    """A 6 digit code sent by email (email verification, password reset). Expires, allows a few attempts, works once."""
 
     class Purpose(models.TextChoices):
+        VERIFY_EMAIL = "verify_email"
         RESET_PASSWORD = "reset_password"
 
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="one_time_codes")
