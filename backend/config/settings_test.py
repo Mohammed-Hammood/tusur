@@ -1,3 +1,5 @@
+# Do not remove the "noqa" comments in this file: they tell ruff (the linter the CI runs) that the
+# flagged lines are written that way on purpose. Without them `ruff check` fails, and so does the CI.
 import os
 import tempfile
 
@@ -7,7 +9,7 @@ os.environ.setdefault("SECURE_SSL_REDIRECT", "False")
 os.environ.setdefault("REDIS_URL", "")
 os.environ.setdefault("EMAIL_HOST", "")
 
-from .settings import * 
+from .settings import *  # noqa: E402,F403
 
 DATABASES = {"default": {"ENGINE": "django.db.backends.sqlite3", "NAME": ":memory:"}}
 CACHES = {"default": {"BACKEND": "django.core.cache.backends.locmem.LocMemCache"}}
@@ -25,4 +27,4 @@ CORS_ALLOWED_ORIGINS = ["http://testserver", "http://localhost:3000"]
 DEBUG = False
 ALLOWED_HOSTS = ["*"]
 SECURE_SSL_REDIRECT = False
-REST_FRAMEWORK = {**REST_FRAMEWORK, "NUM_PROXIES": None} 
+REST_FRAMEWORK = {**REST_FRAMEWORK, "NUM_PROXIES": None}  # noqa: F405
