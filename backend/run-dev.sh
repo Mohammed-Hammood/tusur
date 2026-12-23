@@ -12,7 +12,7 @@ export EMAIL_HOST=""
 export ALLOWED_HOSTS="localhost,127.0.0.1"
 export API_ORIGIN="http://127.0.0.1:8000"
 export FRONTEND_URL="http://localhost:3000"
-export CORS_ALLOWED_ORIGINS="http://localhost:3000,http://127.0.0.1:3000"
+export CORS_ALLOWED_ORIGINS="http://localhost:3000,http://127.0.0.1:3000,https://tusur.worldoftechnology.net"
 export ADMIN_URL="admin/"
 export NUM_PROXIES=0
 

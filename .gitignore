@@ -3,7 +3,9 @@
 .env.*
 
 # Course materials and data exports with personal data: never commit
-/data/
+data/
+
+deploy/
 
 # Backend (Django)
 backend/.venv/

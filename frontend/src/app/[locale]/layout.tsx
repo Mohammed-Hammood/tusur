@@ -21,7 +21,7 @@ const toSiteUrl = (value: string | undefined): URL => {
 		return new URL("http://localhost:3000");
 	}
 };
-const SITE_URL = toSiteUrl(process.env.PUBLIC_SITE_URL);
+const SITE_URL = toSiteUrl(process.env.NEXT_PUBLIC_SITE_URL);
 const SHARE_IMAGE = "https://bookmarkos.s3.amazonaws.com/uploads/files/6ee16518-404b-415b-8a53-c5093c53a7c8/some.png";
 
 /** Open Graph locale of every site language. */
