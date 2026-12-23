@@ -148,9 +148,11 @@ class PasswordResetConfirmView(ApiView):
         """Sets a new password with the emailed code. Every device is logged out."""
         data = body(request, PasswordResetConfirmSerializer)
         user = User.objects.filter(email__iexact=data["email"], is_active=True).first()
+        # The password is checked before the code is used up, so a weak password doesn't cost the code.
+        # Unknown emails get the same check (against a stand-in user): the answer must not tell who has an account.
+        validate_password(data["new_password"], user or User(email=data["email"]))
         if user is None or not OneTimeCode.consume(user, OneTimeCode.Purpose.RESET_PASSWORD, data["code"]):
             raise ApiError(400, "The code is not correct or has expired.")
-        validate_password(data["new_password"], user)
         user.set_password(data["new_password"])
         user.save(update_fields=["password"])
         AuthToken.objects.filter(user=user).delete()

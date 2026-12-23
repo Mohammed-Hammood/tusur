@@ -47,6 +47,10 @@ export const Endpoints = {
   accountsDelete: `${apiURL}/accounts/delete-account`,
   accountsEmail: `${apiURL}/accounts/email`,
   accountsPassword: `${apiURL}/accounts/password`,
+  /** POST `{ email }`: emails a 6 digit code. Always 204, whether the account exists or not. */
+  accountsPasswordResetRequest: `${apiURL}/accounts/password-reset/request`,
+  /** POST `{ email, code, new_password }`: 204, or 400 when the code is wrong or expired. Logs out every device. */
+  accountsPasswordResetConfirm: `${apiURL}/accounts/password-reset/confirm`,
   myProfile: `${apiURL}/profiles/me`,
   /** PUT `{ handle }` changes the address of the profile page. */
   myHandle: `${apiURL}/profiles/me/handle`,

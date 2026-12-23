@@ -7,7 +7,7 @@ os.environ.setdefault("SECURE_SSL_REDIRECT", "False")
 os.environ.setdefault("REDIS_URL", "")
 os.environ.setdefault("EMAIL_HOST", "")
 
-from .settings import *  # noqa: E402,F403
+from .settings import * 
 
 DATABASES = {"default": {"ENGINE": "django.db.backends.sqlite3", "NAME": ":memory:"}}
 CACHES = {"default": {"BACKEND": "django.core.cache.backends.locmem.LocMemCache"}}
@@ -20,8 +20,9 @@ STORAGES = {
 MEDIA_ROOT = tempfile.mkdtemp(prefix="wot-test-media-")
 STATIC_ROOT = tempfile.mkdtemp(prefix="wot-test-static-")
 CORS_ALLOWED_ORIGINS = ["http://testserver", "http://localhost:3000"]
-# Whatever the local .env says, the tests run the same way.
+
+# [r] whatever the local .env says, the tests run the same way
 DEBUG = False
 ALLOWED_HOSTS = ["*"]
 SECURE_SSL_REDIRECT = False
-REST_FRAMEWORK = {**REST_FRAMEWORK, "NUM_PROXIES": None}  # noqa: F405
+REST_FRAMEWORK = {**REST_FRAMEWORK, "NUM_PROXIES": None} 

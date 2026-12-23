@@ -15,6 +15,12 @@ type Props = {
     onClose: () => void;
     /** Shown as a "Don't have an account?" link when the form lives inside the auth tabs */
     onSwitchForm?: () => void;
+    /** Shown as a "Forgot password?" link; gets the email typed so far */
+    onForgotPassword?: (email: string) => void;
+    /** Prefills the email (e.g. coming back from the password reset) */
+    defaultEmail?: string;
+    /** Translation key of a message shown above the fields (e.g. "password_reset_done") */
+    noticeKey?: string | null;
 };
 
 // Development convenience: set these in .env.local to get the form prefilled. Never used in production builds.
@@ -22,7 +28,7 @@ const isDev = process.env.NODE_ENV === "development";
 const DEV_EMAIL = isDev ? process.env.NEXT_PUBLIC_DEV_LOGIN_EMAIL ?? "" : "";
 const DEV_PASSWORD = isDev ? process.env.NEXT_PUBLIC_DEV_LOGIN_PASSWORD ?? "" : "";
 
-export function LoginForm({ onClose, onSwitchForm }: Props) {
+export function LoginForm({ onClose, onSwitchForm, onForgotPassword, defaultEmail, noticeKey }: Props) {
     const { login } = useAuth();
     const queryClient = useQueryClient();
     const { t } = useTranslation(AUTH_NAMESPACE);
@@ -31,7 +37,7 @@ export function LoginForm({ onClose, onSwitchForm }: Props) {
     const form = useForm<LoginUserT>({
         resolver: zodResolver(LoginUserSchema),
         defaultValues: {
-            email: DEV_EMAIL,
+            email: defaultEmail || DEV_EMAIL,
             password: DEV_PASSWORD,
         },
     });
@@ -79,6 +85,12 @@ export function LoginForm({ onClose, onSwitchForm }: Props) {
                     </div>
                 )}
 
+                {noticeKey && !formErrorKey && (
+                    <div role="status" className="rounded-md border border-primary/30 bg-primary/10 px-3 py-2 text-sm">
+                        {t(noticeKey)}
+                    </div>
+                )}
+
                 <AuthField
                     control={form.control}
                     name="email"
@@ -87,7 +99,7 @@ export function LoginForm({ onClose, onSwitchForm }: Props) {
                     type="email"
                     inputMode="email"
                     autoComplete="email"
-                    autoFocus
+                    autoFocus={!defaultEmail}
                     disabled={isLoading}
                 />
                 <AuthField
@@ -97,8 +109,22 @@ export function LoginForm({ onClose, onSwitchForm }: Props) {
                     placeholder="password_placeholder"
                     type="password"
                     autoComplete="current-password"
+                    autoFocus={!!defaultEmail}
                     disabled={isLoading}
                 />
+                {onForgotPassword && (
+                    <div className="-mt-2 text-end">
+                        <Button
+                            type="button"
+                            variant="link"
+                            className="h-auto p-0 text-sm"
+                            disabled={isLoading}
+                            onClick={() => onForgotPassword(form.getValues("email").trim())}
+                        >
+                            {t("forgot_password")}
+                        </Button>
+                    </div>
+                )}
 
                 <div className="flex gap-2 pt-1">
                     <Button type="submit" className="flex-1" disabled={isLoading}>

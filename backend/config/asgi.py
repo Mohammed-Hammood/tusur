@@ -1,4 +1,7 @@
-"""HTTP and websockets (Daphne / uvicorn). The only websocket is the notifications one (notifications/consumers.py)."""
+"""
+HTTP and websockets (Daphne / uvicorn)
+The websocket is for the notifications (notifications/consumers.py).
+"""
 
 import os
 
@@ -16,7 +19,7 @@ from notifications.routing import websocket_urlpatterns  # noqa: E402
 application = ProtocolTypeRouter(
     {
         "http": django_asgi_app,
-        # Only the frontend's origins may open a socket (browsers do not apply CORS to websockets).
-        "websocket": OriginValidator(URLRouter(websocket_urlpatterns), settings.CORS_ALLOWED_ORIGINS),
+        # [r] only the frontend's origins may open a socket (browsers do not apply CORS to websockets).
+        "websocket": OriginValidator(URLRouter(websocket_urlpatterns),  settings.CORS_ALLOWED_ORIGINS),
     }
 )

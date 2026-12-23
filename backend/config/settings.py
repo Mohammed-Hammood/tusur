@@ -1,9 +1,13 @@
 """
+[r]
 Settings for the World of Technology API.
 
-Everything that differs between machines comes from the environment (or a `.env` file next to
-manage.py, see `.env.example`). With no environment at all you get a working dev setup:
-DEBUG on, SQLite, in-memory cache and channel layer, emails printed to the console.
+everything that differs between machines comes from the environment (or a `.env` file next to
+manage.py, see `.env.example`). With no environment at all we get a working dev setup:
+    DEBUG on, 
+    SQLite, 
+    in-memory cache and channel layer, 
+    emails printed to the console.
 """
 
 from pathlib import Path
@@ -27,23 +31,21 @@ if not SECRET_KEY:
 
 ALLOWED_HOSTS = env.list("ALLOWED_HOSTS", default=["localhost", "127.0.0.1"])
 
-# The Next.js app. Used for CORS and for the links in emails (password reset, ...).
+# [r] the Nextjs app. Used for CORS
 FRONTEND_URL = env("FRONTEND_URL", default="http://localhost:3000").rstrip("/")
 CORS_ALLOWED_ORIGINS = env.list("CORS_ALLOWED_ORIGINS", default=[FRONTEND_URL])
-# Auth is a header token, never a cookie, so credentials are not needed cross-origin.
+
+# [r] Auth is a header token, never a cookie, so credentials are not needed cross-origin.
 CORS_ALLOW_CREDENTIALS = False
 CSRF_TRUSTED_ORIGINS = env.list("CSRF_TRUSTED_ORIGINS", default=[])
 
-# The public address of this API ("https://api.example.com"). Used for the URLs of uploaded files in the
-# data built outside a request (e.g. a management command). Empty: those URLs stay relative ("/media/...").
 API_ORIGIN = env("API_ORIGIN", default="http://127.0.0.1:8000" if DEBUG else "").rstrip("/")
 
-# The Django admin lives at an unguessable path in production.
-# "manage-x", "/manage-x" and "manage-x/" all mean /manage-x/
+# [r] the Django admin lives at an unguessable path in production.
 ADMIN_URL = env("ADMIN_URL", default="admin").strip().strip("/") + "/"
 
 INSTALLED_APPS = [
-    "daphne",  # must be first: makes `runserver` serve ASGI, as in production
+    "daphne",  # [r] must be first: makes `runserver` serve ASGI, as in production
     "django.contrib.admin",
     "django.contrib.auth",
     "django.contrib.contenttypes",
@@ -75,7 +77,8 @@ MIDDLEWARE = [
 ]
 
 ROOT_URLCONF = "config.urls"
-# The API URLs have no trailing slash (/api/articles, /api/articles/12): each app's routes are included under
+
+# [r] The API URLs have no trailing slash (/api/articles, /api/articles/12): each app's routes are included under
 # "api/<app>" and start with "/" on purpose.
 SILENCED_SYSTEM_CHECKS = ["urls.W002"]
 WSGI_APPLICATION = "config.wsgi.application"
@@ -101,8 +104,7 @@ DATABASES = {
 }
 DATABASES["default"]["CONN_MAX_AGE"] = env.int("DB_CONN_MAX_AGE", default=60)
 
-# Redis is optional in development: without it the cache and the channel layer (the websockets' messages)
-# stay in memory (fine for one process, not for production with several workers).
+# [r] Redis is optional in development, without it the cache and the channel layer.
 REDIS_URL = env("REDIS_URL", default="")
 
 if REDIS_URL:
@@ -120,7 +122,7 @@ else:
     CACHES = {"default": {"BACKEND": "django.core.cache.backends.locmem.LocMemCache"}}
     CHANNEL_LAYERS = {"default": {"BACKEND": "channels.layers.InMemoryChannelLayer"}}
 
-# Public pages (article list, gallery...) served from the cache to anonymous visitors: an upper bound only,
+# [r] the public pages (article list, gallery...) are served from the cache to anonymous visitors,
 # every change of the data empties the cache at once (core/response_cache.py).
 RESPONSE_CACHE_SECONDS = env.int("RESPONSE_CACHE_SECONDS", default=5 * 60)
 
@@ -133,9 +135,10 @@ AUTH_PASSWORD_VALIDATORS = [
     {"NAME": "django.contrib.auth.password_validation.NumericPasswordValidator"},
 ]
 
-# API tokens: how long a login lasts without being used. Every use extends it.
+# [r] API tokens: how long a login lasts without being used. Every use extends it.
 AUTH_TOKEN_TTL_DAYS = env.int("AUTH_TOKEN_TTL_DAYS", default=30)
-# One-time codes sent by email (password reset).
+
+# [r] One-time codes sent by email (password reset).
 ONE_TIME_CODE_TTL_MINUTES = env.int("ONE_TIME_CODE_TTL_MINUTES", default=15)
 ONE_TIME_CODE_MAX_ATTEMPTS = 5
 

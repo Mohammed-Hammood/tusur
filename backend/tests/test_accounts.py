@@ -89,6 +89,20 @@ def test_reset_code_stops_working_after_too_many_attempts(anon, user):
     assert anon.post("/accounts/password-reset/confirm", {**data, "code": code}).status_code == 400
 
 
+def test_weak_password_does_not_use_up_the_reset_code(anon, user):
+    anon.post("/accounts/password-reset/request", {"email": user.email})
+    code = _code_from_last_email()
+    res = anon.post("/accounts/password-reset/confirm", {"email": user.email, "code": code, "new_password": "12345678901"})
+    assert res.status_code == 422
+    res = anon.post("/accounts/password-reset/confirm", {"email": user.email, "code": code, "new_password": "brand-New-pass-789"})
+    assert res.status_code == 204
+
+
+def test_weak_password_answers_the_same_for_unknown_emails(anon):
+    data = {"email": "nobody@example.com", "code": "123456", "new_password": "12345678901"}
+    assert anon.post("/accounts/password-reset/confirm", data).status_code == 422
+
+
 def test_password_reset(anon, user):
     assert anon.post("/accounts/password-reset/request", {"email": "nobody@example.com"}).status_code == 204
     assert len(mail.outbox) == 0  # nothing tells who has an account

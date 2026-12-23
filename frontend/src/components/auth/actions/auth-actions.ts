@@ -56,3 +56,39 @@ export const logoutUser = async (token: string | null): Promise<void> => {
         // offline: the token expires by itself
     }
 };
+
+/** An error of the reset requests: `code` is a translation key, `fields` the messages of each field (if any). */
+export class PasswordResetError extends Error {
+    constructor(
+        public code: string,
+        public fields: Record<string, string> = {},
+    ) {
+        super(code);
+    }
+}
+
+const resetError = (res: Response, body: { detail?: unknown } | null): PasswordResetError => {
+    if (res.status === 429) return new PasswordResetError("too_many_requests");
+    if (res.status === 400) return new PasswordResetError("code_invalid_or_expired", { code: "code_invalid_or_expired" });
+    if (res.status === 422 && Array.isArray(body?.detail)) {
+        // Password validation errors come without a field (`loc: []`): they belong to the new password.
+        const fields: Record<string, string> = {};
+        for (const { loc, msg } of body.detail as { loc: (string | number)[]; msg: string }[]) {
+            fields[String(loc?.[0] ?? "") || "new_password"] ??= msg;
+        }
+        return new PasswordResetError("something_went_wrong", fields);
+    }
+    return new PasswordResetError("something_went_wrong");
+};
+
+/** Asks for a reset code by email. Succeeds whether or not the account exists (the API never tells). */
+export const requestPasswordReset = async (email: string): Promise<void> => {
+    const res = await post(Endpoints.accountsPasswordResetRequest, { email });
+    if (!res.ok) throw resetError(res, await res.json().catch(() => null));
+};
+
+/** Sets the new password with the emailed code. Every login of the account ends (this visitor logs in again). */
+export const confirmPasswordReset = async (data: { email: string; code: string; new_password: string }): Promise<void> => {
+    const res = await post(Endpoints.accountsPasswordResetConfirm, data);
+    if (!res.ok) throw resetError(res, await res.json().catch(() => null));
+};
