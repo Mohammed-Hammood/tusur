@@ -10,13 +10,14 @@ import { useAuthStore } from "@/shared/store"
 import { resendVerificationCode, verifyEmail } from "../actions"
 import { USERS_NAMESPACE } from "./users-namespace"
 
-/** The code the server sends: 6 digits. */
-const CODE_LENGTH = 6
+/** The code the server sends is 5 to 10 characters long. */
+const CODE_MIN = 5
+const CODE_MAX = 10
 /** Seconds before a new code can be requested. */
 const RESEND_SECONDS = 60
 
 /**
- * Email verification, inside the "Email" section of the account settings.
+ * Email verification, inside the "Email" section of the account settings (it used to be the /verification page).
  * "Verify your email" opens the code field; "Resend" asks for a new code and then waits a minute.
  * On success the auth store is updated, so the section's badge turns to "Verified" and this form goes away.
  */
@@ -73,7 +74,7 @@ export function EmailVerificationForm({ email }: { email: string }) {
     }, [open])
 
     const trimmed = code.trim()
-    const codeIsValid = trimmed.length === CODE_LENGTH && /^\d+$/.test(trimmed)
+    const codeIsValid = trimmed.length >= CODE_MIN && trimmed.length <= CODE_MAX
     const showError = touched && !codeIsValid
 
     const submit = (e: FormEvent) => {
@@ -113,8 +114,7 @@ export function EmailVerificationForm({ email }: { email: string }) {
                     value={code}
                     // a pasted code often has spaces around it
                     onChange={e => setCode(e.target.value.replace(/\s/g, ""))}
-                    maxLength={CODE_LENGTH}
-                    inputMode="numeric"
+                    maxLength={CODE_MAX}
                     placeholder={t("verification_code_placeholder")}
                     autoComplete="one-time-code"
                     disabled={loading}
@@ -125,7 +125,7 @@ export function EmailVerificationForm({ email }: { email: string }) {
                 />
                 {showError && (
                     <p id="verification-code-error" role="alert" className="text-xs text-destructive">
-                        {t("verification_code_length", { length: CODE_LENGTH })}
+                        {t("verification_code_length", { min: CODE_MIN, max: CODE_MAX })}
                     </p>
                 )}
                 {codeSent && !showError && (
@@ -133,6 +133,7 @@ export function EmailVerificationForm({ email }: { email: string }) {
                 )}
             </div>
 
+            {/* buttons at the start of the row (README §1.5) */}
             <div className="flex flex-wrap gap-2">
                 <Button type="submit" className="gap-2" disabled={loading}>
                     {verifying && <RiLoader4Line aria-hidden className="animate-spin" />}

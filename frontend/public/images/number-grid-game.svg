@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1e3a8a"/><stop offset="1" stop-color="#0f766e"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="360" fill="url(#bg)"/>
+  <g transform="translate(195 55)" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="30" text-anchor="middle">
+    <g fill="#ffffff" fill-opacity="0.14">
+      <rect x="0" y="0" width="46" height="46" rx="8"/><rect x="52" y="0" width="46" height="46" rx="8"/><rect x="104" y="0" width="46" height="46" rx="8"/><rect x="156" y="0" width="46" height="46" rx="8"/><rect x="208" y="0" width="46" height="46" rx="8"/>
+      <rect x="0" y="52" width="46" height="46" rx="8"/><rect x="52" y="52" width="46" height="46" rx="8"/><rect x="104" y="52" width="46" height="46" rx="8"/><rect x="156" y="52" width="46" height="46" rx="8"/><rect x="208" y="52" width="46" height="46" rx="8"/>
+      <rect x="0" y="104" width="46" height="46" rx="8"/><rect x="52" y="104" width="46" height="46" rx="8"/><rect x="156" y="104" width="46" height="46" rx="8"/><rect x="208" y="104" width="46" height="46" rx="8"/>
+      <rect x="0" y="156" width="46" height="46" rx="8"/><rect x="52" y="156" width="46" height="46" rx="8"/><rect x="104" y="156" width="46" height="46" rx="8"/><rect x="156" y="156" width="46" height="46" rx="8"/><rect x="208" y="156" width="46" height="46" rx="8"/>
+      <rect x="0" y="208" width="46" height="46" rx="8"/><rect x="52" y="208" width="46" height="46" rx="8"/><rect x="104" y="208" width="46" height="46" rx="8"/><rect x="156" y="208" width="46" height="46" rx="8"/><rect x="208" y="208" width="46" height="46" rx="8"/>
+    </g>
+    <rect x="104" y="104" width="46" height="46" rx="8" fill="#fbbf24"/>
+    <g fill="#ffffff">
+      <text x="23" y="34">14</text><text x="75" y="34">3</text><text x="127" y="34">22</text><text x="179" y="34">8</text><text x="231" y="34">19</text>
+      <text x="23" y="86">7</text><text x="75" y="86">25</text><text x="127" y="86">11</text><text x="179" y="86">2</text><text x="231" y="86">16</text>
+      <text x="23" y="138">20</text><text x="75" y="138">9</text><text x="179" y="138">13</text><text x="231" y="138">5</text>
+      <text x="23" y="190">4</text><text x="75" y="190">17</text><text x="127" y="190">24</text><text x="179" y="190">10</text><text x="231" y="190">21</text>
+      <text x="23" y="242">12</text><text x="75" y="242">6</text><text x="127" y="242">18</text><text x="179" y="242">23</text><text x="231" y="242">15</text>
+    </g>
+    <text x="127" y="138" fill="#1e3a8a">1</text>
+  </g>
+</svg>

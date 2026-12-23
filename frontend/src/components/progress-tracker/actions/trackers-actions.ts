@@ -14,6 +14,10 @@ export type SaveTrackerInput = {
     type: TrackerTypeT
     description: string
     status: StatusTypes
+    is_quote_visible: boolean
+    quote_category: string
+    /** A language code ("en"...), or "all": quotes in any language. */
+    quote_language: string
     add_to_progress: boolean
 }
 
@@ -28,6 +32,9 @@ export const saveTracker = async (tracker: SaveTrackerInput, _filters: TrackersF
         description: tracker.description,
         cover_id: tracker.image || null,
         status: fromStatus(tracker.status),
+        show_quote: tracker.is_quote_visible,
+        quote_category: tracker.quote_category === "all" ? "" : tracker.quote_category,
+        quote_language: tracker.quote_language || "all",
         count_in_progress: tracker.add_to_progress,
     }
     const saved = await request<BackendTrackerT>(tracker.id ? Endpoints.trackerDetail(tracker.id) : Endpoints.trackersCreate, {
@@ -139,6 +146,10 @@ export const fetchTrackersAnalytics = async ({ startDate, endDate, type, tracker
     }
 }
 
+/** Pins (`quoteId`) or unpins (`null`) the quote of a tracker. */
+export const pinTrackerQuote = async (trackerId: number, quoteId: number | null, token: string | null) =>
+    toTracker(await request<BackendTrackerT>(Endpoints.trackerDetail(trackerId), { method: "PATCH", body: { pinned_quote_id: quoteId }, token }))
+
 /** A secret link of a tracker, as its owner sees it (`ShareLinkSerializer`). */
 export type ShareLinkT = {
     id: number
@@ -174,14 +185,13 @@ export const downloadTrackers = async (token: string | null) => {
     saveJsonFile(await request<object>(`${Endpoints.trackersCreate}/export`, { token }), "trackers")
 }
 
-type ExportedFileT = { trackers?: unknown; goals?: unknown } | null
+type ExportedFileT = { trackers?: unknown } | null
 
 /** Thrown when a picked file is not an export of trackers. `message` is a key of progress-tracker.json. */
 export class TrackersFileError extends Error {}
 
 /**
  * Adds the trackers of an exported file as new trackers (POST /trackers/import). Answers how many were added.
- * Files saved before the rename have their trackers under "goals".
  */
 export const importTrackers = async (text: string, token: string | null) => {
     let data: unknown
@@ -190,7 +200,7 @@ export const importTrackers = async (text: string, token: string | null) => {
     } catch {
         throw new TrackersFileError("trackers_import_error_not_json")
     }
-    const trackers = Array.isArray(data) ? data : ((data as ExportedFileT)?.trackers ?? (data as ExportedFileT)?.goals)
+    const trackers = Array.isArray(data) ? data : (data as ExportedFileT)?.trackers
     if (!Array.isArray(trackers) || trackers.length === 0) throw new TrackersFileError("trackers_import_error_no_trackers")
     return request<{ trackers: number; tasks: number }>(`${Endpoints.trackersCreate}/import`, { method: "POST", body: { trackers }, token })
 }
@@ -225,8 +235,7 @@ export const importTrackerTasks = async (trackerId: number, text: string, token:
         throw new TrackersFileError("trackers_import_error_not_json")
     }
     const file = data as ({ tasks?: unknown } & ExportedFileT)
-    // "goals": files saved before the rename
-    const trackers = (file?.trackers ?? file?.goals) as { tasks?: unknown }[] | undefined
+    const trackers = file?.trackers as { tasks?: unknown }[] | undefined
     const tasks = Array.isArray(data)
         ? data
         : Array.isArray(file?.tasks)

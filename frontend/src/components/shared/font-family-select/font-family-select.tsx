@@ -117,7 +117,7 @@ export function FontFamilySelect({
             <SelectTrigger id={id} aria-label={ariaLabel} className={cn("w-full gap-2 border border-solid border-input [&>span]:w-full", className)}>
                 <SelectValue />
             </SelectTrigger>
-            <SelectContent className={cn("z-[200] max-h-80", contentClassName)}>
+            <SelectContent className={cn("z-200 max-h-80", contentClassName)}>
                 {withSiteFont && (
                     <>
                         <SelectItem value={SITE_FONT}>

@@ -32,7 +32,7 @@ type AuthModalsProviderPropsT = {
     children: ReactNode;
 };
 
-/** Keeps which auth modal is open, so a header button, or a "login required" card can open it. */
+/** Keeps which auth modal is open, so a header button, a "login required" card or a favorites button can open it. */
 export function AuthModalsProvider({ AuthModal, LoginModal, LogoutModal, children }: AuthModalsProviderPropsT): JSX.Element {
     const [opened, setOpened] = useState<AuthModalNameT | null>(null);
 

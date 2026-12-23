@@ -13,6 +13,8 @@ const CONFIRMATION_CHARACTERS = 20;
 /** Translation keys (users.json) of what the account deletion removes. */
 const DELETED_ITEMS = [
     "delete_account_personal_info",
+    "delete_account_posts",
+    "delete_account_favorites",
     "delete_account_images",
     "delete_account_trackers",
 ] as const;

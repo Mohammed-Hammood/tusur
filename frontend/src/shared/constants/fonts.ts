@@ -12,7 +12,7 @@ export const BUNDLED_FONTS: readonly string[] = ["system-ui", "times new roman",
 /** "Font" value that keeps the font of the site (the one chosen in the global settings): nothing is set, the text inherits it. */
 export const SITE_FONT = "site"
 
-/** A saved font that the pickers offer, or the site font (an unknown value: e.g. a hand-edited cookie). */
+/** A saved font that the pickers offer, or the site font. */
 export const knownFont = (font: unknown): string =>
     typeof font === "string" && (font === SITE_FONT || (FONT_FAMILIES as readonly string[]).includes(font)) ? font : SITE_FONT
 

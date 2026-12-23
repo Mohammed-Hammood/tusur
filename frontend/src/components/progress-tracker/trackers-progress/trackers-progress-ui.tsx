@@ -12,7 +12,7 @@ export function TrackersProgressBar({
     trackers_included_in_progress_count,
 }: Props) {
     const { t } = useTranslation()
-    const isVisible = useSettingsStore((s) => s.settings).goals.progressBarVisibility
+    const isVisible = useSettingsStore((s) => s.settings).trackers.progressBarVisibility
 
     if (!isVisible) return null
 

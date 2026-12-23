@@ -2,17 +2,16 @@
 
 import { createContext, useContext } from "react";
 import { createStore, useStore, type StoreApi } from "zustand";
-import { VisitorDefaultData } from "@/shared/constants";
-import { Visitor } from "@/shared/lib";
-import { VisitorTypes } from "@/shared/types";
+import { DEFAULT_SETTINGS } from "@/shared/constants/settings";
+import { saveSettingsCookie } from "@/shared/lib/settings-cookie";
 
-type SettingsStateTypes = VisitorTypes["settings"];
+type SettingsStateTypes = SettingsT;
 
 interface SettingsStore {
   settings: SettingsStateTypes;
   /** Changes one field of one section (e.g. `{ param: "sidebar", key: "isVisible", value: true }`) and saves it. */
   setSettings: (payload: { param: any; key: any; value: string | number | boolean | number[] }) => void;
-  /** Replaces all the settings in the store (the caller saves them with `Visitor`). */
+  /** Replaces all the settings and saves them. */
   replaceSettings: (payload: SettingsStateTypes) => void;
   resetSettings: () => void;
 }
@@ -29,18 +28,18 @@ export const createSettingsStore = (initial: SettingsStateTypes) =>
     setSettings({ param, key, value }) {
       const current = get().settings as any;
       const updated = { ...current, [param]: { ...current[param], [key]: value } };
-      new Visitor().setSettings(updated); // localStorage + cookie
+      saveSettingsCookie(updated);
       set({ settings: updated });
     },
 
     replaceSettings(payload) {
+      saveSettingsCookie(payload);
       set({ settings: payload });
     },
 
     resetSettings() {
-      const defaults = VisitorDefaultData.settings;
-      new Visitor().setSettings(defaults);
-      set({ settings: defaults });
+      saveSettingsCookie(DEFAULT_SETTINGS);
+      set({ settings: DEFAULT_SETTINGS });
     },
   }));
 

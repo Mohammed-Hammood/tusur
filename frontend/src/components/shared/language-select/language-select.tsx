@@ -1,6 +1,6 @@
 "use client"
 import { useTranslation } from "react-i18next"
-import { RiGlobalLine } from "react-icons/ri"
+import { RiTranslate2 } from "react-icons/ri"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/shared/shadcn-ui"
 import { Flag } from "@/components/shared/icons"
 import { cn } from "@/shared/lib/cn"
@@ -12,17 +12,17 @@ export type LanguageSelectValueT = ContentLanguageT | typeof ALL_LANGUAGES
 type Size = "md" | "lg"
 
 const FLAG_CLASS: Record<Size, string> = {
-    md: "h-auto w-6 shrink-0 rounded-[3px] shadow-sm ring-1 ring-black/10",
-    lg: "h-auto w-7 shrink-0 rounded-[3px] shadow-sm ring-1 ring-black/10",
+    md: "h-auto w-6 shrink-0 rounded-[3px] shadow-xs ring-1 ring-black/10",
+    lg: "h-auto w-7 shrink-0 rounded-[3px] shadow-xs ring-1 ring-black/10",
 }
 
-/** The flag and the translated name of a language ("all": a globe and "All languages"). Usable outside the select (chips). */
+/** The flag and the translated name of a language ("all": a translate icon and "All languages"). Usable outside the select (chips). */
 export function LanguageLabel({ language, flagClassName, className }: { language: LanguageSelectValueT; flagClassName?: string; className?: string }) {
     const { t } = useTranslation("common")
     return (
         <span className={cn("flex items-center gap-2", className)}>
             {language === ALL_LANGUAGES
-                ? <RiGlobalLine className="size-4 shrink-0 opacity-70" aria-hidden />
+                ? <RiTranslate2 className="size-4 shrink-0 opacity-70" aria-hidden />
                 : <Flag name={languageFlag(language)} className={flagClassName ?? FLAG_CLASS.md} />}
             {language === ALL_LANGUAGES ? t("language_all") : t(languageLabelKey(language))}
         </span>
@@ -45,7 +45,7 @@ type Props = {
 }
 
 /**
- * Picker of a content language, with flags (articles, trackers...). Values are the codes of the new API
+ * Picker of a content language, with flags (articles, quotes, trackers...). Values are the codes of the new API
  * ("en", "ar"...). The list opens above modals.
  */
 export function LanguageSelect({
@@ -67,7 +67,7 @@ export function LanguageSelect({
             <SelectTrigger id={id} aria-label={ariaLabel} className={cn("w-full border border-solid border-input", className)}>
                 <SelectValue />
             </SelectTrigger>
-            <SelectContent className="z-[200] max-h-72">
+            <SelectContent className="z-200 max-h-72">
                 {items.map((item) => (
                     <SelectItem key={item} value={item} className={size === "lg" ? "py-2 text-base" : undefined}>
                         <LanguageLabel language={item} flagClassName={FLAG_CLASS[size]} className={size === "lg" ? "gap-2.5" : undefined} />

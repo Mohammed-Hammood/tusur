@@ -21,7 +21,7 @@ export function ArticleLinkRow({ href, title, image, language, meta, withEndButt
     return (
         <Link
             href={href}
-            className={`flex items-center gap-3 rounded-lg border border-solid border-border bg-muted/40 p-2 transition-colors hover:bg-accent/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${withEndButton ? "pe-8" : ""}`}
+            className={`flex items-center gap-3 rounded-lg border border-solid border-border bg-muted/40 p-2 transition-colors hover:bg-accent/60 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring ${withEndButton ? "pe-8" : ""}`}
         >
             {image ? (
                 // eslint-disable-next-line @next/next/no-img-element
@@ -32,7 +32,7 @@ export function ArticleLinkRow({ href, title, image, language, meta, withEndButt
             <span className="flex min-w-0 flex-col gap-0.5">
                 <span lang={language} dir={localeDirection(language)} className="line-clamp-2 text-sm font-medium leading-snug">{title}</span>
                 {/* `[&_*]`: the global "* { font-size }" rule would make inner spans 14px */}
-                {meta && <span className="line-clamp-1 text-xs text-muted-foreground [&_*]:[font-size:inherit]">{meta}</span>}
+                {meta && <span className="line-clamp-1 text-xs text-muted-foreground **:[font-size:inherit]">{meta}</span>}
             </span>
         </Link>
     )

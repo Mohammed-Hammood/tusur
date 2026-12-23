@@ -51,8 +51,8 @@ export function ThemeVariables() {
         "--footer-margins": rgba(footer.marginsColor),
 
         "--cards-bg": rgbaWithOpacity(cards.backgroundColor, cards.opacity),
-        // text of the cards (`text-card-foreground`); settings saved before it existed have no color: theme fallback
-        ...(Array.isArray(cards.color) ? { "--cards-color": rgba(cards.color) } : {}),
+        // text of the cards (`text-card-foreground`)
+        "--cards-color": rgba(cards.color),
     };
 
     const css = `:root{${Object.entries(variables)

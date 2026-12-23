@@ -57,10 +57,7 @@ export function RandomCharactersVerification({
 
     // Keeps the latest callback without making the effect below depend on it.
     const onChangeRef = useRef(onChange)
-    // declared before the effect that reports, so that effect always calls the latest callback
-    useEffect(() => {
-        onChangeRef.current = onChange
-    }, [onChange])
+    onChangeRef.current = onChange
 
     const verified = code !== "" && input === code
     const isWrong = code !== "" && input.length === code.length && !verified
@@ -71,9 +68,7 @@ export function RandomCharactersVerification({
     }, [charactersNumber])
 
     // The characters are generated after mount, so the server and the browser never render different ones.
-    // (A random value can't be computed during render for the same reason, so this effect is needed.)
     useEffect(() => {
-        // eslint-disable-next-line react-hooks/set-state-in-effect
         regenerate()
     }, [regenerate])
 

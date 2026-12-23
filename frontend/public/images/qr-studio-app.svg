@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" width="640" height="360">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1e1b4b"/><stop offset="1" stop-color="#4338ca"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="360" fill="url(#bg)"/>
+
+  <!-- QR code card -->
+  <rect x="200" y="60" width="240" height="240" rx="20" fill="#ffffff"/>
+  <g fill="#1e1b4b">
+    <!-- finder patterns -->
+    <path d="M224 84h64v64h-64z M236 96v40h40v-40z" fill-rule="evenodd"/><rect x="246" y="106" width="20" height="20"/>
+    <path d="M352 84h64v64h-64z M364 96v40h40v-40z" fill-rule="evenodd"/><rect x="374" y="106" width="20" height="20"/>
+    <path d="M224 212h64v64h-64z M236 224v40h40v-40z" fill-rule="evenodd"/><rect x="246" y="234" width="20" height="20"/>
+    <!-- modules -->
+    <rect x="300" y="84" width="14" height="14"/><rect x="326" y="98" width="14" height="14"/><rect x="300" y="122" width="14" height="14"/>
+    <rect x="224" y="160" width="14" height="14"/><rect x="252" y="174" width="14" height="14"/><rect x="274" y="160" width="14" height="14"/>
+    <rect x="300" y="160" width="14" height="14"/><rect x="314" y="174" width="14" height="14"/><rect x="340" y="160" width="14" height="14"/>
+    <rect x="366" y="174" width="14" height="14"/><rect x="390" y="160" width="14" height="14"/><rect x="402" y="188" width="14" height="14"/>
+    <rect x="300" y="200" width="14" height="14"/><rect x="326" y="214" width="14" height="14"/><rect x="352" y="214" width="14" height="14"/>
+    <rect x="378" y="228" width="14" height="14"/><rect x="402" y="250" width="14" height="14"/><rect x="314" y="250" width="14" height="14"/>
+    <rect x="340" y="262" width="14" height="14"/><rect x="366" y="262" width="14" height="14"/><rect x="300" y="236" width="14" height="14"/>
+  </g>
+
+  <!-- scan line -->
+  <rect x="184" y="176" width="272" height="6" rx="3" fill="#22d3ee" opacity="0.9"/>
+  <!-- viewfinder corners -->
+  <g fill="none" stroke="#22d3ee" stroke-width="8" stroke-linecap="round">
+    <path d="M172 88v-36h36"/><path d="M468 88v-36h-36"/>
+    <path d="M172 272v36h36"/><path d="M468 272v36h-36"/>
+  </g>
+</svg>

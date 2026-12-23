@@ -1,6 +1,7 @@
 import { QueryClient, HydrationBoundary, dehydrate } from "@tanstack/react-query";
 import { fetchArticle } from "@/components/articles";
 import { Endpoints } from "@/shared/constants";
+import { articlePath } from "@/shared/lib/site-url";
 
 
 type Props = {
@@ -32,6 +33,8 @@ export async function generateMetadata(props: Props) {
             openGraph: {
                 images: article.image?.cdn ? [article.image.cdn] : [],
             },
+            // its own address (in its language), not the home page's that the root layout sets
+            alternates: { canonical: articlePath({ id: article.id, slug: article.slug, language: article.language }) },
         }
     }
     catch (error){

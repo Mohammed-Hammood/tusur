@@ -4,7 +4,8 @@ import Link from "next/link"
 import { useTranslation } from "react-i18next"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { ChevronDown, ChevronUp, GripVertical, X } from "lucide-react"
-import { useApiErrorHandler, useAuth, useHydrated } from "@/components/shared/hooks"
+import { useApiErrorHandler, useAuth } from "@/components/shared/hooks"
+import { useSavedData } from "@/components/shared/hooks"
 import { Button } from "@/components/shared/shadcn-ui"
 import { AppRoutes } from "@/shared/routes"
 import { cn, getTime } from "@/shared/lib"
@@ -34,7 +35,7 @@ const clampToWindow = ({ x, y }: FloatingPositionT, el: HTMLElement | null): Flo
  */
 export function PinnedTaskWidget() {
     const { t, i18n } = useTranslation()
-    const hydrated = useHydrated()
+    const hydrated = useSavedData(usePinnedTaskStore)
     const { isAuthenticated, token, profile } = useAuth()
     const handleError = useApiErrorHandler()
     const queryClient = useQueryClient()
@@ -151,11 +152,11 @@ export function PinnedTaskWidget() {
                 role="region"
                 aria-label={t("pinned_timer")}
                 dir={i18n.dir(i18n.language)}
-                // Above the page, the header (z-102) and the sidebar, under the modals (z-110).
+                // Above the page, under the Quran player (z-900) bar and the modals.
                 className={cn(
-                    "fixed z-[105] flex flex-col overflow-hidden rounded-lg border bg-background shadow-lg",
+                    "fixed z-850 flex flex-col overflow-hidden rounded-lg border bg-background shadow-lg",
                     collapsed ? "w-auto max-w-[calc(100vw-16px)]" : "w-[380px] max-w-[calc(100vw-16px)]",
-                    !shown && "bottom-48 end-4"
+                    !shown && "bottom-48 inset-e-4"
                 )}
                 style={shown ? { left: shown.x, top: shown.y } : undefined}
             >

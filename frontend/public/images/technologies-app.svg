@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0f172a"/><stop offset="1" stop-color="#4338ca"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="360" fill="url(#bg)"/>
+  <!-- faint code in the background -->
+  <g font-family="Consolas, 'Courier New', monospace" font-size="20" fill="#a5b4fc" fill-opacity="0.16">
+    <text x="24" y="40">import { stack } from "tech"; const app = build(stack);</text>
+    <text x="24" y="335">SELECT name, year FROM technologies ORDER BY year;</text>
+  </g>
+  <!-- a grid of technology cards -->
+  <g stroke="#a5b4fc" stroke-opacity="0.5" stroke-width="2">
+    <rect x="70" y="80" width="150" height="90" rx="14" fill="#1e1b4b"/>
+    <rect x="245" y="80" width="150" height="90" rx="14" fill="#1e1b4b"/>
+    <rect x="420" y="80" width="150" height="90" rx="14" fill="#1e1b4b"/>
+    <rect x="70" y="190" width="150" height="90" rx="14" fill="#1e1b4b"/>
+    <rect x="245" y="190" width="150" height="90" rx="14" fill="#1e1b4b"/>
+    <rect x="420" y="190" width="150" height="90" rx="14" fill="#1e1b4b"/>
+  </g>
+  <!-- a "logo" in each card -->
+  <g>
+    <circle cx="110" cy="125" r="22" fill="#38bdf8"/>
+    <rect x="263" y="103" width="44" height="44" rx="8" fill="#facc15"/>
+    <path d="M482 103l22 12v24l-22 12l-22-12v-24z" fill="#4ade80"/>
+    <ellipse cx="110" cy="235" rx="24" ry="14" fill="none" stroke="#f472b6" stroke-width="6"/>
+    <path d="M263 255l22-40l22 40z" fill="#fb923c"/>
+    <g fill="none" stroke="#e0e7ff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M462 222l-14 13l14 13m40-26l14 13l-14 13"/>
+    </g>
+  </g>
+  <!-- text lines next to each logo -->
+  <g fill="#e0e7ff" fill-opacity="0.7">
+    <rect x="145" y="112" width="58" height="8" rx="4"/><rect x="145" y="128" width="40" height="8" rx="4"/>
+    <rect x="320" y="112" width="58" height="8" rx="4"/><rect x="320" y="128" width="40" height="8" rx="4"/>
+    <rect x="515" y="112" width="44" height="8" rx="4"/><rect x="515" y="128" width="32" height="8" rx="4"/>
+    <rect x="145" y="222" width="58" height="8" rx="4"/><rect x="145" y="238" width="40" height="8" rx="4"/>
+    <rect x="320" y="222" width="58" height="8" rx="4"/><rect x="320" y="238" width="40" height="8" rx="4"/>
+    <rect x="530" y="222" width="30" height="8" rx="4"/><rect x="530" y="238" width="22" height="8" rx="4"/>
+  </g>
+</svg>

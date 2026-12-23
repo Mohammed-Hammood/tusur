@@ -15,6 +15,11 @@ export interface TrackerTypes {
     description: string;
     update: string;
     timestamp: string;
+    is_quote_visible: boolean;
+    quote_pinned: boolean;
+    quote_id: number;
+    quote_category: string;
+    quote_language: string;
     status: StatusTypes;
     add_to_progress:boolean;
     /** New API: the tracker is archived (hidden from the list). */

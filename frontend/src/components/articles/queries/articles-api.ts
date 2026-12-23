@@ -3,10 +3,10 @@ import { toArticle, type BackendArticleT, type BackendPageT } from "@/shared/api
 import type { ArticleTypes } from "@/shared/types";
 
 export type ArticlesResponse = { articles: ArticleTypes[]; articles_count: number }
-export type ArticleResponse = { article: ArticleTypes }
+export type ArticleResponse = { article: ReturnType<typeof toArticle> }
 
 /**
- * The list of articles (new API). `queryKey[1]`: the token, if any (authors also get their drafts, admins every draft).
+ * The list of articles (new API). `queryKey[1]`: the token, if any (admins also get the drafts).
  * Also used by the server prefetch in articles/layout.tsx (no token there).
  */
 export const fetchArticles = async ({ queryKey, signal }: QueryCtx): Promise<ArticlesResponse> => {

@@ -18,9 +18,26 @@ export interface ImageTypes {
     tags: TagsTypes[];
     /** New API: shown in the Images app (admins also see the other images). */
     in_gallery?: boolean;
-    /** New API: the user who added the image (null: added by the site). Owners can edit and delete it. */
-    owner_id?: number | null;
+    /**
+     * A photo found on Unsplash or Pixabay (admins' search): not saved on the site until an admin saves it (the edit
+     * form), shown with its photographer's credit.
+     */
+    external?: ExternalImageTypes;
 }
+
+export type ExternalProviderTypes = "unsplash" | "pixabay";
+
+export interface ExternalImageTypes {
+    provider: ExternalProviderTypes;
+    /** The provider's id of the photo (the server fetches the photo again by it when it is saved). */
+    id: string;
+    author: string;
+    author_url: string;
+    page_url: string;
+}
+
+/** Where the gallery searches: the site's own images, or Unsplash or Pixabay (admins only). */
+export type ImagesProviderTypes = "site" | ExternalProviderTypes;
 
 export interface ImagesFiltersTypes {
     page: number;
@@ -28,4 +45,5 @@ export interface ImagesFiltersTypes {
     limit: number;
     category: string;
     order: "newest" | "oldest";
+    provider: ImagesProviderTypes;
 }

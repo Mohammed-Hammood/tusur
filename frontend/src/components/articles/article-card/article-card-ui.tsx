@@ -2,6 +2,7 @@
 import Link from "next/link"
 import { useTranslation } from "react-i18next"
 import { RiShareLine, RiTimeLine } from "react-icons/ri"
+import { FavoritesToggler } from "@/components/shared/favorite-toggler"
 import {
     Badge,
     Button,
@@ -15,8 +16,7 @@ import { AppRoutes } from "@/shared/routes";
 import { ArticleTypes } from "@/shared/types";
 import { useArticleCategoryName } from "../hooks"
 import { localeDirection } from "@/shared/lib/locale-direction"
-import { formatDateTime } from "@/shared/lib/datetime"
-import { timeAgo } from "@/shared/lib/time-ago"
+import { formatDateTime, timeAgo } from "@/shared/lib/datetime"
 
 type Props = {
     article: ArticleTypes
@@ -28,7 +28,7 @@ type Props = {
 
 /** Card of one article in the list of the articles page. */
 export function ArticleCard({ article, showPrivate = false, onCategoryClick, onShare }: Props) {
-    const { t, i18n } = useTranslation("articles")
+    const { t, i18n } = useTranslation()
     const categoryName = useArticleCategoryName()
     const image = typeof article.image !== "string" ? article.image?.cdn : ""
     const href = AppRoutes.article({
@@ -46,7 +46,6 @@ export function ArticleCard({ article, showPrivate = false, onCategoryClick, onS
                 aria-hidden
             >
                 {image ? (
-                    // eslint-disable-next-line @next/next/no-img-element
                     <img
                         src={image}
                         alt=""
@@ -92,13 +91,20 @@ export function ArticleCard({ article, showPrivate = false, onCategoryClick, onS
                                 title={formatDateTime(article.timestamp, i18n.language)}
                                 className="inline-flex items-center gap-1 text-xs text-muted-foreground"
                             >
-                                <RiTimeLine aria-hidden className="h-3.5 w-3.5" />
+                                <RiTimeLine aria-hidden className="size-3.5" />
                                 {timeAgo(article.timestamp, i18n.language)}
                             </time>
                         )}
                     </div>
 
                     <div className="flex items-center gap-1">
+                        <FavoritesToggler
+                            objectId={article.id}
+                            image={image ?? ""}
+                            title={article.title}
+                            type="Article"
+                            slug=""
+                        />
                         <Button
                             type="button"
                             variant="ghost"

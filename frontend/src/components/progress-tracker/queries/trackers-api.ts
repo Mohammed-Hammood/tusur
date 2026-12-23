@@ -1,7 +1,7 @@
 import { request, type AuthQueryCtx, type QueryCtx } from "@/shared/api/request"
-import type { BackendAuthorT, BackendPageT } from "@/shared/api/backend"
+import { toQuote, type BackendAuthorT, type BackendPageT, type BackendQuoteT } from "@/shared/api/backend"
 import { Endpoints } from "@/shared/constants"
-import type { TrackerTypes, TaskTypes } from "@/shared/types"
+import type { TrackerTypes, QuoteTypes, TaskTypes } from "@/shared/types"
 import { toTracker, toTask, type BackendTrackerT, type BackendTaskT } from "../lib/trackers-adapter"
 
 export type TasksTitlesResponse = { tasks_titles: string[] }
@@ -36,6 +36,7 @@ export type SharedTrackerResponse = {
     /** All the tasks, the archived ones too (the page filters them). */
     tasks: TaskTypes[]
     tasks_count: number
+    quote: QuoteTypes | null
     owner: BackendAuthorT
     /** null: the link never expires. */
     expires_at: string | null
@@ -53,6 +54,7 @@ export const fetchSharedTracker = async ({ queryKey, signal }: QueryCtx): Promis
         tracker: toTracker(shared.tracker),
         tasks: shared.tasks.map(toTask),
         tasks_count: shared.tasks.length,
+        quote: null,
         owner: shared.owner,
         expires_at: shared.expires_at,
     }
@@ -66,6 +68,7 @@ export type TrackerDetailResponse = {
     tracker: TrackerTypes
     tasks: TaskTypes[]
     tasks_count: number
+    quote: QuoteTypes | null
 }
 
 /** The id of the tracker of a tasks url (`Endpoints.tracker`: `.../trackers/<id>/tasks?...`). */
@@ -75,12 +78,14 @@ export const trackerIdOf = (tasksUrl: string): number => Number(tasksUrl.split("
 export const fetchTrackerTasks = async (url: string, token: string | null, signal?: AbortSignal): Promise<TaskTypes[]> =>
     (await request<BackendPageT<BackendTaskT>>(url, { token, signal })).items.map(toTask)
 
-/** A tracker with its tasks (active or archived, depending on the url: `Endpoints.tracker(...)`). */
+/** A tracker with its tasks (active or archived, depending on the url: `Endpoints.tracker(...)`) and its quote. */
 export const fetchTrackerDetail = async ({ queryKey, token, signal }: AuthQueryCtx): Promise<TrackerDetailResponse> => {
     const trackerId = trackerIdOf(queryKey[0])
-    const [tracker, tasks] = await Promise.all([
+    const [tracker, tasks, quote] = await Promise.all([
         request<BackendTrackerT>(Endpoints.trackerDetail(trackerId), { token, signal }),
         fetchTrackerTasks(queryKey[0], token, signal),
+        // 204: no quote (hidden, or none matches)
+        request<BackendQuoteT | undefined>(Endpoints.trackerQuote(trackerId), { token, signal }),
     ])
-    return { tracker: toTracker(tracker), tasks, tasks_count: tasks.length }
+    return { tracker: toTracker(tracker), tasks, tasks_count: tasks.length, quote: quote ? toQuote(quote) : null }
 }

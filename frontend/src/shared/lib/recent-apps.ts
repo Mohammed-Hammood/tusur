@@ -10,6 +10,18 @@ export const withoutLocale = (path: string): string => {
     return parts.join("/") || "/"
 }
 
+/** Old addresses of apps that moved: visits saved under them still count for the app. */
+const MOVED_APPS: Record<string, string> = {
+    "/photo-gallery": "/images",
+    "/goals": "/progress-tracker",
+}
+
+/** "/photo-gallery/x" -> "/images/x" (see MOVED_APPS); other paths stay as they are. */
+const currentPath = (path: string): string => {
+    const base = `/${path.split("/")[1] ?? ""}`
+    return base in MOVED_APPS ? MOVED_APPS[base] + path.slice(base.length) : path
+}
+
 /** The first segment of an app's address ("/currency-converter/USD-EUR" -> "/currency-converter"). */
 const appBase = (app: TApp): string => `/${app.path.split("?")[0].split("/")[1] ?? ""}`
 
@@ -20,7 +32,7 @@ const appBase = (app: TApp): string => `/${app.path.split("?")[0].split("/")[1] 
 export function recentApps(visited: VisitorTypes["visited_pages"], apps: TApp[], limit: number): RecentAppT[] {
     const byApp = new Map<number, RecentAppT>()
     for (const page of visited) {
-        const path = withoutLocale(page.path)
+        const path = currentPath(withoutLocale(page.path))
         const app = apps.find((item) => {
             const base = appBase(item)
             return base !== "/" && (path === base || path.startsWith(`${base}/`))

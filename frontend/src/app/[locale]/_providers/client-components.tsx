@@ -9,9 +9,10 @@ import { ScrollToTop } from "@/components/shared/scroll-to-top";
 import { Sidebar } from "@/components/shared/sidebar";
 import { VisitorEssentials } from "@/components/shared/VisitorEssentials";
 import { AuthModal, LoginModal, LogoutModal } from "@/components/auth";
-import { NotificationsModal, UnreadNotificationsCount } from "@/components/notifications";
+import { MessagesModal } from "@/components/messages";
+import { NotificationsModal } from "@/components/notifications";
 import { ThemeVariables } from "./theme-variables";
-import { NotificationsSync } from "./notifications-sync";
+import { LiveUpdates } from "./live-updates";
 import { Suspense } from "react";
 
 type Props = {
@@ -40,12 +41,12 @@ export const ClientComponents = ({ children, sessionRejected }: Props) => {
                 <ProgressBar />
                 <AuthModalsProvider AuthModal={AuthModal} LoginModal={LoginModal} LogoutModal={LogoutModal}>
                     <Header />
-                    <Sidebar NotificationsModal={NotificationsModal} UnreadNotificationsCount={UnreadNotificationsCount} />
+                    <Sidebar NotificationsModal={NotificationsModal} MessagesModal={MessagesModal} />
                     {children}
                     <ScrollToTop />
                     <Footer />
                     <VisitorEssentials />
-                    <NotificationsSync />
+                    <LiveUpdates />
                 </AuthModalsProvider>
             </Suspense>
         </>

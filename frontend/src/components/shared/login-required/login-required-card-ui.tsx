@@ -29,7 +29,7 @@ export function LoginRequired({ position = "relative", size, height, minHeight, 
             <PathBar />
             <section
                 aria-busy={isLoading}
-                className="mx-auto flex w-full max-w-md flex-col items-center gap-4 rounded-lg border border-border bg-card p-8 text-center text-card-foreground shadow-sm"
+                className="mx-auto flex w-full max-w-md flex-col items-center gap-4 rounded-lg border border-border bg-card p-8 text-center text-card-foreground shadow-xs"
             >
                 {isLoading ? (
                     <>

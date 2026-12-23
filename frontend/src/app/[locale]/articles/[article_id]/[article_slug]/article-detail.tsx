@@ -23,38 +23,34 @@ import { SocialShareModal } from "@/components/shared/modals"
 import { PathBar } from "@/components/shared/path-bar"
 import { SideColumn, SideLayout } from "@/components/shared/side-card"
 import { AppRoutes } from "@/shared/routes";
+import { isContentLanguage } from "@/components/shared/language-select/languages";
+import { articleLessonId } from "@/components/languages/lib/own";
 import { ImageTypes } from "@/shared/types";
 
-type Props = {
-    initialSettings: SettingsT | null
-}
-
-function ArticlePage({ initialSettings }: Props) {
+function ArticlePage() {
     const { article, isLoading, isFetching } = ArticleQuery()
-    const { settings, update, reset, isDefault } = useArticleSettings(initialSettings)
-    const { isAdmin, profile, isLoading: isAuthenticating } = useAuth()
+    const { settings, update, reset, isDefault, ready: settingsReady } = useArticleSettings()
+    const { isAdmin, profile } = useAuth()
     const router = useRouter()
 
     const [activeImage, setActiveImage] = useState<ImageTypes | null>(null)
     const [editModal, setEditModal] = useState(false)
     const [shareModal, setShareModal] = useState(false)
 
-    // the author (and the admins) edit the article and see it while it is a draft
-    const canManage = !!article && (isAdmin || (!!profile && article.user.id === profile.id))
-    const canView = !!article && (article.is_public || canManage)
+    const canView = !!article && (article.is_public || isAdmin)
     // only the author sees who rated the article
     const isOwner = !!article && !!profile && article.user.id === profile.id
 
     useEffect(() => {
-        if (article && !isAuthenticating && !article.is_public && !canManage) router.replace("/not-found")
-    }, [article, isAuthenticating, canManage, router])
+        if (article && !article.is_public && !isAdmin) router.replace("/not-found")
+    }, [article, isAdmin, router])
 
     // the list is saved on the device: read it on the client, then put every opened article at its top
     const loadHistory = useArticlesHistoryStore(state => state.load)
     const addToHistory = useArticlesHistoryStore(state => state.add)
     useEffect(() => loadHistory(), [loadHistory])
     useEffect(() => {
-        if (!article || !article.is_public) return
+        if (!article || (!article.is_public && !isAdmin)) return
         addToHistory({
             id: article.id,
             title: article.title,
@@ -62,9 +58,9 @@ function ArticlePage({ initialSettings }: Props) {
             image: article.image?.cdn,
             language: article.language,
         })
-    }, [article, addToHistory])
+    }, [article, isAdmin, addToHistory])
 
-    if (isLoading || (!article && isFetching)) {
+    if (isLoading || (!article && isFetching) || !settingsReady) {
         return (
             <main className="flex flex-col gap-2.5">
                 <PathBar />
@@ -82,7 +78,10 @@ function ArticlePage({ initialSettings }: Props) {
                     <SideColumn>
                         <ArticleActions
                             onShare={() => setShareModal(true)}
-                            onEdit={canManage ? () => setEditModal(true) : undefined}
+                            onEdit={isAdmin ? () => setEditModal(true) : undefined}
+                            lessonHref={isContentLanguage(article.language)
+                                ? AppRoutes.language_lesson({ lang: article.language, lesson_id: articleLessonId(article.id) })
+                                : undefined}
                         />
                         <ArticleSettings
                             settings={settings}
@@ -98,7 +97,7 @@ function ArticlePage({ initialSettings }: Props) {
                         className="mx-auto flex w-full min-w-0 flex-col gap-3"
                         style={{ maxWidth: settings.maxWidth }}
                     >
-                        <ArticleView article={article} settings={settings} onImageClick={setActiveImage} />
+                        <ArticleView article={article} settings={settings} onSettingsChange={update} onImageClick={setActiveImage} />
                         <ArticleAuthor author={article.user} />
                         <Feedback appName="articles" object={article} />
                         {isOwner && <ArticleRatings articleId={article.id} />}

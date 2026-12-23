@@ -2,7 +2,7 @@ import type { ModalSize, ModalTheme } from "./modal-shell-types";
 
 /**
  * Opening / closing animation: the panel scales and fades, the backdrop fades.
- * The exit duration decides when `onClose` runs. The keyframes are in tailwind.config.js.
+ * The exit duration decides when `onClose` runs. The keyframes are in styles/globals.css (@theme).
  * For visitors who asked the system for less motion only the fade is kept (no scale, no movement).
  */
 export const MOTION = {
@@ -44,5 +44,5 @@ export const PANEL_THEMES: Record<ModalTheme, string> = {
 export const OVERLAY_THEMES: Record<ModalTheme, string> = {
     light: "bg-black/60",
     dark: "bg-black/75",
-    blurred: "bg-black/20 backdrop-blur-sm",
+    blurred: "bg-black/20 backdrop-blur-xs",
 };

@@ -14,6 +14,7 @@ import { Endpoints } from "@/shared/constants";
 import { TasksFiltersT } from "@/shared/types";
 import { TaskCard } from "./task-card";
 import { SideColumn, SideLayout } from "@/components/shared/side-card"
+import { formatDateTime } from "@/shared/lib/datetime"
 
 
 const SharedFilters: TasksFiltersT = { ...DefaultTasksFilters, order: "id", limit: 10 }
@@ -107,7 +108,7 @@ function TrackerPage() {
                             </Link>
                             <span className="text-xs text-muted-foreground">
                                 {t("shared_read_only")}
-                                {expiresAt && <> · {t("share_link_expires_on", { date: new Date(expiresAt).toLocaleString(i18n.language, { dateStyle: "medium", timeStyle: "short" }) })}</>}
+                                {expiresAt && <> · {t("share_link_expires_on", { date: formatDateTime(expiresAt, i18n.language) })}</>}
                             </span>
                         </Card>
                     )}

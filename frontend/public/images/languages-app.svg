@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0f766e"/><stop offset="1" stop-color="#1e3a8a"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="360" fill="url(#bg)"/>
+  <!-- speech bubbles in the site's languages -->
+  <g fill="#ffffff" fill-opacity="0.18">
+    <rect x="60" y="50" width="220" height="100" rx="24"/><path d="M110 150l-12 34l42 -34z"/>
+    <rect x="360" y="40" width="220" height="100" rx="24"/><path d="M520 140l14 30l-44 -30z"/>
+    <rect x="100" y="210" width="210" height="96" rx="24"/><path d="M150 306l-10 30l40 -30z"/>
+    <rect x="370" y="200" width="210" height="96" rx="24"/><path d="M520 296l12 30l-40 -30z"/>
+  </g>
+  <g font-family="Georgia, 'Times New Roman', serif" font-weight="700" fill="#ffffff" text-anchor="middle">
+    <text x="170" y="114" font-size="46">Hello</text>
+    <text x="470" y="104" font-size="46">Hola</text>
+    <text x="205" y="272" font-size="44">Привет</text>
+    <text x="475" y="266" font-size="48" font-family="Tahoma, 'Segoe UI', 'Noto Sans Arabic', 'Noto Sans', 'DejaVu Sans', Arial, sans-serif" direction="rtl">مرحبا</text>
+  </g>
+  <g fill="#fbbf24"><circle cx="320" cy="170" r="8"/><circle cx="600" cy="186" r="5"/><circle cx="40" cy="200" r="5"/></g>
+</svg>

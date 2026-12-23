@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0f172a"/><stop offset="1" stop-color="#4338ca"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="360" fill="url(#bg)"/>
+  <!-- all the roads -->
+  <g stroke="#ffffff" stroke-opacity="0.18" stroke-width="3">
+    <path d="M140 110L320 60M140 110L250 280M140 110L470 270M320 60L470 270M320 60L250 280M520 120L250 280M520 120L140 110"/>
+  </g>
+  <!-- the shortest tour -->
+  <path d="M140 110L320 60L520 120L470 270L250 280Z" fill="none" stroke="#fbbf24" stroke-width="7" stroke-linejoin="round"/>
+  <!-- cities -->
+  <g stroke="#ffffff" stroke-width="4">
+    <circle cx="140" cy="110" r="22" fill="#f97316"/>
+    <circle cx="320" cy="60" r="20" fill="#22c55e"/>
+    <circle cx="520" cy="120" r="20" fill="#22c55e"/>
+    <circle cx="470" cy="270" r="20" fill="#22c55e"/>
+    <circle cx="250" cy="280" r="20" fill="#22c55e"/>
+  </g>
+  <g font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="20" fill="#ffffff" text-anchor="middle">
+    <text x="140" y="117">A</text><text x="320" y="67">B</text><text x="520" y="127">C</text><text x="470" y="277">D</text><text x="250" y="287">E</text>
+  </g>
+</svg>

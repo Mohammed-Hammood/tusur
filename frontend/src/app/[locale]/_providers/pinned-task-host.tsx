@@ -5,7 +5,7 @@ import { PinnedTaskWidget } from "@/components/progress-tracker/pinned-task";
 const NAMESPACES = ["progress-tracker", "common"];
 
 /**
- * Mounted once in the root layout so the pinned task timer stays on screen on every
+ * Mounted once in the root layout (like the Quran player) so the pinned task timer stays on screen on every
  * page. It brings its own translations because the root layout only loads the "common" namespace.
  */
 export async function PinnedTaskHost({ locale }: { locale: LocaleT }) {

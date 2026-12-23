@@ -28,7 +28,7 @@ type Props = {
     onStatusClick?: (status: StatusTypes) => void
 }
 
-const FILTER_BUTTON = "rounded-full transition-opacity hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+const FILTER_BUTTON = "rounded-full transition-opacity hover:opacity-80 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
 
 /** Card of one tracker in the list of the trackers page. */
 export function TrackerListCard({ tracker, onEdit, onDelete, onTypeClick, onStatusClick }: Props) {
@@ -40,7 +40,6 @@ export function TrackerListCard({ tracker, onEdit, onDelete, onTypeClick, onStat
         <Card className="group flex flex-col overflow-hidden bg-card transition-shadow hover:shadow-md sm:flex-row text-card-foreground">
             <Link href={href} className="block shrink-0 overflow-hidden bg-muted sm:w-44" tabIndex={-1} aria-hidden>
                 {image
-                    // eslint-disable-next-line @next/next/no-img-element
                     ? <img
                         src={image}
                         alt=""
@@ -58,7 +57,7 @@ export function TrackerListCard({ tracker, onEdit, onDelete, onTypeClick, onStat
                 </CardHeader>
 
                 <CardContent className="flex-1 px-4 pb-3">
-                    <p className="line-clamp-3 whitespace-pre-wrap break-words text-sm text-muted-foreground">
+                    <p className="line-clamp-3 whitespace-pre-wrap wrap-break-word text-sm text-muted-foreground">
                         {tracker.description}
                     </p>
                 </CardContent>

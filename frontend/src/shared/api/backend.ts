@@ -3,7 +3,7 @@
  * The profile of the new API (`handle`, `avatar.src`, ...) becomes a `ProfileTypes` (`domain`, `image.cdn`, ...),
  * so every component that shows a user keeps working while the apps move to the new API one by one.
  */
-import type { ArticleTypes, ImageTypes, ProfilePublicTypes, ProfileTypes } from "@/shared/types";
+import type { ArticleTypes, FriendshipStateT, ImageTypes, PostCommentTypes, PostReactionT, PostTypes, PostVisibilityT, ProfilePublicTypes, ProfileTypes, QuoteTypes } from "@/shared/types";
 
 export const DEFAULT_AVATAR = "/images/default-avatar.svg";
 
@@ -16,12 +16,26 @@ export type BackendGalleryImageT = BackendImageT & {
     category: string;
     in_gallery: boolean;
     tags: { id: number; name: string }[];
-    /** The user who added it (null: added by the site). */
-    owner_id: number | null;
     created_at: string;
 };
 
-/** A user as the author of something (an article, a shared tracker...). */
+export type BackendQuoteT = {
+    id: number;
+    text: string;
+    author: { id: number; name: string; translations?: { language: string; name: string }[] } | null;
+    description?: string;
+    language: string;
+    category: string;
+    tags?: { id: number; name: string }[];
+    image?: BackendImageT | null;
+    is_public?: boolean;
+    created_at?: string;
+    likes_count?: number;
+    liked?: boolean;
+    translations?: { language: string; text: string; description: string }[];
+};
+
+/** A user as the author of something (a message, a post...). */
 export type BackendAuthorT = {
     id: number;
     handle: string;
@@ -40,7 +54,9 @@ export type BackendMyProfileT = {
     bio: string;
     avatar: BackendImageT | null;
     cover: BackendImageT | null;
-    settings: Record<string, unknown>;
+    cover_position_y: number;
+    show_quote: boolean;
+    quote: BackendQuoteT | null;
     created_at: string;
     email: string;
     is_email_verified: boolean;
@@ -57,14 +73,20 @@ export type BackendProfileCardT = BackendAuthorT & {
     first_name: string;
     last_name: string;
     bio: string;
+    /** In the users list: the friendship of the logged in user with this user. */
+    friendship?: FriendshipStateT;
 };
 
 /** GET /profiles/{handle}: a profile as anyone sees it. */
 export type BackendPublicProfileT = BackendProfileCardT & {
     patronymic: string;
     cover: BackendImageT | null;
-    settings: Record<string, unknown>;
+    cover_position_y: number;
+    show_quote: boolean;
+    quote: BackendQuoteT | null;
     created_at: string;
+    friendship: FriendshipStateT;
+    friends_count: number;
 };
 
 export type BackendPageT<T> = { items: T[]; count: number };
@@ -83,10 +105,6 @@ export const toImage = (image: BackendImageT | null, fallback: string): ImageTyp
     tags: [],
 });
 
-const settingsOf = (settings: Record<string, unknown>): ProfileTypes["settings"] => ({
-    background_image_position_y: Number(settings?.background_image_position_y ?? 0),
-});
-
 /** The logged in user's profile, in the frontend's shape. */
 export function toProfile(p: BackendMyProfileT): ProfileTypes {
     return {
@@ -101,11 +119,15 @@ export function toProfile(p: BackendMyProfileT): ProfileTypes {
         birthday: p.birthday ?? "",
         edit_mode: p.edit_mode,
         background_image: toImage(p.cover, ""),
-        settings: settingsOf(p.settings),
+        cover_position_y: p.cover_position_y,
+        friends: [],
+        posts_visibility: true,
         image: toImage(p.avatar, DEFAULT_AVATAR),
         description: p.bio,
         last_modified: p.created_at,
         time_created: p.created_at,
+        is_quote_visible: p.show_quote,
+        quote_id: p.quote?.id ?? 0,
     };
 }
 
@@ -120,7 +142,9 @@ export function toPublicProfile(a: BackendAuthorT): ProfilePublicTypes {
         domain: a.handle,
         image: toImage(a.avatar, DEFAULT_AVATAR),
         background_image: toImage(null, ""),
-        settings: { background_image_position_y: 0 },
+        is_quote_visible: false,
+        quote_id: 0,
+        cover_position_y: 0,
     };
 }
 
@@ -131,6 +155,7 @@ export function toProfileCard(p: BackendProfileCardT): ProfilePublicTypes {
         first_name: p.first_name || p.full_name || p.handle,
         last_name: p.last_name,
         description: p.bio,
+        ...(p.friendship ? { friendship: p.friendship } : {}),
     };
 }
 
@@ -140,7 +165,99 @@ export function toPublicProfileFull(p: BackendPublicProfileT): ProfilePublicType
         ...toProfileCard(p),
         patronymic: p.patronymic,
         background_image: toImage(p.cover, ""),
-        settings: settingsOf(p.settings),
+        cover_position_y: p.cover_position_y,
+        is_quote_visible: p.show_quote,
+        quote_id: p.quote?.id ?? 0,
+        friendship: p.friendship,
+        friends_count: p.friends_count,
+    };
+}
+
+/** A quote of the new API, in the frontend's shape. */
+export function toQuote(q: BackendQuoteT): QuoteTypes {
+    const [first_name, ...rest] = (q.author?.name ?? "").split(" ");
+    return {
+        id: q.id,
+        quote: q.text,
+        author: {
+            id: q.author?.id ?? 0,
+            first_name,
+            last_name: rest.join(" "),
+            timestamp: "",
+            update: "",
+            translations: q.author?.translations ?? [],
+        },
+        tags: (q.tags ?? []).map((tag) => ({ id: tag.id, title: tag.name })),
+        image: q.image ? toImage(q.image, "") : null,
+        description: q.description,
+        category: q.category,
+        // the code of the new API ("ar"), as the shared language select uses it
+        language: q.language,
+        is_public: q.is_public ?? true,
+        timestamp: q.created_at ?? "",
+        update: q.created_at ?? "",
+        likes_count: q.likes_count ?? 0,
+        liked: q.liked ?? false,
+        translations: q.translations ?? [],
+    };
+}
+
+type BackendReactionsT = { likes: number; dislikes: number; my_reaction: PostReactionT };
+
+export type BackendPostT = BackendReactionsT & {
+    id: number;
+    author: BackendAuthorT;
+    title: string;
+    body: string;
+    category: string;
+    visibility: PostVisibilityT;
+    images: BackendImageT[];
+    comments_count: number;
+    created_at: string;
+    updated_at: string;
+};
+
+export type BackendCommentT = BackendReactionsT & {
+    id: number;
+    post_id: number;
+    author: BackendAuthorT;
+    body: string;
+    created_at: string;
+    updated_at: string;
+};
+
+const toUser = (author: BackendAuthorT) => ({ id: author.id, profile: toPublicProfile(author) });
+
+/** A post of the new API, in the frontend's shape. */
+export function toPost(p: BackendPostT): PostTypes {
+    return {
+        id: p.id,
+        title: p.title,
+        description: p.body,
+        images: p.images.map((image) => toImage(image, "")),
+        user: toUser(p.author),
+        timestamp: p.created_at,
+        update: p.updated_at,
+        category: p.category,
+        likes: p.likes,
+        dislikes: p.dislikes,
+        my_reaction: p.my_reaction,
+        visibility: p.visibility,
+        comments_count: p.comments_count,
+    };
+}
+
+/** A comment of the new API, in the frontend's shape. */
+export function toComment(c: BackendCommentT): PostCommentTypes {
+    return {
+        id: c.id,
+        comment: c.body,
+        user: toUser(c.author),
+        timestamp: c.created_at,
+        update: c.updated_at,
+        likes: c.likes,
+        dislikes: c.dislikes,
+        my_reaction: c.my_reaction,
     };
 }
 
@@ -155,8 +272,6 @@ export type BackendArticleT = {
     cover: BackendImageT | null;
     tags: { id: number; name: string }[];
     is_public: boolean;
-    /** The id of the author (also in the list items, which have no `author`); null when the user was deleted. */
-    author_id: number | null;
     rating: number | null;
     ratings_count: number;
     created_at: string;
@@ -171,7 +286,7 @@ const NO_AUTHOR: BackendAuthorT = { id: 0, handle: "", full_name: "", avatar: nu
 
 /** An article of the new API, in the frontend's shape. */
 export function toArticle(a: BackendArticleT): ArticleTypes & { slug: string; rating: number | null; ratings_count: number } {
-    const author = a.author ?? { ...NO_AUTHOR, id: a.author_id ?? 0 };
+    const author = a.author ?? NO_AUTHOR;
     return {
         id: a.id,
         title: a.title,
@@ -197,6 +312,50 @@ export function toArticle(a: BackendArticleT): ArticleTypes & { slug: string; ra
 }
 
 /** An image of the gallery of the new API, in the frontend's shape. */
+/** A photo found on Unsplash or Pixabay (GET /images?provider=unsplash|pixabay, admins only). */
+export type BackendExternalImageT = {
+    provider: "unsplash" | "pixabay";
+    id: string;
+    title: string;
+    src: string;
+    thumb: string;
+    description: string;
+    width: number;
+    height: number;
+    created_at: string | null;
+    author: { name: string; url: string };
+    page_url: string;
+    tags: string[];
+};
+
+/**
+ * An Unsplash or Pixabay photo for the gallery. It is not saved on the site, so it gets a negative id (unique on its
+ * page, never equal to a site image's id): saving it from the edit form adds a new image. `external` carries the
+ * credit the providers ask for and the id the server needs to fetch the photo.
+ */
+export function toExternalImage(image: BackendExternalImageT, index: number): ImageTypes {
+    return {
+        id: -(index + 1),
+        title: image.title,
+        cdn: image.src,
+        source: image.page_url,
+        description: image.description,
+        category: "other",
+        allowed_users: "all",
+        in_gallery: false,
+        tags: image.tags.map((title, i) => ({ id: -(i + 1), title })),
+        timestamp: image.created_at ?? "",
+        update: image.created_at ?? "",
+        external: {
+            provider: image.provider,
+            id: image.id,
+            author: image.author.name,
+            author_url: image.author.url,
+            page_url: image.page_url,
+        },
+    };
+}
+
 export function toGalleryImage(image: BackendGalleryImageT): ImageTypes {
     return {
         ...toImage(image, ""),
@@ -206,7 +365,6 @@ export function toGalleryImage(image: BackendGalleryImageT): ImageTypes {
         // the old API's visibility: everybody, or admins only (not in the gallery)
         allowed_users: image.in_gallery ? "all" : "admin",
         in_gallery: image.in_gallery,
-        owner_id: image.owner_id,
         tags: image.tags.map((tag) => ({ id: tag.id, title: tag.name })),
         timestamp: image.created_at,
         update: image.created_at,

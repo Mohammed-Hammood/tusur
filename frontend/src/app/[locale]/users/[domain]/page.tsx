@@ -1,22 +1,27 @@
 "use client"
+import { useState } from "react"
 import Link from "next/link"
-import { useParams } from "next/navigation"
+import { useParams, useRouter } from "next/navigation"
 import { useTranslation } from "react-i18next"
 import { useAuth } from "@/components/shared/hooks"
 import { PublicProfileQuery } from "@/components/users"
-import { ProfileArticles } from "@/components/articles"
+import { Posts } from "@/components/posts"
 import { LoginRequired } from "@/components/shared/login-required"
 import { PathBar } from "@/components/shared/path-bar"
 import { Button, Skeleton } from "@/components/shared/shadcn-ui"
 import { ProfileTemplate } from "@/components/users"
+import { MessagesModal } from "@/components/messages"
 import { AppRoutes } from "@/shared/routes";
+import type { ProfilePublicTypes } from "@/shared/types";
 
 export default function ForeignProfilePage() {
-    const { isLoading: loadingAuthentication, isAuthenticated, profile: visitor } = useAuth()
+    const { isLoading: loadingAuthentication, isAuthenticated, profile: visitor, emailVerified } = useAuth()
     const params = useParams()
+    const router = useRouter()
     const domain = String(params.domain ?? "")
-    const { profile, isLoading, isError } = PublicProfileQuery(domain)
+    const { profile, quote, isLoading, isError } = PublicProfileQuery(domain)
     const { t } = useTranslation()
+    const [messagesTo, setMessagesTo] = useState<ProfilePublicTypes | null>(null)
 
     if (!isAuthenticated || loadingAuthentication || !visitor) return <LoginRequired />
 
@@ -30,10 +35,20 @@ export default function ForeignProfilePage() {
                         { title: "Users", path: AppRoutes.users },
                         { title: profile.domain, path: AppRoutes.profile({ domain: profile.domain }) },
                     ]} />
-                    <ProfileArticles
-                        handle={profile.domain}
+                    <Posts
+                        header={
+                            <ProfileTemplate
+                                profile={profile}
+                                quote={quote}
+                                isProfileOwner={isProfileOwner}
+                                email_verified={emailVerified}
+                                onSendMessage={setMessagesTo}
+                                onBlocked={() => router.replace(AppRoutes.users)}
+                            />
+                        }
+                        visitor={visitor}
+                        profile={profile}
                         isProfileOwner={isProfileOwner}
-                        header={<ProfileTemplate profile={profile} isProfileOwner={isProfileOwner} />}
                     />
                 </>
                 : <>
@@ -48,6 +63,7 @@ export default function ForeignProfilePage() {
                             <Button asChild variant="secondary"><Link href={AppRoutes.users}>{t("back_to_users")}</Link></Button>
                         </div>}
                 </>}
+            <MessagesModal open={!!messagesTo} onClose={() => setMessagesTo(null)} interlocutor={messagesTo} />
         </main>
     )
 }

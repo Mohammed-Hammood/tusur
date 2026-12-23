@@ -1,13 +1,13 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useTranslation } from "react-i18next";
 import { useSettingsStore } from '@/shared/store';
 // zustand: actions accessed via store hook
 import { useAuth } from "@/components/shared/hooks";
-import { useAppsTranslation } from "@/components/shared/hooks/useAppsTranslation";
+import { useAppsTranslation } from "@/components/apps";
 import { useAuthModals } from "@/components/shared/auth-modals";
-import { RiArrowDownSFill, RiArrowUpSFill, RiGlobalLine, RiLoginBoxLine, RiLogoutBoxRLine, RiMenu3Line, RiMenuLine, RiSettings3Fill, RiUser3Fill } from "react-icons/ri";
+import { RiArrowDownSFill, RiArrowUpSFill, RiGlobalLine, RiLoginBoxLine, RiLogoutBoxRLine, RiMenu3Line, RiMenuLine, RiSettings3Fill, RiToolsFill, RiUser3Fill } from "react-icons/ri";
 import { AppIcon } from "@/components/shared/icons";
 import { Loader } from "@/components/shared/loaders";
 import { Apps } from "@/shared/constants";
@@ -17,13 +17,13 @@ import { cn } from "@/shared/lib/cn";
 
 /**
  * Every button of the header (links, buttons, the profile picture).
- * The colors come from the header settings (global `header { color, background }`), so they are inherited.
+ * The colors come from the header settings (the classes of the <header> element), so they are inherited.
  */
 const BUTTON = cn(
-    // `header-link`: white text on hover (globals.css, next to `.site-header`); icons follow the text color
-    "header-link flex h-full min-w-[30px] cursor-pointer select-none items-center justify-center gap-[5px]",
-    "border-0 bg-inherit px-5 text-inherit no-underline [opacity:inherit]",
-    "hover:animate-header-buttons active:translate-x-px active:translate-y-px",
+    // white text on hover, over the moving rainbow background; icons follow the text color
+    "flex h-full min-w-[30px] cursor-pointer select-none items-center justify-center gap-[5px]",
+    "border-0 bg-inherit px-5 text-inherit no-underline opacity-[inherit]",
+    "hover:animate-header-buttons hover:text-white active:translate-x-px active:translate-y-px",
     `max-[880px]:min-h-[50px] max-[880px]:w-full max-[880px]:p-[10px]`,
 );
 /** Buttons of the left part keep the 50px height on mobile; the burger and the sidebar toggle stay narrow. */
@@ -32,19 +32,18 @@ const NARROW = `max-[880px]:max-w-[60px]`;
 
 const DROPDOWN_LINK = cn(
     "flex w-full cursor-pointer items-center justify-start gap-[10px] px-[15px] py-[10px] text-inherit no-underline",
-    "text-[length:var(--fontSize14)]",
+    "text-sm max-[600px]:text-xs",
     "hover:bg-[lightgray] hover:text-black",
 );
 
-const RTL_LANGUAGES = ["ar", "fa"];
-/** The apps of the header, in this order. */
-const HEADER_APPS = [AppRoutes.articles, AppRoutes.images, AppRoutes.progressTracker];
+/** Room kept free in the desktop header, so the last link never touches the edge (px). */
+const HEADER_SAFETY_PX = 8;
 
 export const Header = (): JSX.Element => {
     const [isOpen, setIsOpen] = useState<boolean>(false);
     const { sidebar } = useSettingsStore((s) => s.settings);
     const { setSettings } = useSettingsStore();
-    const { profile, isAuthenticated, isLoading } = useAuth()
+    const { isAdmin, profile, isAuthenticated, isLoading } = useAuth()
     const { openAuth, openLogout } = useAuthModals()
 
     const { t, i18n } = useTranslation("common")
@@ -74,20 +73,59 @@ export const Header = (): JSX.Element => {
         }
     }, [isOpen, setIsOpen]);
 
-    const headerApps = HEADER_APPS.map((path) => Apps.find((app) => app.path === path)).filter((app) => app !== undefined);
+    const visibleApps = Apps.filter(item => item.is_public || isAdmin);
+
+    // --- Desktop: as many apps as fit in the header, the others are hidden from the end (all of them are behind "Others") ---
+    const headerRef = useRef<HTMLElement>(null);
+    const leftRef = useRef<HTMLDivElement>(null);
+    const navRef = useRef<HTMLDivElement>(null);
+    const [fittingApps, setFittingApps] = useState<number>(visibleApps.length);
+
+    useLayoutEffect(() => {
+        const headerEl = headerRef.current;
+        const left = leftRef.current;
+        const nav = navRef.current;
+        if (!headerEl || !left || !nav) return;
+        const fit = () => {
+            // the mobile menu lists every app (none of them may stay aria-hidden there)
+            if (window.innerWidth <= 880) return setFittingApps(visibleApps.length);
+            // hidden links are out of the flow but still rendered, so every width can be measured
+            const links = [...nav.querySelectorAll<HTMLElement>("[data-header-app]")];
+            const fixed = [...nav.children]
+                .filter((el) => !(el as HTMLElement).dataset.headerApp && getComputedStyle(el).position !== "absolute")
+                .reduce((sum, el) => sum + (el as HTMLElement).offsetWidth, 0);
+            let room = headerEl.clientWidth - left.offsetWidth - fixed - HEADER_SAFETY_PX;
+            let count = 0;
+            for (const link of links) {
+                if (link.offsetWidth > room) break;
+                room -= link.offsetWidth;
+                count += 1;
+            }
+            setFittingApps((current) => (current === count ? current : count));
+        };
+        fit();
+        const observer = new ResizeObserver(fit);
+        observer.observe(headerEl);
+        // the widths change when the web fonts are ready
+        void document.fonts?.ready.then(fit);
+        return () => observer.disconnect();
+    }, [i18n.language, isAuthenticated, isLoading, visibleApps.length]);
 
     return (
         <>
             <header
+                ref={headerRef}
                 id="HeaderHeader00_nav"
                 className={cn(
-                    "site-header fixed left-0 top-0 z-[102] flex h-[50px] w-full justify-between hover:opacity-100",
+                    // the visitor's header colors (ThemeVariables)
+                    "bg-(--header-bg) text-(--header-color) opacity-(--header-opacity) border-y border-(--header-margins)",
+                    "fixed left-0 top-0 z-102 flex h-[50px] w-full justify-between hover:opacity-100",
                     `max-[880px]:flex-col max-[880px]:overflow-hidden max-[880px]:text-[11px]`,
                     // the header colors are the visitor's (often translucent): blur the page behind the open menu so it stays readable
                     isOpen && `max-[880px]:h-auto max-[880px]:backdrop-blur-md`,
                 )}
             >
-                <div className={`flex h-full shrink-0 items-center justify-center bg-transparent max-[880px]:min-h-[50px] max-[880px]:w-full max-[880px]:justify-between`}>
+                <div ref={leftRef} className={`flex h-full shrink-0 items-center justify-center bg-transparent max-[880px]:min-h-[50px] max-[880px]:w-full max-[880px]:justify-between`}>
                     <div
                         className={cn(BUTTON, LEFT_BUTTON, NARROW)}
                         onClick={() => { setIsOpen(false); sidebarToggle(); }}
@@ -110,25 +148,48 @@ export const Header = (): JSX.Element => {
                     </button>
                 </div>
                 <div
+                    ref={navRef}
                     className={cn(
                         "relative flex h-full min-w-0 items-center justify-end bg-transparent",
-                        // mobile: the menu, scrollable when it is taller than the screen
+                        // mobile: the whole list of apps, scrollable when it is taller than the screen
                         "max-[880px]:h-auto max-[880px]:max-h-[calc(100dvh-51px)] max-[880px]:w-full max-[880px]:flex-col max-[880px]:justify-start max-[880px]:overflow-y-auto",
                         // slides in from the start side: left in LTR, right in RTL
                         isOpen && "max-[880px]:animate-header-menu-in [--header-menu-from:-100%] rtl:[--header-menu-from:100%]",
                     )}
                 >
-                    {headerApps.map((app) => (
+                    {visibleApps.map((app, index) => {
+                        const overflows = index >= fittingApps;
+                        return (
                         <Link
                             href={app.path}
                             onClick={() => setIsOpen(false)}
-                            className={cn(BUTTON, "shrink-0 whitespace-nowrap")}
+                            data-header-app
+                            // desktop: an app that does not fit is taken out of the flow and hidden (still measurable);
+                            // the mobile menu shows all of them
+                            className={cn(
+                                BUTTON,
+                                "shrink-0 whitespace-nowrap",
+                                overflows && "min-[881px]:pointer-events-none min-[881px]:invisible min-[881px]:absolute min-[881px]:inset-s-0 min-[881px]:top-0",
+                            )}
+                            aria-hidden={overflows ? true : undefined}
+                            tabIndex={overflows ? -1 : undefined}
                             key={app.id}
                         >
-                            {app.icon ? <AppIcon name={app.icon} className="size-4" /> : null}
+                            {app.icon ?
+                                <AppIcon name={app.icon} className="size-4" />
+                                : null}
                             <span>{appTitle(app)}</span>
                         </Link>
-                    ))}
+                        );
+                    })}
+                    <Link
+                        href={AppRoutes.apps}
+                        onClick={() => setIsOpen(false)}
+                        className={cn(BUTTON, "shrink-0")}
+                    >
+                        <RiToolsFill aria-hidden className="size-4" />
+                        <span>{t("header_others")}</span>
+                    </Link>
                     {isAuthenticated && profile ? <>
                         {/* "peer": the dropdown below opens while this picture is hovered/focused */}
                         <div className={cn(BUTTON, "peer")}>
@@ -139,11 +200,12 @@ export const Header = (): JSX.Element => {
                         </div>
                         <div
                             className={cn(
-                                // "dropdown": the header colors of the global styles are applied to this class
-                                "dropdown hidden peer-hover:flex peer-focus:flex hover:flex",
+                                // the header colors, fully opaque so the menu is readable over the page
+                                "bg-(--header-bg) text-(--header-color) opacity-100",
+                                "hidden peer-hover:flex peer-focus:flex hover:flex",
                                 "absolute top-[40px] h-auto min-w-[80px] select-none flex-col items-center justify-center overflow-hidden rounded-md",
-                                "border border-[rgba(211,211,211,0.5)] text-inherit [opacity:inherit] [box-shadow:0_0_10px_var(--white)]",
-                                RTL_LANGUAGES.includes(i18n.language) ? "left-9" : "right-9",
+                                "border border-[rgba(211,211,211,0.5)] shadow-[0_0_10px_#ffffff]",
+                                "inset-e-9", // the end of the reading direction: `dir` flips it for Arabic and Persian
                                 `max-[880px]:static max-[880px]:w-full max-[880px]:rounded-none`,
                             )}
                         >

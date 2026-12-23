@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" width="640" height="360">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0b1f3a"/><stop offset="1" stop-color="#0f766e"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="360" fill="url(#bg)"/>
+  <!-- stars -->
+  <g fill="#fde68a"><circle cx="70" cy="70" r="3"/><circle cx="132" cy="150" r="2"/><circle cx="96" cy="270" r="3"/><circle cx="560" cy="290" r="3"/><circle cx="590" cy="190" r="2"/></g>
+  <!-- calendar sheet -->
+  <rect x="190" y="62" width="292" height="252" rx="18" fill="#ffffff"/>
+  <path d="M190 80a18 18 0 0 1 18-18h256a18 18 0 0 1 18 18v52H190z" fill="#14a085"/>
+  <g fill="#e2e8f0"><rect x="246" y="44" width="12" height="38" rx="6"/><rect x="414" y="44" width="12" height="38" rx="6"/></g>
+  <rect x="276" y="92" width="120" height="16" rx="8" fill="#ffffff" fill-opacity="0.85"/>
+  <!-- days -->
+  <g fill="#e2e8f0"><rect x="214" y="158" width="28" height="28" rx="6"/><rect x="250" y="158" width="28" height="28" rx="6"/><rect x="286" y="158" width="28" height="28" rx="6"/><rect x="322" y="158" width="28" height="28" rx="6"/><rect x="358" y="158" width="28" height="28" rx="6"/><rect x="394" y="158" width="28" height="28" rx="6"/><rect x="430" y="158" width="28" height="28" rx="6"/><rect x="214" y="194" width="28" height="28" rx="6"/><rect x="250" y="194" width="28" height="28" rx="6"/><rect x="286" y="194" width="28" height="28" rx="6"/><rect x="322" y="194" width="28" height="28" rx="6"/><rect x="358" y="194" width="28" height="28" rx="6"/><rect x="394" y="194" width="28" height="28" rx="6"/><rect x="430" y="194" width="28" height="28" rx="6"/><rect x="214" y="230" width="28" height="28" rx="6"/><rect x="250" y="230" width="28" height="28" rx="6"/><rect x="286" y="230" width="28" height="28" rx="6"/><rect x="322" y="230" width="28" height="28" rx="6"/><rect x="358" y="230" width="28" height="28" rx="6"/><rect x="394" y="230" width="28" height="28" rx="6"/><rect x="430" y="230" width="28" height="28" rx="6"/><rect x="214" y="266" width="28" height="28" rx="6"/><rect x="250" y="266" width="28" height="28" rx="6"/><rect x="286" y="266" width="28" height="28" rx="6"/><rect x="322" y="266" width="28" height="28" rx="6"/><rect x="358" y="266" width="28" height="28" rx="6"/></g>
+  <!-- marked days -->
+  <rect x="322" y="194" width="28" height="28" rx="6" fill="#0f766e"/>
+  <g><circle cx="264" cy="172" r="5" fill="#d98a1f"/><circle cx="408" cy="208" r="5" fill="#d9536b"/><circle cx="300" cy="244" r="5" fill="#14a085"/><circle cx="444" cy="244" r="5" fill="#8b6fd6"/></g>
+  <!-- crescent and star -->
+  <path d="M548 52a44 44 0 1 0 32 74a35 35 0 1 1-32-74z" fill="#fde68a"/>
+  <path d="M582 78l4 8.500l9.200 1.200l-6.800 6.300l1.800 9.200l-8.200-4.600l-8.200 4.600l1.800-9.200l-6.800-6.300l9.200-1.200z" fill="#fde68a"/>
+</svg>

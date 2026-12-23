@@ -25,6 +25,8 @@ export type AddEditTrackerModalPropsT = {
     redirect?: boolean;
     /** List page: the filters in use, the saved tracker is returned in that list. */
     filters?: TrackersFiltersTypes;
+    /** The categories of the quotes (passed by the route: the quotes app owns the list). */
+    quoteCategories: readonly string[];
 };
 
 /** Modal that adds a tracker, or edits `tracker` when it is given. */

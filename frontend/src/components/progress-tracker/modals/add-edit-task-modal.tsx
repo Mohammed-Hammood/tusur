@@ -4,7 +4,7 @@ import dynamic from "next/dynamic";
 import { useTranslation } from "react-i18next";
 import { Loader } from "@/components/shared/loaders/loader-ui";
 import type { TrackerTypes, TaskTypes } from "@/shared/types";
-import { useRetainedValue } from "./use-retained-value";
+import { useRetainedValue } from "../hooks/use-retained-value";
 
 // Both chunks are downloaded only when the modal is opened (the page itself loads neither).
 const loadForm = () => import("./add-edit-task-form").then((m) => m.AddEditTaskForm);

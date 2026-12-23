@@ -5,4 +5,3 @@ export * from "./actions";
 export * from "./notifications-list";
 export * from "./types";
 export * from "./lib";
-export * from "./unread";

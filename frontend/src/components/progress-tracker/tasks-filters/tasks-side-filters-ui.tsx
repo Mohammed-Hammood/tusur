@@ -1,7 +1,7 @@
 "use client"
 import { useRef, type Dispatch, type SetStateAction } from "react"
 import { useTranslation } from "react-i18next"
-import { RiAddLine, RiCloseLine, RiDeleteBinLine, RiDownloadLine, RiEditLine, RiLineChartLine, RiShareLine, RiUploadLine } from "react-icons/ri"
+import { RiAddLine, RiCloseLine, RiDeleteBinLine, RiDownloadLine, RiEditLine, RiFilter3Line, RiLineChartLine, RiShareLine, RiUploadLine } from "react-icons/ri"
 import {
     Button,
     Label,
@@ -15,7 +15,7 @@ import { StatusLabel } from "../status-badge"
 import { DefaultTasksFilters } from "../constants"
 import { trackerStatusKey } from "../lib"
 import { StatusFilterTypes, TasksFiltersT } from "@/shared/types";
-import { CollapsibleSideCard, SideCard } from "@/components/shared/side-card"
+import { CollapsibleSideCard, ControlPanelCard } from "@/components/shared/side-card"
 
 type Props = {
     filters: TasksFiltersT
@@ -45,9 +45,9 @@ const ORDER_LABELS: Record<TasksFiltersT["order"], string> = {
 }
 
 /**
- * Side filters of a tracker page: archive switch, status, order, page size
- * and (when the handlers are passed) the tracker / task actions.
- * Every change goes back to page 1.
+ * Side column of a tracker page: the control panel (the tracker / task actions whose
+ * handlers are passed) and the filters card (archive switch, status, order, page size).
+ * Every filter change goes back to page 1.
  */
 export const TasksFilters = ({
     filters,
@@ -76,25 +76,26 @@ export const TasksFilters = ({
     if (filters.order !== D.order) chips.push({ key: "order", label: t(ORDER_LABELS[filters.order]), clear: () => update({ order: D.order }) })
     if (filters.limit !== D.limit) chips.push({ key: "limit", label: `${filters.limit} / ${t("page")}`, clear: () => update({ limit: D.limit }) })
 
-    const hasActions = !!(onAddTask || onEditTracker || onDeleteTracker || onAnalytics || onShare)
+    const hasIconActions = !!(onEditTracker || onShare || onAnalytics)
+    const hasActions = !!(onAddTask || hasIconActions || onExport || onImport || onDeleteTracker)
+
+    const filtersTitle = <span className="flex items-center gap-2"><RiFilter3Line aria-hidden /> {t("filters")}</span>
 
     return (<>
-        {/* count and tracker actions stay visible when the filters are collapsed (mobile) */}
-        <SideCard>
-            <div className="text-sm font-medium">
-                {typeof tasksCount === "number" ? `${t("tasks")}: ${tasksCount}` : t("tasks")}
-            </div>
-            {hasActions && (
-                // one row of icon buttons that share the width (delete, analytics, share, edit, add); the label is the tooltip and the accessible name
+        {/* control panel of the tracker and its tasks */}
+        {hasActions && (
+        <ControlPanelCard>
+            {onAddTask && (
+                <Button type="button" className="w-full gap-2" onClick={onAddTask} disabled={disabled}>
+                    <RiAddLine aria-hidden className="size-5" /> {t("add_new_task")}
+                </Button>
+            )}
+            {hasIconActions && (
+                // icon buttons that share the width; the label is the tooltip and the accessible name
                 <div className="flex gap-2">
-                    {onDeleteTracker && (
-                        <Button type="button" variant="outline" className="min-w-0 flex-1 text-destructive hover:text-destructive" onClick={onDeleteTracker} disabled={disabled} title={t("delete_tracker")} aria-label={t("delete_tracker")}>
-                            <RiDeleteBinLine aria-hidden className="size-5" />
-                        </Button>
-                    )}
-                    {onAnalytics && (
-                        <Button type="button" variant="outline" className="min-w-0 flex-1" onClick={onAnalytics} disabled={disabled} title={t("analytics")} aria-label={t("analytics")}>
-                            <RiLineChartLine aria-hidden className="size-5" />
+                    {onEditTracker && (
+                        <Button type="button" variant="outline" className="min-w-0 flex-1" onClick={onEditTracker} disabled={disabled} title={t("edit_tracker")} aria-label={t("edit_tracker")}>
+                            <RiEditLine aria-hidden className="size-5" />
                         </Button>
                     )}
                     {onShare && (
@@ -102,14 +103,9 @@ export const TasksFilters = ({
                             <RiShareLine aria-hidden className="size-5" />
                         </Button>
                     )}
-                    {onEditTracker && (
-                        <Button type="button" variant="outline" className="min-w-0 flex-1" onClick={onEditTracker} disabled={disabled} title={t("edit_tracker")} aria-label={t("edit_tracker")}>
-                            <RiEditLine aria-hidden className="size-5" />
-                        </Button>
-                    )}
-                    {onAddTask && (
-                        <Button type="button" variant="outline" className="min-w-0 flex-1" onClick={onAddTask} disabled={disabled} title={t("add_new_task")} aria-label={t("add_new_task")}>
-                            <RiAddLine aria-hidden className="size-5" />
+                    {onAnalytics && (
+                        <Button type="button" variant="outline" className="min-w-0 flex-1" onClick={onAnalytics} disabled={disabled} title={t("analytics")} aria-label={t("analytics")}>
+                            <RiLineChartLine aria-hidden className="size-5" />
                         </Button>
                     )}
                 </div>
@@ -143,10 +139,19 @@ export const TasksFilters = ({
                     )}
                 </div>
             )}
-        </SideCard>
+            {/* last and apart from the others, so it is not clicked by mistake */}
+            {onDeleteTracker && (
+                <Button type="button" variant="outline" className="w-full gap-2 border-destructive/50 text-destructive hover:bg-destructive/10 hover:text-destructive" onClick={onDeleteTracker} disabled={disabled}>
+                    <RiDeleteBinLine aria-hidden className="size-5" /> {t("delete_tracker")}
+                </Button>
+            )}
+        </ControlPanelCard>
+        )}
 
-        <CollapsibleSideCard title={t("filters")} label={t("filters")}>
+        <CollapsibleSideCard title={filtersTitle} label={t("filters")}>
         <div className="flex flex-col gap-4" role="search">
+            {typeof tasksCount === "number" && <div className="text-sm font-medium">{t("tasks")}: {tasksCount}</div>}
+
             <div className="flex flex-col gap-1.5">
                 <Label>{t("archive")}</Label>
                 <Select disabled={disabled} value={String(filters.archived)} onValueChange={v => update({ archived: v === "true" })}>

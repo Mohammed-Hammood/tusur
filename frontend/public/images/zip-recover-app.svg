@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" width="640" height="360">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0f172a"/><stop offset="1" stop-color="#4338ca"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="360" fill="url(#bg)"/>
+
+  <!-- padlock, open -->
+  <g transform="translate(248 96)">
+    <!-- shackle (open, swung to the side) -->
+    <path d="M28 70 V44 a36 36 0 0 1 70 -10"
+          fill="none" stroke="#a5b4fc" stroke-width="16" stroke-linecap="round"/>
+    <!-- body -->
+    <rect x="0" y="70" width="144" height="118" rx="20" fill="#ffffff"/>
+    <rect x="0" y="70" width="144" height="118" rx="20" fill="#e0e7ff" opacity="0.35"/>
+    <!-- keyhole -->
+    <circle cx="72" cy="120" r="16" fill="#4338ca"/>
+    <rect x="65" y="128" width="14" height="34" rx="6" fill="#4338ca"/>
+  </g>
+
+  <!-- zip teeth strip along the bottom -->
+  <g fill="#818cf8">
+    <rect x="120" y="300" width="400" height="10" rx="5" opacity="0.5"/>
+    <rect x="128" y="286" width="20" height="14" rx="3"/>
+    <rect x="166" y="286" width="20" height="14" rx="3"/>
+    <rect x="204" y="286" width="20" height="14" rx="3"/>
+    <rect x="242" y="286" width="20" height="14" rx="3"/>
+    <rect x="280" y="286" width="20" height="14" rx="3"/>
+    <rect x="318" y="286" width="20" height="14" rx="3"/>
+    <rect x="356" y="286" width="20" height="14" rx="3"/>
+    <rect x="394" y="286" width="20" height="14" rx="3"/>
+    <rect x="432" y="286" width="20" height="14" rx="3"/>
+    <rect x="470" y="286" width="20" height="14" rx="3"/>
+  </g>
+</svg>

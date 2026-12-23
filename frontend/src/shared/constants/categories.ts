@@ -1,4 +1,4 @@
-/** Categories of images (the values sent to the API). Articles have their own list. */
+/** Categories of images and posts (the values sent to the API). Quotes and articles have their own lists. */
 export const Categories = {
     all: "all",
     ai: "ai",
@@ -9,6 +9,7 @@ export const Categories = {
     fun: "fun",
     motivational_quotes: "motivational quotes",
     mathematics: "mathematics",
+    movie_cover: "movie_cover",
     map: "map",
     other: "other",
     programming: "programming",
@@ -22,4 +23,9 @@ export const Categories = {
     nature: "nature",
     network: "network",
     science: "science",
+    biology: "biology",
+    education: "education",
+    learning: "learning",
+    medical: "medical",
+    website: "website",
 }

@@ -38,6 +38,7 @@ export const updateProfileGeneral = (
     description: string;
     birthday: string | null;
     gender: string;
+    is_quote_visible: boolean;
   },
   token: string | null,
 ) =>
@@ -50,6 +51,7 @@ export const updateProfileGeneral = (
       birthday: data.birthday || null,
       // the form has "not selected"; the API keeps "" for it
       gender: data.gender === "male" || data.gender === "female" ? data.gender : "",
+      show_quote: data.is_quote_visible,
     },
     token,
   );
@@ -62,9 +64,9 @@ export const updateUserEmail = async (data: { email: string; password: string },
 export const updateProfileDomain = async (data: { domain: string }, token: string | null) =>
   asUpdate(await request<BackendMyProfileT>(Endpoints.myHandle, { method: "PUT", body: { handle: data.domain }, token }));
 
-/** Saves the profile settings (for example where the cover image is aligned). */
-export const updateProfileSettings = (settings: ProfileTypes["settings"], token: string | null) =>
-  patchProfile({ settings }, token);
+/** Saves which part of the cover stays visible: 0 top, 1 center, 2 bottom. */
+export const updateCoverPosition = (position: number, token: string | null) =>
+  patchProfile({ cover_position_y: position }, token);
 
 /** Shows or hides the edit buttons of the profile page. */
 export const updateProfileEditMode = (editMode: boolean, token: string | null) =>

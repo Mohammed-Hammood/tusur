@@ -1,8 +1,137 @@
+@import "tailwindcss";
+/* `animate-in`, `fade-in-0`, `zoom-in-95`, `slide-in-from-*`... of the shadcn components (was tailwindcss-animate) */
+@import "tw-animate-css";
+
 /*
- * Global styles. Plain CSS processed by PostCSS (Tailwind + Autoprefixer): no Sass.
- * Order matters and is the same as before: @font-face -> CSS variables -> Tailwind layers -> app rules.
+ * Global styles. Plain CSS processed by PostCSS (@tailwindcss/postcss, which also adds the vendor prefixes): no Sass.
+ * Tailwind v4: the theme lives here (@theme), there is no tailwind.config.js.
+ * Everything that is not a utility is in `@layer base`, so any utility class wins over it; only the overrides at the
+ * end of the file are outside the layers, on purpose (they must beat the utilities).
  * react-toastify's stylesheet is imported before this file, in app/[locale]/layout.tsx.
  */
+
+/* `dark:` applies inside an element with the `dark` class (as `darkMode: ["class"]` did). */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Colors and radii read the shadcn variables (HSL channels) below; `inline` keeps the var() in the utilities, so
+   `bg-primary/50` etc. still work (opacity is applied with color-mix). */
+@theme inline {
+  --color-border: hsl(var(--border));
+  --color-input: hsl(var(--input));
+  --color-ring: hsl(var(--ring));
+  --color-background: hsl(var(--background));
+  --color-foreground: hsl(var(--foreground));
+  --color-primary: hsl(var(--primary));
+  --color-primary-foreground: hsl(var(--primary-foreground));
+  --color-secondary: hsl(var(--secondary));
+  --color-secondary-foreground: hsl(var(--secondary-foreground));
+  --color-destructive: hsl(var(--destructive));
+  --color-destructive-foreground: hsl(var(--destructive-foreground));
+  --color-muted: hsl(var(--muted));
+  --color-muted-foreground: hsl(var(--muted-foreground));
+  --color-accent: hsl(var(--accent));
+  --color-accent-foreground: hsl(var(--accent-foreground));
+  --color-popover: hsl(var(--popover));
+  --color-popover-foreground: hsl(var(--popover-foreground));
+  /* `--cards-bg` / `--cards-color` are written by ThemeVariables from the visitor's "Cards" settings;
+     the theme's own --card / --card-foreground are only the fallback. */
+  --color-card: var(--cards-bg, hsl(var(--card)));
+  --color-card-foreground: var(--cards-color, hsl(var(--card-foreground)));
+  /* The site's accent (selected items, icons, highlights). `bg-highlight/10` works through color-mix. */
+  --color-highlight: var(--main-color);
+  --color-silver: #c0c0c0;
+  /* The kinds of events of the calendar (dots). Middle tones: they read on light and dark cards. */
+  --color-event-shia: #14a085;
+  --color-event-sunni: #d98a1f;
+  --color-event-common: #7b8a9a;
+  --color-event-history: #d9536b;
+  --color-event-general: #8b6fd6;
+  /* The grades of the hadith app (dots and badge borders). Middle tones: they read on light and dark cards. */
+  --color-grade-sahih: #2f9e55;
+  --color-grade-hasan: #2b8fb3;
+  --color-grade-muwaththaq: #7b6bd6;
+  --color-grade-daif: #d9534f;
+  --color-grade-other: #7b8a9a;
+
+  --radius-lg: var(--radius);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-sm: calc(var(--radius) - 4px);
+}
+
+/* Quran text only (ayat). `--font-quran` is set per font choice, see QURAN_FONT_CLASS. */
+@utility font-quran {
+  font-family: var(--font-quran);
+}
+
+/* Arabic text of the hadith app (Amiri is loaded by app/[locale]/hadith/layout.tsx). */
+@utility font-hadith {
+  font-family: "Amiri", "Noto Sans Arabic", serif;
+}
+
+@theme {
+  --animate-hero-glow: hero-glow 8s ease-in-out infinite;
+  --animate-header-buttons: header-buttons 3s linear infinite;
+  --animate-header-menu-in: header-menu-in 450ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-sidebar-to-right: sidebar-to-right 900ms linear 1;
+  --animate-sidebar-to-left: sidebar-to-left 1300ms linear 1;
+  /* Durations are set inline by ModalShell (modal-shell-styles.ts), so they live in one place. */
+  --animate-modal-in: modal-in 600ms cubic-bezier(0.34, 1.3, 0.64, 1) backwards;
+  --animate-modal-out: modal-out 500ms cubic-bezier(0.4, 0, 1, 1) forwards;
+  --animate-modal-fade-in: modal-fade-in 200ms ease-out backwards;
+  --animate-modal-fade-out: modal-fade-out 150ms ease-in forwards;
+  --animate-accordion-down: accordion-down 0.2s ease-out;
+  --animate-accordion-up: accordion-up 0.2s ease-out;
+
+  /* home hero text (animate-hero-glow): white -> yellow -> blue -> red, with a glow in the same color */
+  @keyframes hero-glow {
+    0%, 100% { color: #ffffff; text-shadow: 0 0 8px rgba(255, 255, 255, 0.7), 0 2px 4px rgba(0, 0, 0, 0.8); }
+    25% { color: #fde047; text-shadow: 0 0 10px rgba(253, 224, 71, 0.7), 0 2px 4px rgba(0, 0, 0, 0.8); }
+    50% { color: #60a5fa; text-shadow: 0 0 10px rgba(96, 165, 250, 0.7), 0 2px 4px rgba(0, 0, 0, 0.8); }
+    75% { color: #f87171; text-shadow: 0 0 10px rgba(248, 113, 113, 0.7), 0 2px 4px rgba(0, 0, 0, 0.8); }
+  }
+  /* header buttons: moving rainbow background on hover */
+  @keyframes header-buttons {
+    0%, 50%, 100% { background: linear-gradient(to right, red, black, teal); }
+    10%, 60% { background: linear-gradient(to right, black, teal, blue); }
+    20%, 70% { background: linear-gradient(to right, teal, blue, gold); }
+    30%, 80% { background: linear-gradient(to right, blue, gold, red); }
+    40%, 90% { background: linear-gradient(to right, gold, red, black); }
+  }
+  /* mobile menu of the header: slides in from the start side (left in LTR, right in RTL) and fades in */
+  @keyframes header-menu-in {
+    from { opacity: 0; transform: translateX(var(--header-menu-from, -100%)); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+  /* sidebar: sweeps across the screen when the visitor switches its side */
+  @keyframes sidebar-to-right {
+    from { left: 1px; right: auto; }
+    to { left: 100%; right: 2px; }
+  }
+  @keyframes sidebar-to-left {
+    from { left: auto; right: 1px; }
+    to { left: 1px; right: 100%; }
+  }
+  /* ModalShell: the panel grows from small while it fades in, and shrinks while it fades out.
+     "backwards" holds the first frame before the start, "forwards" holds the last frame until the modal unmounts. */
+  @keyframes modal-in {
+    from { opacity: 0; transform: scale(0.5) translateY(24px); }
+    to { opacity: 1; transform: scale(1) translateY(0); }
+  }
+  @keyframes modal-out {
+    from { opacity: 1; transform: scale(1) translateY(0); }
+    to { opacity: 0; transform: scale(0.5) translateY(24px); }
+  }
+  @keyframes modal-fade-in { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes modal-fade-out { from { opacity: 1; } to { opacity: 0; } }
+  @keyframes accordion-down {
+    from { height: 0; }
+    to { height: var(--radix-accordion-content-height); }
+  }
+  @keyframes accordion-up {
+    from { height: var(--radix-accordion-content-height); }
+    to { height: 0; }
+  }
+}
 
 @font-face {
     font-family: "times new roman";
@@ -60,47 +189,27 @@
     font-style: normal;
 }
 
-html {
-    --main-color: #477fea;
-    --main-color2: #2468e8;
-    --white: #ffffff;
-    --red: #ff0000;
-    --silver: #bfbfbf;
-    --blue: #0000ff;
-    --cardsMaxWidth: 750px;
-    --borderColor: rgba(0, 0, 0, 0.1);
-    --fontLarge: 18px;
-    /* base size of the text (body); Tailwind's text-* utilities still set their own sizes */
-    --fontNormal: 15px;
-    --fontSize22: 22px;
-    --fontSize14: 14px;
-    --fontSize13: 13px;
-    --fontSize12: 12px;
-    --fontSize10: 10px;
+@layer base {
+  html {
+      --main-color: #000000;
+      --fontLarge: 18px;
+      /* base size of the text (body); Tailwind's text-* utilities still set their own sizes */
+      --fontNormal: 15px;
+  }
+
+  @media screen and (max-width: 400px) {
+      html {
+          --fontNormal: 14px;
+          --fontLarge: 16px;
+      }
+  }
+
+  @media screen and (max-width: 600px) {
+      html {
+          --fontLarge: 16px;
+      }
+  }
 }
-
-@media screen and (max-width: 400px) {
-    html {
-        --fontNormal: 14px;
-        --fontLarge: 16px;
-    }
-}
-
-@media screen and (max-width: 600px) {
-    html {
-        --fontLarge: 16px;
-        --fontSize22: 20px;
-        --fontSize14: 12px;
-        --fontSize13: 11px;
-        --fontSize12: 10px;
-        --fontSize10: 8px;
-    }
-}
-
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
-
 
 @layer base {
   :root {
@@ -124,11 +233,6 @@ html {
     --input: 214.3 31.8% 91.4%;
     --ring: 222.2 84% 4.9%;
     --radius: 0.5rem;
-    --chart-1: 12 76% 61%;
-    --chart-2: 173 58% 39%;
-    --chart-3: 197 37% 24%;
-    --chart-4: 43 74% 66%;
-    --chart-5: 27 87% 67%;
   }
 
   .dark {
@@ -151,11 +255,6 @@ html {
     --border: 217.2 32.6% 17.5%;
     --input: 217.2 32.6% 17.5%;
     --ring: 212.7 26.8% 83.9%;
-    --chart-1: 220 70% 50%;
-    --chart-2: 160 60% 45%;
-    --chart-3: 30 80% 55%;
-    --chart-4: 280 65% 60%;
-    --chart-5: 340 75% 55%;
   }
 }
 
@@ -166,161 +265,13 @@ html {
   body {
     @apply bg-background text-foreground;
   }
-}
-
-
-code {
-  font-family: source-code-pro, Menlo, Monaco, Consolas, "Courier New",
-    monospace;
-}
-
-.icon {
-  width: 14px;
-  height: 14px;
-}
-
-.icon13 {
-  width: 13px;
-  height: 13px;
-}
-
-@media screen and (max-width: 750px) {
-  .icon13 {
-    width: 12px;
-    height: 12px;
+  code {
+    font-family: source-code-pro, Menlo, Monaco, Consolas, "Courier New",
+      monospace;
   }
 }
 
-@media screen and (max-width: 400px) {
-  .icon13 {
-    width: 11px;
-    height: 11px;
-  }
-}
-
-/* Text colors: tasks put the color the user picked (see Colors in shared/constants) on their element as a class. */
-.black {
-  color: black;
-}
-
-.white {
-  color: white;
-}
-
-.red {
-  color: red;
-}
-
-.yellow {
-  color: yellow;
-}
-
-.green {
-  color: green;
-}
-
-.blue {
-  color: blue;
-}
-
-.blueviolet {
-  color: blueviolet;
-}
-
-.brown {
-  color: brown;
-}
-
-.chocolate {
-  color: chocolate;
-}
-
-.crimson {
-  color: crimson;
-}
-
-.darkblue {
-  color: darkblue;
-}
-
-.darkred {
-  color: darkred;
-}
-
-.darkgreen {
-  color: darkgreen;
-}
-
-.cyan {
-  color: cyan;
-}
-
-.deeppink {
-  color: deeppink;
-}
-
-.deepskyblue {
-  color: deepskyblue;
-}
-
-.dimgray {
-  color: dimgray;
-}
-
-.lightseagreen {
-  color: lightseagreen;
-}
-
-.seagreen {
-  color: seagreen;
-}
-
-.slategray {
-  color: slategray;
-}
-
-.steelblue {
-  color: steelblue;
-}
-
-.teal {
-  color: teal;
-}
-
-/* Home page animations (used from app/[locale]/page.tsx) */
-@keyframes LOGO_WORLD_OF_FREE_TOOLS {
-  0% { color: blue; }
-  10% { color: white; }
-  30% { color: lightblue; }
-  40% { color: gold; }
-  50% { color: orange; }
-  70% { color: lightblue; }
-  80% { color: gold; }
-  90% { text-shadow: 0px 0px 20px black; }
-  100% { color: blue; }
-}
-
-/* Home hero text: white → yellow → blue → red, with a glow in the same color (.hero-glow-text). */
-@keyframes HeroGlowText {
-  0%, 100% { color: #ffffff; text-shadow: 0 0 8px rgba(255, 255, 255, 0.7), 0 2px 4px rgba(0, 0, 0, 0.8); }
-  25% { color: #fde047; text-shadow: 0 0 10px rgba(253, 224, 71, 0.7), 0 2px 4px rgba(0, 0, 0, 0.8); }
-  50% { color: #60a5fa; text-shadow: 0 0 10px rgba(96, 165, 250, 0.7), 0 2px 4px rgba(0, 0, 0, 0.8); }
-  75% { color: #f87171; text-shadow: 0 0 10px rgba(248, 113, 113, 0.7), 0 2px 4px rgba(0, 0, 0, 0.8); }
-}
-
-.hero-glow-text {
-  animation: HeroGlowText 8s ease-in-out infinite;
-}
-
-/* No color cycling for people who ask for less motion: white with its glow. */
-@media (prefers-reduced-motion: reduce) {
-  .hero-glow-text {
-    animation: none;
-    color: #ffffff;
-    text-shadow: 0 0 8px rgba(255, 255, 255, 0.7), 0 2px 4px rgba(0, 0, 0, 0.8);
-  }
-}
-
+/* Home page animations */
 @keyframes StarAnimation {
   0%, 40%, 80%, 100% { opacity: 0; }
   10%, 30%, 70%, 90% { opacity: 1; }
@@ -340,7 +291,7 @@ code {
 
 
 /*
- * App-wide base styles. Tailwind's preflight already resets margins, paddings, borders (width 0, style solid),
+ * App-wide base styles. Tailwind's preflight resets margins, paddings, borders (width 0, style solid),
  * buttons, inputs and links, so nothing here fights the utilities or the shadcn components:
  * no `* { font-size }`, `* { border: none }`, `* { outline: none }` or grey `button` rule any more -
  * every element inherits the size and font of <body>, and `border`, `outline` and `bg-*` classes just work.
@@ -387,7 +338,7 @@ code {
   }
 
   ::-webkit-scrollbar-thumb:hover {
-    background: var(--main-color2);
+    background: #2468e8;
   }
 
   ::-webkit-scrollbar-track {
@@ -407,51 +358,104 @@ code {
     font-size: var(--fontLarge);
   }
 
+  /* Selected text: a tint of the site's accent (like `bg-highlight/35`); the text keeps its own color, so it reads
+     on light and dark cards and on the home page's stars. (Firefox has supported ::selection without -moz- since v62.) */
   ::selection {
-    color: white;
-    background-color: var(--main-color);
-  }
-
-  ::-moz-selection {
-    color: white;
-    background-color: var(--main-color);
+    background-color: color-mix(in srgb, var(--main-color) 35%, transparent);
   }
 
   @media screen and (max-width: 650px) {
-    main:not(.home-page) {
+    main {
       padding: var(--main-padding-mobile);
     }
   }
 }
 
+
 /*
- * Theme-able layout parts. Kept outside @layer so they still win over same-specificity
- * utilities, as the runtime-injected GlobalStyle used to.
+ * Quran mini-app (`quran-app` wrapper, see QURAN_THEME_CLASS): compatibility with the main app's base styles,
+ * which have no utility-class equivalent (was a plugin in tailwind.config.js).
  */
-/* Only the site header (header-ui.tsx): other <header> elements (forms, cards) keep their own look. */
-.site-header {
-  background-color: var(--header-bg);
-  opacity: var(--header-opacity);
-  color: var(--header-color);
-  border-top: 1px solid var(--header-margins);
-  border-bottom: 1px solid var(--header-margins);
+@layer base {
+  /* dir="rtl|ltr" attributes (Arabic/Persian UI, Quran text) are applied explicitly inside the app. */
+  .quran-app[dir="rtl"], .quran-app [dir="rtl"] { direction: rtl; }
+  .quran-app[dir="ltr"], .quran-app [dir="ltr"] { direction: ltr; }
+  /* Sizes inherited from a parent (e.g. the Arabic text size). :where() keeps the specificity low, so `text-sm` etc. win. */
+  :where(.quran-app) :is(div, span, p, a, li, ul, ol, label, button, input, textarea, select, article, section, h1, h2, h3, h4, h5, h6, small, strong, em) {
+    font-size: inherit;
+  }
+  /* A bare element is borderless with the theme color; `border`, `border-b`, `border-primary/50`... still win. */
+  .quran-app *, .quran-app ::before, .quran-app ::after {
+    border-width: 0;
+    border-style: solid;
+    border-color: hsl(var(--border));
+  }
+  .quran-app button:disabled, .quran-app [aria-disabled="true"] { cursor: not-allowed; }
 }
 
-/* Links and buttons of the site header: white on hover, over the moving rainbow background (icons follow the text color). */
-.site-header .header-link:hover {
-  color: #ffffff;
+/* Optional: drop the KFGQPC Hafs font file into public/fonts/ (see its README). */
+@font-face {
+  font-family: "KFGQPC Uthmanic Hafs";
+  src: local("KFGQPC Uthmanic Script HAFS"), local("KFGQPC Uthmanic Hafs"), url("/fonts/UthmanicHafs.woff2") format("woff2");
+  font-display: swap;
 }
 
-.site-header .dropdown {
-  color: var(--header-color);
-  background: var(--header-bg);
-  opacity: 1;
+/*
+ * Fields inside the visitor's themed cards. `bg-card` takes the "Cards" colors of the settings, but the shadcn
+ * outline buttons (also links shown as buttons with `asChild`), select triggers, inputs and text areas paint the theme's `bg-background` (white) and inherit the
+ * card's text color: on a dark card that is white text on white. Inside a card they are transparent, so they show the
+ * card's background under its text color; on hover a button keeps that color over a light tint of it (the red
+ * text of a delete button stays, because its own hover color replaces `hover:text-accent-foreground`).
+ * Only buttons and fields: the switch and slider thumbs (spans) keep their fill.
+ */
+.bg-card :is(button, a, input, textarea)[class~="bg-background"] {
+  background-color: transparent;
+}
+.bg-card :is(button, a)[class~="bg-background"]:hover {
+  background-color: color-mix(in srgb, currentColor 12%, transparent);
+}
+.bg-card :is(button, a)[class*="hover:text-accent-foreground"]:hover {
+  color: inherit;
+}
+/* ghost buttons (icon buttons): a light tint of the card's text color on hover, not the theme's light `accent` box */
+.bg-card :is(button, a)[class*="hover:bg-accent"]:hover {
+  background-color: color-mix(in srgb, currentColor 12%, transparent);
 }
 
-footer {
-  background-color: var(--footer-bg);
-  color: var(--footer-color);
-  opacity: var(--footer-opacity);
-  border-top: 1px solid var(--footer-margins);
-  border-bottom: 1px solid var(--footer-margins);
+/*
+ * The Quran app has its own fixed palette (QURAN_THEME_CLASS: dark text for a light page), but its cards take the
+ * visitor's "Cards" colors. Inside a card its "foreground" text follows the card's text color and its muted text is
+ * a softer shade of it, so both stay readable on light and dark cards.
+ */
+.quran-app [class~="bg-card"] [class~="text-foreground"] {
+  color: inherit;
+}
+.quran-app [class~="bg-card"] :is([class~="text-muted-foreground"], [class~="text-muted-foreground/70"]) {
+  color: color-mix(in srgb, currentColor 70%, transparent);
+}
+
+/*
+ * The open sidebar (sidebar-ui.tsx) sits beside the page instead of over it: main and the footer make room for it on
+ * its side. Its width (w-52 = 13rem) and the narrowest screen (651px) are the ones of sidebar-ui.tsx; on phones it stays
+ * thin. Outside the layers, so it wins over a page's own padding classes on that one side.
+ */
+@media screen and (min-width: 651px) {
+  main,
+  footer {
+    transition: padding 200ms;
+  }
+  /* main keeps 6px between it and the sidebar, as it does beside the thin one (36px padding, 30px sidebar) */
+  body:has(nav[data-sidebar-expanded="left"]) main {
+    padding-left: calc(13rem + 6px);
+  }
+  body:has(nav[data-sidebar-expanded="right"]) main {
+    padding-right: calc(13rem + 6px);
+  }
+  /* the footer's content already has 40px of padding for the thin sidebar (30px) */
+  body:has(nav[data-sidebar-expanded="left"]) footer {
+    padding-left: calc(13rem - 30px);
+  }
+  body:has(nav[data-sidebar-expanded="right"]) footer {
+    padding-right: calc(13rem - 30px);
+  }
 }

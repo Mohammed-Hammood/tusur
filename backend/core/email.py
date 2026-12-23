@@ -1,6 +1,8 @@
 """
-Sends Django's emails through the API of Resend (https://resend.com), over HTTPS: works where outgoing SMTP
-is blocked (many VPS and PaaS hosts). Used when RESEND_API_KEY is set (config/settings.py); `send_mail` as usual.
+[r]
+It sends Django's emails through the API of Resend (https://resend.com), over HTTPS: works where outgoing SMTP
+is blocked (many VPS and PaaS hosts). 
+But it needs RESEND_API_KEY to be set (config/settings.py); `send_mail` as usual.
 """
 
 import requests

@@ -42,6 +42,4 @@ export interface ArticlesFiltersTypes {
     category: string;
     /** "all" or a language code ("en", "ar"...). */
     language: string;
-    /** Only the articles of this user (a profile handle): the profile pages. */
-    author?: string;
 }

@@ -12,12 +12,13 @@ import {
 } from "react-share";
 import { FaFacebook, FaLinkedin, FaTelegram, FaVk, FaWhatsapp, FaXTwitter } from "react-icons/fa6";
 import { RiCheckLine, RiFileCopyLine, RiMailLine, RiShareForwardLine } from "react-icons/ri";
-import { Button, Input, Label } from "@/components/shared/shadcn-ui";
+import { Button } from "@/components/shared/shadcn-ui";
+import { cn } from "@/shared/lib/cn";
 import type { ShareLinkTypes } from "@/shared/types";
 
 const COPIED_MS = 2000;
 // react-share draws an unstyled button: give it the same size as the tile and a visible keyboard focus.
-const NETWORK_BUTTON = "w-full rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
+const NETWORK_BUTTON = "w-full rounded-md focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring";
 
 export type SocialShareFormPropsT = {
     /** What is shared: the title, the path on this site and an optional picture. */
@@ -34,10 +35,9 @@ function Tile({ label, children }: { label: string; children: ReactNode }): JSX.
     );
 }
 
-/** Share dialog: preview, copyable link, native share (where supported) and social networks. Texts live in common.json. */
+/** Share dialog: preview, "Copy link", native share (where supported) and social networks. Texts live in common.json. */
 export function SocialShareForm({ item }: SocialShareFormPropsT): JSX.Element {
     const { t } = useTranslation("common");
-    const inputRef = useRef<HTMLInputElement>(null);
     const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
     const [copied, setCopied] = useState<boolean>(false);
     // The form is rendered only after the modal is opened in the browser, so `navigator` always exists here.
@@ -55,9 +55,16 @@ export function SocialShareForm({ item }: SocialShareFormPropsT): JSX.Element {
         try {
             await navigator.clipboard.writeText(url);
         } catch {
-            // Clipboard API is blocked (e.g. insecure context): select the text so Ctrl+C works.
-            inputRef.current?.select();
-            return;
+            // Clipboard API is blocked (e.g. insecure context): the older way, through a hidden text box.
+            const box = document.createElement("textarea");
+            box.value = url;
+            box.setAttribute("readonly", "");
+            box.className = "fixed -top-full opacity-0";
+            document.body.appendChild(box);
+            box.select();
+            const done = document.execCommand("copy");
+            box.remove();
+            if (!done) return;
         }
         setCopied(true);
         clearTimeout(timer.current);
@@ -82,32 +89,21 @@ export function SocialShareForm({ item }: SocialShareFormPropsT): JSX.Element {
                 </p>
             </div>
 
-            <div className="flex flex-col gap-1.5">
-                <Label htmlFor="share-link">{t("share_link")}</Label>
-                <div className="flex gap-2">
-                    <Input
-                        id="share-link"
-                        ref={inputRef}
-                        readOnly
-                        dir="ltr"
-                        value={url}
-                        onFocus={(e) => e.target.select()}
-                    />
-                    <Button
-                        type="button"
-                        variant={copied ? "secondary" : "default"}
-                        className="shrink-0 gap-1.5"
-                        onClick={copy}
-                    >
-                        {copied ? <RiCheckLine aria-hidden /> : <RiFileCopyLine aria-hidden />}
-                        {copied ? t("share_copied") : t("share_copy")}
-                    </Button>
-                    {/* Announces "copied" to screen readers; the button text changes too late for them. */}
-                    <span role="status" className="sr-only">
-                        {copied ? t("share_copied") : ""}
-                    </span>
-                </div>
-            </div>
+            {/* no link box: one button copies the link (the hover shows it) */}
+            <Button
+                type="button"
+                variant="outline"
+                className={cn("gap-2", copied && "border-highlight text-highlight hover:text-highlight")}
+                onClick={copy}
+                title={url}
+            >
+                {copied ? <RiCheckLine aria-hidden /> : <RiFileCopyLine aria-hidden />}
+                {copied ? t("share_copied") : t("share_copy_link")}
+            </Button>
+            {/* Announces "copied" to screen readers; the button text changes too late for them. */}
+            <span role="status" className="sr-only">
+                {copied ? t("share_copied") : ""}
+            </span>
 
             {canShare && (
                 <Button type="button" variant="outline" className="gap-2" onClick={nativeShare}>

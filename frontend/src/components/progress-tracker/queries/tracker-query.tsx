@@ -4,12 +4,12 @@ import { keepPreviousData, useQuery } from "@tanstack/react-query"
 import { useParams } from "next/navigation"
 import { useApiErrorHandler, useAuth } from "@/components/shared/hooks"
 import { Endpoints } from "@/shared/constants"
-import type { TrackerTypes, TasksFiltersT, TaskTypes } from "@/shared/types"
+import type { TrackerTypes, QuoteTypes, TasksFiltersT, TaskTypes } from "@/shared/types"
 import { DefaultTasksFilters } from "../constants"
 import { fetchTrackerDetail } from "./trackers-api"
 
 /**
- * The tracker page: the tracker and its tasks.
+ * The tracker page: the tracker, its tasks and its quote.
  *
  * The server data is loaded with React Query (the url is the key, so the active and the archived tasks
  * are cached apart). The page edits the tracker and the tasks right away, before the server answers, so
@@ -26,6 +26,7 @@ export const TrackerQuery = () => {
     const [filters, setFilters] = useState<TasksFiltersT>(DefaultTasksFilters)
     const [tracker, setTracker] = useState<null | TrackerTypes>(null)
     const [tasks, setTasks] = useState<TaskTypes[]>([])
+    const [quote, setQuote] = useState<null | QuoteTypes>(null)
     const [activeTask, setActiveTask] = useState<null | TaskTypes>(null)
 
     const url = Endpoints.tracker({ tracker_id, archivedTasks: filters.archived })
@@ -49,6 +50,7 @@ export const TrackerQuery = () => {
         if (!data) return
         setTracker(data.tracker)
         setTasks(data.tasks)
+        setQuote(data.quote)
         // The archived list has no active task: the one on screen stays.
         const active = data.tasks.find((task) => task.active)
         if (active) setActiveTask(active)
@@ -78,6 +80,7 @@ export const TrackerQuery = () => {
     return {
         queryset,
         tasks_count,
+        quote,
         tasks,
         loading: isFetching,
         url,

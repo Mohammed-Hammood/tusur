@@ -29,8 +29,8 @@ export function ScrollToTop(): JSX.Element | null {
             title={t("scroll_to_top")}
             tabIndex={isVisible ? 0 : -1}
             className={cn(
-                "fixed bottom-[30px] right-[50px] z-[100] flex select-none items-center justify-center rounded-full bg-card p-2.5 shadow-md text-card-foreground",
-                "transition-opacity duration-300 hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                "fixed bottom-[30px] inset-e-[50px] z-101 flex select-none items-center justify-center rounded-full bg-card p-2.5 shadow-md text-card-foreground",
+                "transition-opacity duration-300 hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring",
                 isVisible ? "opacity-30" : "pointer-events-none opacity-0"
             )}
         >

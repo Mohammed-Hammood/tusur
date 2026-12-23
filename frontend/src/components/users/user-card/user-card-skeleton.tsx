@@ -13,7 +13,7 @@ export function UserCardSkeleton() {
                     <Skeleton className="h-3 w-1/3" />
                 </div>
             </div>
-            <div className="flex min-h-[3.75rem] flex-col gap-2">
+            <div className="flex min-h-15 flex-col gap-2">
                 <Skeleton className="h-3.5 w-full" />
                 <Skeleton className="h-3.5 w-2/3" />
             </div>

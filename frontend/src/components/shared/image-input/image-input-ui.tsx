@@ -39,7 +39,7 @@ type ImageInputPropsT = {
 
 const IMAGE_NAMESPACE = "image-selector";
 
-const OVERLAY_BUTTON_CLASS = "h-8 w-8 rounded-full bg-background/80 backdrop-blur-sm hover:bg-background";
+const OVERLAY_BUTTON_CLASS = "h-8 w-8 rounded-full bg-background/80 backdrop-blur-xs hover:bg-background";
 
 /**
  * The image field of a form: the chosen image (with arrows when there are several),
@@ -96,7 +96,7 @@ export function ImageInput({
                         onClick={() => setEnlargedImage(activeImage)}
                         title={t("image_input_enlarge")}
                         aria-label={t("image_input_enlarge")}
-                        className="block size-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+                        className="block size-full focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
                     >
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img
@@ -110,7 +110,7 @@ export function ImageInput({
                     </button>
 
                     {/* edit / clear: on top of each other in the corner */}
-                    <div className="absolute end-1 top-1 flex flex-col gap-1">
+                    <div className="absolute inset-e-1 top-1 flex flex-col gap-1">
                         <Button
                             type="button"
                             variant="secondary"
@@ -141,7 +141,7 @@ export function ImageInput({
                                 type="button"
                                 variant="secondary"
                                 size="icon"
-                                className={cn(OVERLAY_BUTTON_CLASS, "absolute start-1 top-1/2 -translate-y-1/2")}
+                                className={cn(OVERLAY_BUTTON_CLASS, "absolute inset-s-1 top-1/2 -translate-y-1/2")}
                                 title={t("image_input_previous")}
                                 aria-label={t("image_input_previous")}
                                 onClick={() => showAnotherImage(-1)}
@@ -153,7 +153,7 @@ export function ImageInput({
                                 type="button"
                                 variant="secondary"
                                 size="icon"
-                                className={cn(OVERLAY_BUTTON_CLASS, "absolute end-1 top-1/2 -translate-y-1/2")}
+                                className={cn(OVERLAY_BUTTON_CLASS, "absolute inset-e-1 top-1/2 -translate-y-1/2")}
                                 title={t("image_input_next")}
                                 aria-label={t("image_input_next")}
                                 onClick={() => showAnotherImage(1)}
@@ -162,7 +162,7 @@ export function ImageInput({
                             </Button>
                             <span
                                 aria-live="polite"
-                                className="absolute bottom-1 end-1 rounded bg-black/60 px-1.5 py-0.5 text-xs text-white [direction:ltr]"
+                                className="absolute bottom-1 inset-e-1 rounded bg-black/60 px-1.5 py-0.5 text-xs text-white [direction:ltr]"
                             >
                                 {activeIndex + 1} / {images.length}
                             </span>

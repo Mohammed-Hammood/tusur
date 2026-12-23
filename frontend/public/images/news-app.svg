@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0f172a"/><stop offset="1" stop-color="#0369a1"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="360" fill="url(#bg)"/>
+  <!-- faint feed lines in the background -->
+  <g font-family="Consolas, 'Courier New', monospace" font-size="20" fill="#7dd3fc" fill-opacity="0.16">
+    <text x="24" y="40">&lt;rss version="2.0"&gt;&lt;channel&gt;&lt;item&gt;</text>
+    <text x="24" y="335">&lt;pubDate&gt;Mon, 21 Dec 2026 10:00 GMT&lt;/pubDate&gt;</text>
+  </g>
+  <!-- a newspaper page -->
+  <g>
+    <rect x="170" y="78" width="300" height="204" rx="14" fill="#e0f2fe" stroke="#f0f9ff" stroke-opacity="0.6" stroke-width="3"/>
+    <rect x="196" y="100" width="248" height="22" rx="5" fill="#0c4a6e"/>
+    <rect x="196" y="138" width="110" height="80" rx="6" fill="#38bdf8"/>
+    <path d="M206 206 L236 172 L256 192 L272 178 L296 206 Z" fill="#0c4a6e" fill-opacity="0.7"/>
+    <circle cx="282" cy="156" r="8" fill="#fde68a"/>
+    <g fill="#0c4a6e" fill-opacity="0.55">
+      <rect x="322" y="140" width="122" height="10" rx="5"/>
+      <rect x="322" y="160" width="104" height="10" rx="5"/>
+      <rect x="322" y="180" width="122" height="10" rx="5"/>
+      <rect x="322" y="200" width="88" height="10" rx="5"/>
+      <rect x="196" y="234" width="248" height="10" rx="5"/>
+      <rect x="196" y="254" width="180" height="10" rx="5"/>
+    </g>
+  </g>
+  <!-- feed waves -->
+  <g fill="none" stroke="#f0f9ff" stroke-opacity="0.5" stroke-width="7" stroke-linecap="round">
+    <circle cx="512" cy="110" r="7" fill="#f0f9ff" fill-opacity="0.5" stroke="none"/>
+    <path d="M512 84 a26 26 0 0 1 26 26"/>
+    <path d="M512 62 a48 48 0 0 1 48 48"/>
+  </g>
+</svg>

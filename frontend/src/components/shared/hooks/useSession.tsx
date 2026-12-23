@@ -5,6 +5,7 @@ import { toast } from "react-toastify"
 import { useTranslation } from "react-i18next"
 import { ApiError } from "@/shared/api/request"
 import { Endpoints } from "@/shared/constants"
+import { Visitor } from "@/shared/lib"
 import { useAuthStore } from "@/shared/store"
 import { fetchCurrentUser } from "../current-user/current-user-api"
 import { useAuth } from "./useAuth"
@@ -18,7 +19,7 @@ import { useAuth } from "./useAuth"
  * Mount it once (client-components).
  */
 export function useSession({ rejected = false }: { rejected?: boolean } = {}) {
-    const { token, isLoading, logout, login } = useAuth()
+    const { token, profile, isLoading, logout, login } = useAuth()
     const setAuthenticating = useAuthStore((s) => s.setAuthenticating)
     const { t, i18n } = useTranslation()
     const handled = useRef(false)
@@ -42,7 +43,12 @@ export function useSession({ rejected = false }: { rejected?: boolean } = {}) {
     useEffect(() => {
         if (handled.current) return
         handled.current = true
-        if (rejected) expired()
+        if (rejected) {
+            expired()
+        }
+        else if (profile) {
+            new Visitor(profile) // remembers the user locally (what login() does)
+        }
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [])
 

@@ -1,4 +1,5 @@
 "use client"
+import { AppHeading } from "@/components/shared/app-heading";
 import { useState } from "react"
 import { useTranslation } from "react-i18next"
 import { RiAddLine } from "react-icons/ri"
@@ -9,19 +10,19 @@ import { ImageMagnifier } from "@/components/shared/images-magnifier"
 import { Pagination } from "@/components/shared/pagination"
 import { PathBar } from "@/components/shared/path-bar"
 import { Button } from "@/components/shared/shadcn-ui"
-import { SideCard, SideColumn, SideLayout } from "@/components/shared/side-card"
+import { ControlPanelCard, SideCard, SideColumn, SideLayout } from "@/components/shared/side-card"
 import { ImageTypes } from "@/shared/types";
 
 export default function ImagesPage() {
     const { images, images_count, filters, setFilters, isLoading, resetFilters } = ImagesQuery()
     const { limit, page } = filters
-    const { isAuthenticated } = useAuth()
+    const { isAdmin } = useAuth()
     const { t } = useTranslation("images")
     const [activeImage, setActiveImage] = useState<ImageTypes | null>(null)
     const [addImageModal, setAddImageModal] = useState<boolean>(false)
     const [updateImageModal, setUpdateImageModal] = useState<ImageTypes | null>(null)
 
-    // the API sends visitors only the gallery images; users also get their own, admins every image
+    // the API sends visitors only the gallery images; admins get the others too
     const visibleImages = images
 
     const pagination = (
@@ -49,15 +50,16 @@ export default function ImagesPage() {
             <SideLayout>
                 <SideColumn>
                     <SideCard className="gap-1">
-                        <h1 className="text-2xl font-bold tracking-tight">{t("page_title")}</h1>
+                        <AppHeading icon="gallery">{t("page_title")}</AppHeading>
                         <p className="text-sm text-muted-foreground">{t("page_description")}</p>
-                        {/* outside the filters card, so it stays visible when the filters are collapsed (mobile) */}
-                        {isAuthenticated && (
-                            <Button type="button" variant="outline" className="mt-3 gap-2" onClick={() => setAddImageModal(true)}>
+                    </SideCard>
+                    {isAdmin && (
+                        <ControlPanelCard>
+                            <Button type="button" className="gap-2" onClick={() => setAddImageModal(true)}>
                                 <RiAddLine aria-hidden /> {t("image_add_title")}
                             </Button>
-                        )}
-                    </SideCard>
+                        </ControlPanelCard>
+                    )}
                     <ImagesFilters
                         filters={filters}
                         setFilters={setFilters}

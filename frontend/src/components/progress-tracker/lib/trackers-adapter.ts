@@ -11,6 +11,10 @@ export type BackendTrackerT = {
     status: "active" | "pending" | "completed" | "closed"
     archived: boolean
     count_in_progress: boolean
+    show_quote: boolean
+    quote_category: string
+    quote_language: string
+    pinned_quote_id: number | null
     created_at: string
     updated_at: string
 }
@@ -54,6 +58,12 @@ export function toTracker(tracker: BackendTrackerT): TrackerTypes {
         description: tracker.description,
         update: tracker.updated_at,
         timestamp: tracker.created_at,
+        is_quote_visible: tracker.show_quote,
+        quote_pinned: tracker.pinned_quote_id !== null,
+        quote_id: tracker.pinned_quote_id ?? 0,
+        quote_category: tracker.quote_category,
+        // a language code ("en"); the language select reads it as it is
+        quote_language: tracker.quote_language,
         status: toStatus(tracker.status),
         add_to_progress: tracker.count_in_progress,
         archived: tracker.archived,

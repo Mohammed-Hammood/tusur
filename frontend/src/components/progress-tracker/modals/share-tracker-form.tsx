@@ -17,6 +17,7 @@ import {
 } from "@/components/shared/shadcn-ui";
 import type { TrackerTypes } from "@/shared/types";
 import { createShareLink, deleteShareLink, fetchShareLinks, shareLinkUrl, type ShareLinkT } from "../actions";
+import { formatDateTime } from "@/shared/lib/datetime"
 
 type ExpiryT = "1d" | "7d" | "30d" | "never" | "custom";
 const EXPIRY_DAYS: Partial<Record<ExpiryT, number>> = { "1d": 1, "7d": 7, "30d": 30 };
@@ -118,8 +119,7 @@ export function ShareTrackerForm({ tracker }: ShareTrackerFormPropsT): JSX.Eleme
         create({ name: name.trim(), expires_at });
     };
 
-    const formatDate = (date: string): string =>
-        new Date(date).toLocaleString(i18n.language, { dateStyle: "medium", timeStyle: "short" });
+    const formatDate = (date: string): string => formatDateTime(date, i18n.language);
 
     return (
         <div className="flex flex-col gap-5 p-2">
@@ -173,7 +173,7 @@ export function ShareTrackerForm({ tracker }: ShareTrackerFormPropsT): JSX.Eleme
                     {links.map((link) => (
                         <li key={link.id} className="flex flex-col gap-2 rounded-lg bg-muted/60 p-3 sm:flex-row sm:items-center">
                             <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-                                <span className="break-words font-medium" dir="auto">{link.name || t("share_link_untitled")}</span>
+                                <span className="wrap-break-word font-medium" dir="auto">{link.name || t("share_link_untitled")}</span>
                                 <span className={link.is_expired ? "text-xs text-destructive" : "text-xs text-muted-foreground"}>
                                     {link.is_expired
                                         ? t("share_link_expired_on", { date: formatDate(link.expires_at as string) })

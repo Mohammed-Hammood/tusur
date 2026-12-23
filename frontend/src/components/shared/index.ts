@@ -16,9 +16,11 @@ export * from "./login-required"
 export * from "./random-characters-verification"
 export * from "./duration-input"
 export * from "./image-input"
+export * from "./favorite-toggler"
 export * from "./icons"
 export * from "./VisitorEssentials"
 export * from "./markdown"
 export * from "./color-select"
+export * from "./background-picker";
 export * from "./side-card";
 export * from "./hooks";

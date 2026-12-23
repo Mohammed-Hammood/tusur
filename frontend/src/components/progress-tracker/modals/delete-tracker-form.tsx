@@ -65,7 +65,7 @@ export function DeleteTrackerForm({ onClose, tracker, setTracker, filters, setFi
     return (
         <form onSubmit={handleSubmit} className="flex flex-col gap-4 p-2">
             <p>{t("delete_tracker_question")}</p>
-            <p className="break-words font-semibold" dir="auto">
+            <p className="wrap-break-word font-semibold" dir="auto">
                 {tracker.title}
             </p>
             <RandomCharactersVerification

@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 import { RiLayoutMasonryLine } from "react-icons/ri";
 import { Button, Label, Slider, Switch, Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/shared/shadcn-ui";
 import { ColorSelect } from "@/components/shared/color-select";
-import { cn, Visitor } from "@/shared/lib";
+import { cn } from "@/shared/lib";
 import { useSettingsStore } from "@/shared/store";
 
 type LayoutKeyT = "header" | "body" | "sidebar" | "footer" | "progressBar" | "cards";
@@ -136,7 +136,6 @@ export function ColorsForm({ onClose, onOpenThemes }: ColorsFormPropsT): JSX.Ele
             progressBar: { ...settings.progressBar, ...draft.progressBar },
             cards: { ...settings.cards, ...draft.cards },
         };
-        new Visitor().setSettings(next);
         replaceSettings(next);
         onClose();
     };
@@ -157,7 +156,7 @@ export function ColorsForm({ onClose, onOpenThemes }: ColorsFormPropsT): JSX.Ele
             "aria-pressed": tab === key,
             onClick: () => setTab(key),
             className: cn(
-                "relative isolate flex items-center justify-center overflow-hidden border-4 border-solid text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                "relative isolate flex items-center justify-center overflow-hidden border-4 border-solid text-sm outline-hidden focus-visible:ring-2 focus-visible:ring-ring",
                 tab === key && "ring-2 ring-ring",
             ),
             fill: (
@@ -209,7 +208,7 @@ export function ColorsForm({ onClose, onOpenThemes }: ColorsFormPropsT): JSX.Ele
                         opacity: draft.progressBar.opacity / MAX_OPACITY,
                     }}
                     className={cn(
-                        "relative h-5 w-full text-xs outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                        "relative h-5 w-full text-xs outline-hidden focus-visible:ring-2 focus-visible:ring-ring",
                         tab === "progressBar" && "ring-2 ring-ring",
                     )}
                 >
@@ -224,7 +223,7 @@ export function ColorsForm({ onClose, onOpenThemes }: ColorsFormPropsT): JSX.Ele
                             aria-pressed={tab === "body"}
                             style={{ backgroundColor: rgba(draft.body.backgroundColor) }}
                             className={cn(
-                                "flex-1 rounded-md text-sm text-black/60 outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                                "flex-1 rounded-md text-sm text-black/60 outline-hidden focus-visible:ring-2 focus-visible:ring-ring",
                                 tab === "body" && "ring-2 ring-ring",
                             )}
                         >
@@ -239,7 +238,7 @@ export function ColorsForm({ onClose, onOpenThemes }: ColorsFormPropsT): JSX.Ele
                                     onClick={() => setTab("cards")}
                                     aria-pressed={tab === "cards"}
                                     className={cn(
-                                        "relative isolate flex flex-1 items-center justify-center overflow-hidden rounded-md border border-solid border-black/20 text-xs outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                                        "relative isolate flex flex-1 items-center justify-center overflow-hidden rounded-md border border-solid border-black/20 text-xs outline-hidden focus-visible:ring-2 focus-visible:ring-ring",
                                         tab === "cards" && "ring-2 ring-ring",
                                     )}
                                     style={{ color: rgba(draft.cards.color ?? [2, 8, 23, 1]) }}

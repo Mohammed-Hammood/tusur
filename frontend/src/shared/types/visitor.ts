@@ -1,48 +1,60 @@
 
 
-
-export type VisitorTypes = {
+type UserT = {
     id: number;
-    visitor_id: number;
-    timestamp: string;
-    update: string;
+    email: string;
+    is_admin: boolean;
+    is_staff: boolean;
+    is_active: boolean;
+    first_name: string;
+    last_name: string;
+}
+
+/**
+ * What the device knows about its visitor (saved under `wot:visitor`, sent to the API as the visitor's `state`).
+ * The place, the device and the visits are worked out by the API; the mini-apps keep their own data.
+ */
+export type VisitorTypes = {
+    /** Until the first-visit theme picker was shown. */
     firstVisit: boolean;
-    visitor:string;
+    /** Pages opened on this device (the "recent apps" cards). */
     visited_pages: {
         path: string;
         first_time_visited_at: string;
         last_time_visited_at: string;
         times: number;
     }[];
-    /** Articles opened on this device, newest first (see ARTICLES_HISTORY_LIMIT). */
-    articles_history?: ArticleHistoryItemT[];
-    /** Trackers opened on this device, newest first (see TRACKERS_HISTORY_LIMIT); each one belongs to an account. The key keeps its old name: it is saved on the devices. */
-    goals_history?: TrackerHistoryItemT[];
-    settings: SettingsT;
+    /** The account logged in on this device. */
+    user?: null | UserT;
 }
 
-/** An article in the "Recently read" list of the article page. */
-export type ArticleHistoryItemT = {
-    id: number;
-    title: string;
-    /** Address of the article page (without the locale). */
-    path: string;
-    image?: string;
-    /** The article's own language: its title is shown in its direction. */
-    language?: LocaleT;
-    /** ISO date of the last time it was opened. */
-    opened: string;
+
+/** Colors of the code editor: the user picks one. */
+export type HtmlCompilerThemeT = "dark" | "light"
+
+
+export type CalculatorModeT = "standard" | "scientific"
+export type CalculatorAngleT = "deg" | "rad"
+
+
+
+
+export type VisitorsFiltersTypes = {
+    limit: number;
+    query: string;
+    page: number;
+    order: "id" | "-id";
+    category: string;
+    /** ISO country code; "" = every country. */
+    country: string;
+    /** "desktop" | "mobile" | "tablet" | "bot"; "" = every device. */
+    device: string;
 }
 
-/** A tracker opened on this device (the "Recently visited" card of the progress tracker). */
-export type TrackerHistoryItemT = {
-    id: number;
-    /** The account the tracker belongs to: a shared device shows each account only its own trackers. */
-    user_id: number;
-    title: string;
-    image?: string;
-    /** "Active", "Pending"... (when it was last opened). */
-    status: string;
-    /** ISO date of the last time it was opened. */
-    visited: string;
-}
+
+
+
+
+
+
+

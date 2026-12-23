@@ -13,7 +13,7 @@ export type NotificationsFormPropsT = {
     onClose: () => void;
 };
 
-/** The notifications of the visitor (newest first), with a link to the notifications page. */
+/** The notifications of the visitor (newest first, live), with a link to the notifications page. */
 export function NotificationsForm({ onClose }: NotificationsFormPropsT) {
     const { t } = useTranslation("notifications");
     const notifications = useNotificationsStore((state) => state.notifications);
@@ -35,7 +35,7 @@ export function NotificationsForm({ onClose }: NotificationsFormPropsT) {
             <Link
                 href={AppRoutes.notifications}
                 onClick={onClose}
-                className="flex items-center justify-center gap-2 border-t bg-muted p-2 text-sm font-medium hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="flex items-center justify-center gap-2 border-t bg-muted p-2 text-sm font-medium hover:underline focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
             >
                 <ExternalLink className="size-4 rtl:-scale-x-100" aria-hidden />
                 {t("open_notifications_page")}

@@ -7,6 +7,7 @@ import { toast } from "react-toastify"
 import {
     RiAlertLine,
     RiAtLine,
+    RiForbidLine,
     RiKey2Line,
     RiLinksLine,
     RiMailLine,
@@ -22,6 +23,7 @@ import { AddressForm } from "./address-form"
 import { EmailForm } from "./email-form"
 import { EmailVerificationForm } from "./email-verification-form"
 import { PasswordForm } from "./password-form"
+import { BlockedUsersList } from "./blocked-users-list"
 import { DeleteAccountForm } from "./delete-account-form"
 
 type SectionT = { id: string; title: string; icon: ReactNode }
@@ -43,7 +45,7 @@ function Section({ id, title, icon, description, danger, children }: SectionT & 
 
 /**
  * The account settings of the logged in user, on one page (/profile/settings): names and bio, the address of the
- * profile, the email, the password and the deletion of the account. Private things (the email) are shown only here.
+ * profile, the email, the password, the blocked users and the deletion of the account. Private things (the email) are shown only here.
  * Texts live in users.json.
  */
 export function AccountSettings({ profile, emailVerified }: { profile: ProfileTypes; emailVerified: boolean }) {
@@ -58,9 +60,10 @@ export function AccountSettings({ profile, emailVerified }: { profile: ProfileTy
         { id: "address", title: t("profile_url"), icon: <RiLinksLine aria-hidden /> },
         { id: "email", title: t("email"), icon: <RiMailLine aria-hidden /> },
         { id: "password", title: t("change_password"), icon: <RiKey2Line aria-hidden /> },
+        { id: "blocked", title: t("blocked_users"), icon: <RiForbidLine aria-hidden /> },
         { id: "delete", title: t("delete_account"), icon: <RiAlertLine aria-hidden /> },
     ]
-    const [general, address, email, password, remove] = sections
+    const [general, address, email, password, blocked, remove] = sections
 
     return (
         <SideLayout>
@@ -76,7 +79,7 @@ export function AccountSettings({ profile, emailVerified }: { profile: ProfileTy
                                 key={section.id}
                                 href={`#${section.id}`}
                                 className={cn(
-                                    "flex items-center gap-2 rounded-md px-2 py-1.5 text-sm hover:bg-accent/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                                    "flex items-center gap-2 rounded-md px-2 py-1.5 text-sm hover:bg-accent/60 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring",
                                     section.id === "delete" && "text-destructive"
                                 )}
                             >
@@ -112,6 +115,10 @@ export function AccountSettings({ profile, emailVerified }: { profile: ProfileTy
 
                 <Section {...password}>
                     <PasswordForm key={passwordKey} onClose={() => setPasswordKey((key) => key + 1)} />
+                </Section>
+
+                <Section {...blocked} description={t("blocked_users_description")}>
+                    <BlockedUsersList />
                 </Section>
 
                 <Section {...remove} danger>

@@ -20,8 +20,8 @@ import { fetchTasksTitles } from "../queries/trackers-api";
 import { StatusSelect } from "../status-select";
 
 const TITLE_MAX_LENGTH = 100;
-/** The longest note the API accepts (the same for every user). */
-const NOTE_MAX_LENGTH = 2000;
+const NOTE_MAX_LENGTH = 1000;
+const ADMIN_NOTE_MAX_LENGTH = 5000;
 
 export type AddEditTaskFormPropsT = {
     onClose: () => void;
@@ -52,7 +52,7 @@ export function AddEditTaskForm({
     getTaskMilliseconds,
 }: AddEditTaskFormPropsT): JSX.Element {
     const { t } = useTranslation("progress-tracker");
-    const { token } = useAuth();
+    const { isAdmin, token } = useAuth();
     const handleError = useApiErrorHandler();
 
 
@@ -64,7 +64,7 @@ export function AddEditTaskForm({
     const [duration, setDuration] = useState<number>(() => (task ? getTaskMilliseconds(task) : 0));
     const [error, setError] = useState<TaskFormErrorT | null>(null);
 
-    const noteMaxLength = NOTE_MAX_LENGTH;
+    const noteMaxLength = isAdmin ? ADMIN_NOTE_MAX_LENGTH : NOTE_MAX_LENGTH;
 
     // The titles of the tracker's tasks, offered while the visitor types. Quiet: it does not block the form
     // and a failure only means there are no suggestions.
@@ -165,7 +165,7 @@ export function AddEditTaskForm({
                                     // onMouseDown keeps the input focused, so the list doesn't close before the click lands.
                                     onMouseDown={(e) => e.preventDefault()}
                                     onClick={() => setTitle(item)}
-                                    className="w-full break-all p-1.5 text-start hover:bg-primary hover:text-primary-foreground focus:bg-primary focus:text-primary-foreground focus:outline-none"
+                                    className="w-full break-all p-1.5 text-start hover:bg-primary hover:text-primary-foreground focus:bg-primary focus:text-primary-foreground focus:outline-hidden"
                                 >
                                     {item}
                                 </button>

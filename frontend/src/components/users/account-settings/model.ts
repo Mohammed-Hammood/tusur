@@ -16,6 +16,7 @@ export const ProfileGeneralSchema = z.object({
     birthday: z.string(),
     description: z.string().trim().max(1000, "bio_max_1000_characters"),
     gender: z.enum(GENDERS),
+    is_quote_visible: z.boolean(),
 });
 
 export const ProfileEmailSchema = z.object({

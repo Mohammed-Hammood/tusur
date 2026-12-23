@@ -3,8 +3,8 @@ import { useState } from "react"
 import { useTranslation } from "react-i18next"
 import { Star, Users } from "lucide-react"
 import { Card } from "@/components/shared/shadcn-ui"
-import { RatersModal } from "./raters-modal"
-import { useRaters } from "./use-raters"
+import { RatersModal } from "../modals/raters-modal/raters-modal"
+import { useRaters } from "../hooks/use-raters"
 
 /**
  * For the author of the article (and the admins): how many rated it and the average; a click opens the
@@ -29,7 +29,7 @@ export function ArticleRatings({ articleId }: { articleId: number }) {
                 disabled={count === 0}
                 onClick={() => setOpen(true)}
                 title={count > 0 ? t("ratings_open") : t("ratings_empty")}
-                className="flex items-center gap-2 self-start rounded-md bg-transparent px-1 py-0.5 text-sm font-medium outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-default disabled:no-underline"
+                className="flex items-center gap-2 self-start rounded-md bg-transparent px-1 py-0.5 text-sm font-medium outline-hidden hover:underline focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-default disabled:no-underline"
             >
                 <Star aria-hidden className="size-4 fill-yellow-400 text-yellow-400" />
                 <span>{summary}</span>

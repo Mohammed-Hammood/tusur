@@ -1,27 +1,13 @@
 import i18nConfig, { initTranslations } from "@/shared/i18n";
 import { dir } from "i18next";
 import Providers from "./_providers";
+import { QuranPlayerHost } from "@/app/[locale]/_providers/quran-player-host";
 import { PinnedTaskHost } from "@/app/[locale]/_providers/pinned-task-host";
 import type { Metadata, Viewport } from "next";
 import "react-toastify/dist/ReactToastify.css";
 import "@/styles/globals.css";
+import { SITE_URL } from "@/shared/lib/site-url";
 
-/**
- * Public address of the site (for absolute Open Graph / canonical URLs). Set PUBLIC_SITE_URL in production.
- * "example.com" is read as "https://example.com"; a value that is still not a URL falls back to localhost
- * (a wrong value must never break the rendering of every page).
- */
-const toSiteUrl = (value: string | undefined): URL => {
-	const raw = (value ?? "").trim();
-	if (!raw) return new URL("http://localhost:3000");
-	try {
-		return new URL(/^https?:\/\//i.test(raw) ? raw : `https://${raw}`);
-	} catch {
-		console.error(`PUBLIC_SITE_URL is not a valid URL: "${raw}"`);
-		return new URL("http://localhost:3000");
-	}
-};
-const SITE_URL = toSiteUrl(process.env.NEXT_PUBLIC_SITE_URL);
 const SHARE_IMAGE = "https://bookmarkos.s3.amazonaws.com/uploads/files/6ee16518-404b-415b-8a53-c5093c53a7c8/some.png";
 
 /** Open Graph locale of every site language. */
@@ -48,7 +34,7 @@ export async function generateMetadata({ params }: LayoutParamsT): Promise<Metad
 		// child pages set their own title ("The Matrix") and get "The Matrix | World Of Technology"
 		title: { default: title, template: `%s | ${title}` },
 		description,
-		keywords: ["IT", "technology", "articles", "images", "progress tracker"],
+		keywords: ["IT", "technology", "tools", "articles", "books", "movies", "games", "calculator", "HTML compiler", "currency converter", "Quran", "prayer times"],
 		manifest: "/files/manifest.json",
 		icons: {
 			icon: [{ url: "/icons/favicon.svg", type: "image/svg+xml" }],
@@ -101,6 +87,7 @@ export default async function RootLayout(props: Readonly<{ children: React.React
 						{children}
 					</div>
 					<PinnedTaskHost locale={locale} />
+					<QuranPlayerHost locale={locale} />
 				</Providers>
 			</body>
 		</html>

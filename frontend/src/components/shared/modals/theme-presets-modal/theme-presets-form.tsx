@@ -3,7 +3,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { RiCheckLine, RiPaletteLine } from "react-icons/ri";
 import { Button } from "@/components/shared/shadcn-ui";
-import { cn, Visitor } from "@/shared/lib";
+import { cn } from "@/shared/lib";
 import { useSettingsStore } from "@/shared/store";
 import { applyThemePreset, FAMILY_THEMES, matchingPreset, SINGLE_THEMES, THEME_PRESETS, THEME_SHADES, type ThemePresetT } from "./theme-presets";
 
@@ -26,7 +26,7 @@ function PresetPreview({ preset }: { preset: ThemePresetT }) {
             <span className="rounded-sm border-e" style={layout} />
             <span className="grid grid-cols-2 gap-1 p-1">
                 {[0, 1].map((i) => (
-                    <span key={i} className="flex flex-col gap-0.5 rounded-sm p-1 shadow-sm" style={card}>
+                    <span key={i} className="flex flex-col gap-0.5 rounded-sm p-1 shadow-xs" style={card}>
                         <span className="h-1 w-3/4 rounded-full bg-current opacity-80" />
                         <span className="h-1 w-1/2 rounded-full bg-current opacity-50" />
                     </span>
@@ -61,14 +61,14 @@ function ThemeOption({ preset, label, shortLabel, selected, onSelect, onPick }: 
             onDoubleClick={() => onPick(preset.id)}
             className={cn(
                 "relative flex w-full flex-col gap-1 rounded-lg border border-border bg-transparent p-1 text-xs text-inherit transition",
-                "hover:border-primary/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                "hover:border-primary/50 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring",
                 selected && "border-primary ring-2 ring-primary",
             )}
         >
             <PresetPreview preset={preset} />
             <span className="truncate font-medium">{shortLabel ?? label}</span>
             {selected && (
-                <span className="absolute end-1.5 top-1.5 flex size-5 items-center justify-center rounded-full bg-primary text-primary-foreground shadow">
+                <span className="absolute inset-e-1.5 top-1.5 flex size-5 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-sm">
                     <RiCheckLine className="size-3.5" aria-hidden />
                 </span>
             )}
@@ -90,7 +90,6 @@ export function ThemePresetsForm({ onClose, onOpenAdvanced }: ThemePresetsFormPr
         const preset = THEME_PRESETS.find((item) => item.id === id);
         if (!preset) return;
         const next = applyThemePreset(settings, preset);
-        new Visitor().setSettings(next);
         replaceSettings(next);
         onClose();
     };
@@ -126,15 +125,16 @@ export function ThemePresetsForm({ onClose, onOpenAdvanced }: ThemePresetsFormPr
                 ))}
             </div>
 
-            <div className="flex flex-wrap items-center justify-between gap-2">
-                {onOpenAdvanced ? (
-                    <Button type="button" variant="outline" className="gap-1.5" onClick={onOpenAdvanced}>
-                        <RiPaletteLine aria-hidden /> {t("themes_customize")}
-                    </Button>
-                ) : <span />}
+            {/* action buttons at the start of the row: the main action first (README 1.5) */}
+            <div className="flex flex-wrap gap-2">
                 <Button type="button" onClick={() => save()} disabled={!selected}>
                     {t("themes_save")}
                 </Button>
+                {onOpenAdvanced && (
+                    <Button type="button" variant="outline" className="gap-1.5" onClick={onOpenAdvanced}>
+                        <RiPaletteLine aria-hidden /> {t("themes_customize")}
+                    </Button>
+                )}
             </div>
         </div>
     );

@@ -1,96 +1,85 @@
 "use client"
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useTranslation } from "react-i18next";
 import { toast } from "react-toastify";
 import { Endpoints } from "@/shared/constants";
+import { useRealtimeEvent, type RealtimeEventT } from "@/shared/realtime";
 import { useApiErrorHandler, useAuth } from "@/components/shared/hooks";
 import { useNotificationsStore } from "../store";
-import { fetchNotifications } from "../queries/notifications-api";
-import { notificationText } from "../lib";
-import { openNotificationsSocket } from "../lib/notifications-socket";
+import { fetchNotifications, toNotification, type BackendNotificationT } from "../queries/notifications-api";
+import { getNotificationPath, notificationText } from "../lib";
 
 export const NOTIFICATIONS_KEY = [Endpoints.notifications()];
 
 /**
- * Keeps the notifications of the logged in user up to date in real time: the server pushes every change through
- * a websocket, and only then are the newest notifications loaded again (no polling). After a lost connection the
- * socket reconnects and the list is loaded once to catch up. A notification that arrives shows a toast, unless
- * the notifications page is open.
- * Mount it once (app/[locale]/_providers/notifications-sync); the UI reads the store.
+ * Keeps the notifications of the logged in user up to date: loads the newest ones, then applies what the
+ * websocket pushes (created, read, deleted, in any tab or device). A new notification also shows a toast,
+ * unless the notifications page is open. Mount it once (app/[locale]/_providers/live-updates); the UI reads the store.
  */
 export function useNotifications(): void {
   const { t } = useTranslation("notifications");
   const { token } = useAuth();
   const pathname = usePathname();
+  const router = useRouter();
+  const queryClient = useQueryClient();
   // A failed load must not toast; a 401 still logs the user out.
   const handleError = useApiErrorHandler({ silent: true });
-  /** The newest notification already known (null: nothing loaded yet, so the first load shows no toasts). */
-  const newestSeen = useRef<number | null>(null);
-  const queryClient = useQueryClient();
-  const queryKey = [...NOTIFICATIONS_KEY, token];
-
-  useEffect(() => {
-    if (!token) return;
-    const key = [...NOTIFICATIONS_KEY, token];
-    let first = true;
-    let reconnect = false;
-    const close = openNotificationsSocket(Endpoints.notificationsSocket, token, {
-      onUnread: () => {
-        // the first event only says "connected" (the list was just loaded)
-        if (first) {
-          first = false;
-          return;
-        }
-        void queryClient.invalidateQueries({ queryKey: key, exact: true });
-      },
-      onConnection: (connected) => {
-        // back after a break: catch up with what changed meanwhile
-        if (connected && reconnect) void queryClient.invalidateQueries({ queryKey: key, exact: true });
-        if (connected) reconnect = true;
-        else first = true;
-      },
-    });
-    return close;
-  }, [token, queryClient]);
 
   const { data, error } = useQuery({
-    queryKey,
+    queryKey: [...NOTIFICATIONS_KEY, token],
     queryFn: ({ signal }) => fetchNotifications(token, { signal }),
     enabled: !!token,
     retry: false,
-    // the socket says when something changed: no polling, no reload on focus
+    // live through the websocket: reloaded only after a reconnection
     staleTime: Infinity,
-    refetchOnWindowFocus: false,
   });
-
-  const onNotificationsPage = pathname.endsWith("/notifications");
 
   useEffect(() => {
     const store = useNotificationsStore.getState();
-    if (!token) {
-      newestSeen.current = null;
-      store.clearNotifications();
-      return;
-    }
-    if (!data) return;
-    const previous = newestSeen.current;
-    if (previous !== null && !onNotificationsPage && document.visibilityState === "visible") {
-      // oldest first, so the newest toast is on top
-      for (const notification of data.items.filter((n) => n.id > previous && !n.is_read).reverse()) {
-        toast.info(notificationText(notification, t), { toastId: `notification-${notification.id}` });
-      }
-    }
-    newestSeen.current = Math.max(previous ?? 0, ...data.items.map((n) => n.id));
-    store.setFirstPage(data);
-    // only new data matters: the page and the language changing must not show the toasts again
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    if (!token) store.clearNotifications();
+    else if (data) store.setFirstPage(data);
   }, [data, token]);
 
   useEffect(() => {
     if (error) handleError(error);
   }, [error, handleError]);
+
+  const onNotificationsPage = pathname.endsWith("/notifications");
+
+  const onEvent = useCallback(
+    ({ event, payload }: RealtimeEventT) => {
+      const store = useNotificationsStore.getState();
+      if (event === "socket.reconnected") {
+        void queryClient.invalidateQueries({ queryKey: NOTIFICATIONS_KEY });
+        return;
+      }
+      if (!event.startsWith("notification")) return;
+
+      const notification = payload.notification ? toNotification(payload.notification as BackendNotificationT) : null;
+      if (event === "notification.created" && notification) {
+        store.upsert(notification);
+        if (!onNotificationsPage && document.visibilityState === "visible") {
+          // an invitation to a game is answered within minutes: the toast leads to the game
+          const gamePath = notification.data.match_id ? getNotificationPath(notification) : null;
+          toast.info(notificationText(notification, t), {
+            toastId: `notification-${notification.id}`,
+            ...(gamePath ? { onClick: () => router.push(gamePath) } : {}),
+          });
+        }
+      } else if (event === "notification.updated" && notification) {
+        store.upsert(notification);
+      } else if (event === "notification.deleted") {
+        store.remove((payload.ids as number[]) ?? []);
+      } else if (event === "notifications.read") {
+        store.markAllRead();
+      }
+      if (typeof payload.unread === "number") store.setUnread(payload.unread);
+    },
+    [queryClient, onNotificationsPage, router, t],
+  );
+  useRealtimeEvent(onEvent);
 }
 
 /** Loads the notifications older than the oldest one loaded (the "load more" button). */

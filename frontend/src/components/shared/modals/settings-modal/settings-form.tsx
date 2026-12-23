@@ -25,8 +25,8 @@ export function SettingsForm({ onClose }: SettingsFormPropsT) {
         {
             id: "setting-trackers-progress",
             label: t("settings_trackers_progress_bar"),
-            checked: settings.goals.progressBarVisibility,
-            onChange: (value: boolean) => setSettings({ param: "goals", key: "progressBarVisibility", value }),
+            checked: settings.trackers.progressBarVisibility,
+            onChange: (value: boolean) => setSettings({ param: "trackers", key: "progressBarVisibility", value }),
         },
         {
             id: "setting-scroll-to-top",
@@ -77,7 +77,7 @@ export function SettingsForm({ onClose }: SettingsFormPropsT) {
                     </Label>
                     <FontFamilySelect
                         id="setting-font-family"
-                        // a saved value that is not in the list shows as the default font
+                        // a saved value that is not in the list (the old default "new times roman") shows as the default font
                         value={(FONT_FAMILIES as readonly string[]).includes(settings.body.fontFamily) ? settings.body.fontFamily : "system-ui"}
                         onChange={(value) => setSettings({ param: "body", key: "fontFamily", value })}
                     />

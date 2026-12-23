@@ -47,7 +47,7 @@ type Props = {
 /**
  * Number fields of a duration: days, hours, minutes, seconds (or some of them). The largest shown unit has no
  * limit; the others stop at 23 / 59 / 59. A cleared field is 0. Texts live in common.json (`time_<unit>`).
- * Used by every form that sets a time (progress tracker tasks).
+ * Used by every form that sets a time (progress tracker tasks, stopwatch timers...).
  */
 export function DurationInput({ value, onChange, units = ORDER, disabled, invalid, className, id }: Props) {
     const { t } = useTranslation("common");

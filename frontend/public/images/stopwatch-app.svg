@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0f172a"/><stop offset="1" stop-color="#0e7490"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="360" fill="url(#bg)"/>
+  <!-- buttons -->
+  <rect x="300" y="22" width="40" height="30" rx="6" fill="#e2e8f0"/>
+  <rect x="312" y="48" width="16" height="16" fill="#cbd5e1"/>
+  <rect x="404" y="58" width="30" height="20" rx="5" fill="#e2e8f0" transform="rotate(40 419 68)"/>
+  <!-- body -->
+  <circle cx="320" cy="200" r="138" fill="#e2e8f0"/>
+  <circle cx="320" cy="200" r="120" fill="#ffffff"/>
+  <!-- elapsed time arc -->
+  <path d="M320 200V90A110 110 0 0 1 424 236z" fill="#22d3ee" fill-opacity="0.35"/>
+  <!-- ticks -->
+  <g stroke="#334155" stroke-width="6" stroke-linecap="round">
+    <path d="M320 90v16M430 200h-16M320 310v-16M210 200h16"/>
+  </g>
+  <g stroke="#94a3b8" stroke-width="4" stroke-linecap="round">
+    <path d="M375 105l-6 10M415 145l-10 6M415 255l-10 -6M375 295l-6 -10M265 295l6 -10M225 255l10 -6M225 145l10 6M265 105l6 10"/>
+  </g>
+  <!-- hand -->
+  <path d="M320 200L410 232" stroke="#ef4444" stroke-width="7" stroke-linecap="round"/>
+  <circle cx="320" cy="200" r="12" fill="#0f172a"/>
+  <!-- lap timers -->
+  <g fill="#ffffff" fill-opacity="0.2">
+    <rect x="490" y="120" width="110" height="28" rx="14"/><rect x="490" y="160" width="110" height="28" rx="14"/><rect x="490" y="200" width="110" height="28" rx="14"/>
+  </g>
+  <g fill="#22d3ee"><circle cx="506" cy="134" r="6"/><circle cx="506" cy="174" r="6"/><circle cx="506" cy="214" r="6"/></g>
+</svg>

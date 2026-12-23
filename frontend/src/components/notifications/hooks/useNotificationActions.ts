@@ -6,7 +6,7 @@ import type { NotificationTypes } from "../types";
 
 /**
  * Mark as read / delete. The list changes at once (optimistic update); when the API refuses, the previous
- * list comes back and the error is shown. The other tabs follow at their next check (useNotifications).
+ * list comes back and the error is shown. The other tabs follow through the websocket.
  */
 export function useNotificationActions() {
     const { token } = useAuth();

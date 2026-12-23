@@ -1,12 +1,13 @@
 {
-    "question": "¿Qué te ha parecido?",
-    "thanks": "Gracias por tu opinión",
-    "submit": "Enviar",
-    "submitting": "Enviando…",
-    "error": "No se pudo enviar tu opinión. Inténtalo de nuevo.",
-    "awful": "Pésimo",
-    "bad": "Malo",
-    "ok": "Normal",
-    "good": "Bueno",
-    "amazing": "Excelente"
+  "question": "¿Qué te ha parecido?",
+  "thanks": "Gracias por tu opinión",
+  "submit": "Enviar",
+  "submitting": "Enviando…",
+  "error": "No se pudo enviar tu opinión. Inténtalo de nuevo.",
+  "awful": "Pésimo",
+  "bad": "Malo",
+  "ok": "Normal",
+  "good": "Bueno",
+  "amazing": "Excelente",
+  "rating_label": "Tu valoración"
 }

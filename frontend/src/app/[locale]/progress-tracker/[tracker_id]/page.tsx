@@ -1,9 +1,9 @@
 'use client'
 import { useEffect, useState } from "react";
-import { getResetTask, getTaskElapsed, getToggledTask } from "@/components/progress-tracker/hooks";
+import { getResetTask, getTaskElapsed, getToggledTask, useInvalidateTrackers } from "@/components/progress-tracker/hooks";
 import { useMutation } from "@tanstack/react-query";
 import { useApiErrorHandler, useAuth } from "@/components/shared/hooks";
-import { downloadTrackerTasks, TrackerQuery, useTrackersHistoryStore, TrackersFileError, TrackersQuery, importTrackerTasks, resetTask, selectTask, startTask, stopTask, usePinnedTaskStore } from "@/components/progress-tracker";
+import { downloadTrackerTasks, TrackerQuery, useTrackersHistoryStore, TrackersFileError, TrackersQuery, importTrackerTasks, pinTrackerQuote, resetTask, selectTask, startTask, stopTask, usePinnedTaskStore } from "@/components/progress-tracker";
 import { toast } from "react-toastify";
 import { RecentTrackers } from "@/components/apps";
 import {
@@ -21,6 +21,7 @@ import {
     TaskArchivedModal,
     ShareTrackerModal,
 } from "@/components/progress-tracker";
+import { QuoteCategories } from "@/components/quotes/constants";
 import { LoginRequired } from "@/components/shared/login-required";
 import { Pagination } from "@/components/shared/pagination";
 import { PathBar } from "@/components/shared/path-bar";
@@ -40,6 +41,7 @@ function TrackerPage() {
         queryset,
         url,
         loading,
+        quote,
         tracker_id,
         tasks_count,
         setTasks,
@@ -69,6 +71,7 @@ function TrackerPage() {
         addToHistory({ id: tracker.id, user_id: userId, title: tracker.title, image: tracker.image?.cdn || undefined, status: tracker.status })
     }, [tracker?.id, tracker?.title, tracker?.status, tracker?.image?.cdn, userId, addToHistory]) // eslint-disable-line react-hooks/exhaustive-deps
     const handleError = useApiErrorHandler()
+
     const activeTracker = tracker ? tracker.status != 'Completed' && tracker.status !='Closed' : false;
 
     // The pinned (floating) timer: one task at a time, pinning another one replaces it.
@@ -112,11 +115,24 @@ function TrackerPage() {
 
     // Starts / stops the timer, resets it and makes a task the current one. The server keeps the timers and the
     // automatic statuses: after the call the tracker is loaded again, so the page shows what the server recorded.
+    // a started timer makes its tracker the last updated one: the recent trackers card is reloaded
+    const invalidateTrackers = useInvalidateTrackers()
     const { mutate: runTask } = useMutation({
         mutationKey: ["tasks", "update"],
         mutationFn: (call: () => Promise<unknown>) => call(),
         retry: 0,
-        onSuccess: () => void refetchTracker(),
+        onSuccess: () => {
+            void refetchTracker()
+            void invalidateTrackers()
+        },
+        onError: onSaveError,
+    })
+
+    const { mutate: updateTrackerQuote } = useMutation({
+        mutationKey: ["progress-tracker", "pin-quote"],
+        mutationFn: (updatedTracker: TrackerTypes) =>
+            pinTrackerQuote(updatedTracker.id, updatedTracker.quote_pinned ? updatedTracker.quote_id : null, token),
+        retry: 0,
         onError: onSaveError,
     })
 
@@ -202,6 +218,19 @@ function TrackerPage() {
             })
     }
 
+    const handlePinQuote = (): void => {
+        if (quote && tracker) {
+            const quotePinned = tracker.quote_pinned;
+            const updatedTracker = {
+                ...tracker,
+                quote_pinned: !quotePinned,
+                quote_id: quote.id
+            }
+            setTracker(updatedTracker)
+            updateTrackerQuote(updatedTracker)
+        }
+    }
+
     if (!isAuthenticated && !isAuthenticating && !loading) return (<LoginRequired />);
 
     const trackerTitle = tracker ? tracker.title : (trackers.find(g => g.id === parseInt(tracker_id)))?.title
@@ -243,7 +272,11 @@ function TrackerPage() {
 
                 <section className="mx-auto flex w-full min-w-0 max-w-[900px] flex-col gap-3">
                     {tracker ? <>
-                        <TrackerCard tracker={tracker} />
+                        <TrackerCard
+                            tracker={tracker}
+                            handlePinQuote={handlePinQuote}
+                            quote={quote}
+                        />
                         {activeTask && !activeTask.archived && activeTracker &&
                             <ActiveTaskCard
                                 activeTask={activeTask}
@@ -293,6 +326,7 @@ function TrackerPage() {
         </main>
 
         <AddEditTrackerModal
+            quoteCategories={QuoteCategories}
             open={editTrackerModal}
             onClose={() => setEditTrackerModal(false)}
             tracker={tracker}

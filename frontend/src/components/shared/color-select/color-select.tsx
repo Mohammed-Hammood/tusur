@@ -75,8 +75,8 @@ export function ColorSelect({ value, onChange, format = "hex", colors = COLORS, 
         <Select dir={i18n.dir(i18n.language)} value={selectValue} onValueChange={onChange} disabled={disabled}>
             <SelectTrigger id={id} aria-label={ariaLabel} className={cn("w-full border border-solid border-input", className)}>
                 {/* the trigger shows the swatch and the name (SelectValue would copy the painted option) */}
-                {/* `!flex`: the trigger clamps its first span to one line (display: -webkit-box) */}
-                <span className="!flex min-w-0 items-center gap-2">
+                {/* `flex!`: the trigger clamps its first span to one line (display: -webkit-box) */}
+                <span className="flex! min-w-0 items-center gap-2">
                     {value ? <Swatch color={known ? current.hex : value} /> : null}
                     <span className="truncate">
                         {known ? label(current) : value ? t("color_custom") : t("color_select_placeholder")}
@@ -84,7 +84,7 @@ export function ColorSelect({ value, onChange, format = "hex", colors = COLORS, 
                     {value && !known && <span dir="ltr" className="font-mono text-[10px] text-muted-foreground">{value}</span>}
                 </span>
             </SelectTrigger>
-            <SelectContent className="z-[200] max-h-80 p-1">
+            <SelectContent className="z-200 max-h-80 p-1">
                 {!known && value && (
                     // the current custom color, so the list has an item for the value
                     <SelectItem value={value} className="hidden">{t("color_custom")}</SelectItem>

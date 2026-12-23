@@ -16,7 +16,7 @@ type ProfilePhotoElementPropsT = {
 };
 
 const IMAGE_CLASS =
-    "block shrink-0 overflow-hidden hover:shadow-[0_0_10px_rgba(0,0,0,0.6)] hover:outline hover:outline-1 hover:outline-white";
+    "block shrink-0 overflow-hidden hover:shadow-[0_0_10px_rgba(0,0,0,0.6)] hover:outline-solid hover:outline-1 hover:outline-white";
 
 /** The photo of a user, round by default. */
 export function ProfilePhotoElement({

@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" width="640" height="360">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1e1b3a"/><stop offset="1" stop-color="#7a4a1d"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="360" fill="url(#bg)"/>
+  <!-- stars -->
+  <g fill="#fde68a"><circle cx="66" cy="64" r="3"/><circle cx="118" cy="132" r="2"/><circle cx="84" cy="286" r="3"/><circle cx="574" cy="296" r="3"/><circle cx="596" cy="64" r="2"/></g>
+  <!-- open book -->
+  <path d="M320 104c-46-24-104-30-158-22v204c54-8 112-2 158 22z" fill="#fdf6e3"/>
+  <path d="M320 104c46-24 104-30 158-22v204c-54-8-112-2-158 22z" fill="#f5ead0"/>
+  <path d="M320 104v204" stroke="#c9a96e" stroke-width="4"/>
+  <!-- lines of text (right page, read from the right) -->
+  <g stroke="#7a5a2e" stroke-width="7" stroke-linecap="round"><path d="M452 126h-104"/><path d="M452 152h-118"/><path d="M452 178h-90"/><path d="M452 204h-112"/></g>
+  <!-- lines of text (left page) -->
+  <g stroke="#9aa5b1" stroke-width="7" stroke-linecap="round"><path d="M188 126h104"/><path d="M188 152h92"/><path d="M188 178h112"/><path d="M188 204h80"/></g>
+  <!-- grade dots -->
+  <g><circle cx="196" cy="252" r="9" fill="#2f9e55"/><circle cx="224" cy="252" r="9" fill="#2b8fb3"/><circle cx="252" cy="252" r="9" fill="#7b6bd6"/><circle cx="280" cy="252" r="9" fill="#d9534f"/></g>
+  <!-- bookmark -->
+  <path d="M424 82h28v66l-14-11l-14 11z" fill="#d98a1f"/>
+  <!-- crescent and star -->
+  <path d="M548 92a44 44 0 1 0 32 74a35 35 0 1 1-32-74z" fill="#fde68a"/>
+  <path d="M582 118l4 8.500l9.200 1.200l-6.800 6.300l1.800 9.200l-8.200-4.600l-8.200 4.600l1.800-9.200l-6.800-6.300l9.200-1.200z" fill="#fde68a"/>
+</svg>

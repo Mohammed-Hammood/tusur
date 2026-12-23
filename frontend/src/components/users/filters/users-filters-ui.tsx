@@ -46,6 +46,7 @@ export function UsersFilters({ usersCount, filters, setFilters, resetFilters, di
     const D = DefaultUsersFilters
     const chips: { key: string; label: string; clear: () => void }[] = []
     if (filters.query) chips.push({ key: "query", label: `“${filters.query}”`, clear: () => { setText(""); update({ query: "" }) } })
+    if (filters.show !== D.show) chips.push({ key: "show", label: t("show_friends"), clear: () => update({ show: D.show }) })
     if (filters.order !== D.order) chips.push({ key: "order", label: t(filters.order === "-id" ? "order_newest" : "order_oldest"), clear: () => update({ order: D.order }) })
     if (filters.limit !== D.limit) chips.push({ key: "limit", label: t("per_page_chip", { count: filters.limit }), clear: () => update({ limit: D.limit }) })
 
@@ -66,7 +67,7 @@ export function UsersFilters({ usersCount, filters, setFilters, resetFilters, di
             <div className="flex flex-col gap-1.5">
                 <Label htmlFor="users-search">{t("search_label")}</Label>
                 <div className="relative">
-                    <RiSearchLine className="absolute start-2.5 top-1/2 -translate-y-1/2 opacity-50" aria-hidden />
+                    <RiSearchLine className="absolute inset-s-2.5 top-1/2 -translate-y-1/2 opacity-50" aria-hidden />
                     <Input
                         id="users-search"
                         type="search"
@@ -86,12 +87,25 @@ export function UsersFilters({ usersCount, filters, setFilters, resetFilters, di
                             aria-label={t("clear")}
                             title={t("clear")}
                             onClick={() => { setText(""); update({ query: "" }) }}
-                            className="disabled:pointer-events-none disabled:opacity-30 absolute end-2 top-1/2 -translate-y-1/2 opacity-60 hover:opacity-100"
+                            className="disabled:pointer-events-none disabled:opacity-30 absolute inset-e-2 top-1/2 -translate-y-1/2 opacity-60 hover:opacity-100"
                         >
                             <RiCloseLine />
                         </button>
                     )}
                 </div>
+            </div>
+
+            <div className="flex flex-col gap-1.5">
+                <Label htmlFor="users-show">{t("show_label")}</Label>
+                <Select disabled={disabled} value={filters.show} onValueChange={show => update({ show: show as UsersFiltersTypes["show"] })}>
+                    <SelectTrigger id="users-show" className="w-full border border-solid border-input">
+                        <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                        <SelectItem value="all">{t("show_all")}</SelectItem>
+                        <SelectItem value="friends">{t("show_friends")}</SelectItem>
+                    </SelectContent>
+                </Select>
             </div>
 
             <div className="grid grid-cols-2 gap-2">

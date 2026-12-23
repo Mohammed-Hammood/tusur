@@ -4,18 +4,15 @@ import type { NotificationTypes, NotificationsInitialStateTypes } from '../types
 type SnapshotT = Pick<NotificationsInitialStateTypes, 'notifications' | 'unread_notifications_count' | 'total_count'>;
 
 interface NotificationsStore extends NotificationsInitialStateTypes {
-  /**
-   * The newest page from the API (each check): it replaces the newest notifications shown, the older ones
-   * loaded with "load older" stay.
-   */
+  /** The first page from the API (replaces what was loaded: it is the truth after a (re)connection). */
   setFirstPage: (page: { items: NotificationTypes[]; count: number; unread: number }) => void;
   /** An older page (`?before=`), added at the end. */
   appendOlder: (page: { items: NotificationTypes[]; count: number }) => void;
-  /** A new or changed notification (the answer of the API). */
+  /** A new or changed notification (the websocket, or the answer of the API). */
   upsert: (notification: NotificationTypes) => void;
   remove: (ids: number[]) => void;
   markAllRead: () => void;
-  /** The number of unread notifications (after an action, until the next check confirms it). */
+  /** The number of unread notifications of the server (sent with every websocket event). */
   setUnread: (unread: number) => void;
   snapshot: () => SnapshotT;
   restore: (snapshot: SnapshotT) => void;
@@ -36,16 +33,7 @@ export const useNotificationsStore = create<NotificationsStore>((set, get) => ({
   ...EMPTY,
 
   setFirstPage: ({ items, count, unread }) =>
-    set(({ notifications, has_more }) => {
-      const oldestNew = items.length ? items[items.length - 1].id : Infinity;
-      const older = items.length < count ? notifications.filter((n) => n.id < oldestNew) : [];
-      return {
-        notifications: [...items, ...older],
-        total_count: count,
-        unread_notifications_count: unread,
-        has_more: older.length ? has_more : items.length < count,
-      };
-    }),
+    set({ notifications: items, total_count: count, unread_notifications_count: unread, has_more: items.length < count }),
 
   appendOlder: ({ items, count }) =>
     set(({ notifications }) => {

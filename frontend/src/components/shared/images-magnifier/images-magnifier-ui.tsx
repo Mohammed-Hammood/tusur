@@ -45,8 +45,8 @@ const INITIAL_VIEW: View = { x: 0, y: 0, scale: 1 };
 
 // Tailwind class groups (kept here so the JSX stays readable).
 const BACKGROUNDS = {
-    bgBlur: "bg-black/[0.35] backdrop-blur-[5px]",
-    bgDark: "bg-black/[0.85]",
+    bgBlur: "bg-black/35 backdrop-blur-[5px]",
+    bgDark: "bg-black/85",
 } as const;
 
 const CONTROL_GROUP =
@@ -55,11 +55,12 @@ const CONTROL_GROUP =
 const CONTROL_BUTTON = [
     "flex h-[30px] cursor-pointer items-center justify-center border-0 bg-black px-2.5 text-white outline-0",
     "hover:bg-white hover:text-black",
-    "focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-white",
+    "focus-visible:outline-solid focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-white",
     "[&_svg]:size-[15px] [&_svg]:shrink-0",
 ].join(" ");
 
 /** The names of the photo sites an admin can search (shown in the photo credit). */
+const EXTERNAL_PROVIDER_NAMES = { unsplash: "Unsplash", pixabay: "Pixabay" } as const;
 const INFO_CARD = "pointer-events-auto flex w-full max-w-[800px] gap-[5px] rounded-[5px] bg-white p-2.5 text-black shadow-[0_0_2px_white]";
 
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
@@ -67,7 +68,7 @@ const clamp = (value: number, min: number, max: number) => Math.min(max, Math.ma
 export function ImageMagnifier(props: Props) {
     const { queryset, activeImage, setActiveImage, setUpdateImageModal } = props;
     const { t } = useTranslation("common");
-    const { isAdmin, profile } = useAuth();
+    const { isAdmin } = useAuth();
 
     const [background, setBackground] = useState<"bgBlur" | "bgDark">("bgBlur");
     const [view, setView] = useState<View>(INITIAL_VIEW);
@@ -178,8 +179,6 @@ export function ImageMagnifier(props: Props) {
         pointers.current.clear();
         viewRef.current = INITIAL_VIEW;
         rotationRef.current = 0;
-        // Needed as an effect: it stops a running animation and reads the <img> element, which render can't do.
-        // eslint-disable-next-line react-hooks/set-state-in-effect
         setView(INITIAL_VIEW);
         setRotation(0);
         setIsMoving(false);
@@ -417,12 +416,12 @@ export function ImageMagnifier(props: Props) {
         : "max-w-[calc(100vw-32px)] max-h-[calc(100vh-var(--reserved))] supports-[height:100dvh]:max-h-[calc(100dvh-var(--reserved))]";
 
     return (
-        <div className="absolute left-0 top-0 z-[1000] h-full w-full">
+        <div className="absolute inset-0 z-1000">
             <section
                 id="images-slider-wrapper"
                 style={sectionStyle}
                 className={clsx(
-                    "fixed inset-0 z-[1000] overscroll-none animate-in fade-in duration-300",
+                    "fixed inset-0 z-1000 overscroll-none animate-in fade-in duration-300",
                     BACKGROUNDS[background],
                 )}
             >
@@ -474,18 +473,27 @@ export function ImageMagnifier(props: Props) {
                     <ImagesMagnifierThumbnails images={queryset} activeId={activeImage.id} onSelect={setActiveImage} />}
 
                 {info &&
-                    <div className="pointer-events-none fixed bottom-[50px] z-[2] flex w-full flex-col items-center justify-center gap-2.5 p-2.5 text-white">
+                    <div className="pointer-events-none fixed bottom-[50px] z-2 flex w-full flex-col items-center justify-center gap-2.5 p-2.5 text-white">
                         {activeImage.title.length > 0 ? <div className={INFO_CARD}>{activeImage.title}</div> : null}
                         {activeImage.description && activeImage.description.trim().length > 0 ?
                             <div className={INFO_CARD}>{activeImage.description}</div> : null}
-                        {activeImage.source && activeImage.source.trim().length > 0 && isAdmin ?
+                        {activeImage.external ?
+                            // Unsplash's and Pixabay's rules: credit the photographer and the site, with links
+                            <div className={`${INFO_CARD} flex-wrap`}>
+                                {t("magnifier_photo_by")}{" "}
+                                <a href={activeImage.external.author_url} target="_blank" rel="noreferrer" className="underline">{activeImage.external.author}</a>
+                                {" "}{t("magnifier_on")}{" "}
+                                <a href={activeImage.external.page_url} target="_blank" rel="noreferrer" className="underline">{EXTERNAL_PROVIDER_NAMES[activeImage.external.provider]}</a>
+                            </div>
+                            : null}
+                        {activeImage.source && activeImage.source.trim().length > 0 && isAdmin && !activeImage.external ?
                             <div className={INFO_CARD}>{t("magnifier_source")}:
                                 <a href={activeImage.source} target="_blank" rel="noreferrer">{activeImage.source}</a>
                             </div>
                             : null}
                     </div>}
 
-                <div className="fixed bottom-[15px] left-1/2 z-[3] flex max-w-[calc(100vw-16px)] -translate-x-1/2 flex-wrap items-center justify-center gap-1 opacity-75 transition-opacity hover:opacity-100 min-[751px]:gap-2.5">
+                <div className="fixed bottom-[15px] left-1/2 z-3 flex max-w-[calc(100vw-16px)] -translate-x-1/2 flex-wrap items-center justify-center gap-1 opacity-75 transition-opacity hover:opacity-100 min-[751px]:gap-2.5">
                     <div className={CONTROL_GROUP}>
                         <button type="button" className={CONTROL_BUTTON} onClick={() => setInfo(!info)} title={t(info ? "magnifier_hide_info" : "magnifier_show_info")}>
                             <RiInformationFill aria-hidden />
@@ -495,8 +503,7 @@ export function ImageMagnifier(props: Props) {
                                 <RiImageLine aria-hidden />
                             </button>
                             : null}
-                        {/* the owner of the image (and the admins) edit it */}
-                        {setUpdateImageModal && (isAdmin || (!!profile && activeImage.owner_id === profile.id)) ?
+                        {isAdmin && setUpdateImageModal ?
                             <button type="button" className={CONTROL_BUTTON} onClick={() => {
                                 setUpdateImageModal({ isVisible: true, image: activeImage });
                                 setActiveImage(null);

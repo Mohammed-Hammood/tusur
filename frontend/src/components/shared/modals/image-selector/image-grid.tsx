@@ -32,7 +32,7 @@ export function ImageGrid({ images, selectedIds, onToggle, onEnlarge }: Props): 
                             onDoubleClick={() => onEnlarge(image)}
                             // `ring-primary` follows the theme of the modal (the dark panel switches the tokens).
                             className={cn(
-                                "relative block aspect-video w-full select-none overflow-hidden rounded-md outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                                "relative block aspect-video w-full select-none overflow-hidden rounded-md outline-hidden focus-visible:ring-2 focus-visible:ring-ring",
                                 isSelected && "ring-2 ring-primary",
                             )}
                         >
@@ -45,7 +45,7 @@ export function ImageGrid({ images, selectedIds, onToggle, onEnlarge }: Props): 
                                 className={cn("size-full object-cover transition-opacity", !isSelected && "opacity-90 hover:opacity-100")}
                             />
                             {isSelected && (
-                                <span className="absolute end-1 top-1 flex size-5 items-center justify-center rounded-full bg-primary text-primary-foreground">
+                                <span className="absolute inset-e-1 top-1 flex size-5 items-center justify-center rounded-full bg-primary text-primary-foreground">
                                     <Check className="size-3" aria-hidden />
                                 </span>
                             )}

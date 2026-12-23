@@ -15,10 +15,11 @@ import type i18nextT from 'i18next';
  * "image-selector" holds the texts of the image picker, which many modals open.
  * "random-characters" holds the texts of the "type the characters to confirm" box of the delete modals.
  * "common" holds the shared texts, incl. the colors modal and its color names, which the sidebar opens on every page.
+ * "messages" holds the texts of the chats modal, which the sidebar and the profiles open on every page.
  * "notifications" holds the texts of the notifications modal, which the sidebar opens on every page.
  * They are added AFTER the page's namespaces, so the page's default namespace stays the first one.
  */
-export const ALWAYS_LOADED_NAMESPACES = ['apps', 'auth', 'feedback', 'image-selector', 'random-characters', 'common', 'notifications'];
+export const ALWAYS_LOADED_NAMESPACES = ['apps', 'auth', 'feedback', 'image-selector', 'random-characters', 'common', 'messages', 'notifications'];
 
 export async function initTranslations(
     locale: LocaleT,

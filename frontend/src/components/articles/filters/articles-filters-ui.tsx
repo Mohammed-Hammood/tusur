@@ -13,7 +13,7 @@ import {
     SelectTrigger,
     SelectValue,
 } from "@/components/shared/shadcn-ui"
-import { CollapsibleSideCard, SideCard } from "@/components/shared/side-card"
+import { CollapsibleSideCard, ControlPanelCard } from "@/components/shared/side-card"
 import { LanguageLabel, LanguageSelect, type LanguageSelectValueT } from "@/components/shared/language-select"
 import { ALL_ARTICLE_CATEGORIES, ArticleCategories, DefaultArticlesFilters } from "../constants"
 import { ArticlesFiltersTypes } from "@/shared/types";
@@ -49,7 +49,7 @@ const ORDERS: { value: ArticlesFiltersTypes["order"]; label: string }[] = [
  * - active filters are shown as removable chips, "Reset" is enabled only when needed.
  */
 export function ArticlesFilters({ articlesCount, filters, setFilters, resetFilters, onAdd, disabled = false }: Props) {
-    const { t } = useTranslation("articles")
+    const { t } = useTranslation()
     const categoryName = useArticleCategoryName()
     // the typed text is applied only by the Search button (or Enter); the box follows filters.query when it changes from outside (reset, chip)
     const [text, setText] = useSearchText(filters.query)
@@ -73,13 +73,13 @@ export function ArticlesFilters({ articlesCount, filters, setFilters, resetFilte
     }
 
     return (<>
-        {/* outside the filters card, so it stays visible when the filters are collapsed (mobile) */}
+        {/* the actions are in the "Control panel" card, never in the filters card */}
         {onAdd && (
-            <SideCard>
-                <Button type="button" variant="outline" className="gap-2" onClick={onAdd}>
+            <ControlPanelCard>
+                <Button type="button" className="gap-2" onClick={onAdd}>
                     <RiAddLine aria-hidden /> {t("article_add_title")}
                 </Button>
-            </SideCard>
+            </ControlPanelCard>
         )}
         <CollapsibleSideCard title={t("filters")} label={t("filters")}>
         <form
@@ -92,7 +92,7 @@ export function ArticlesFilters({ articlesCount, filters, setFilters, resetFilte
             <div className="flex flex-col gap-1.5">
                 <Label htmlFor="articles-search">{t("search")}</Label>
                 <div className="relative">
-                    <RiSearchLine className="absolute start-2.5 top-1/2 -translate-y-1/2 opacity-50" aria-hidden />
+                    <RiSearchLine className="absolute inset-s-2.5 top-1/2 -translate-y-1/2 opacity-50" aria-hidden />
                     <Input
                         id="articles-search"
                         type="search"
@@ -111,7 +111,7 @@ export function ArticlesFilters({ articlesCount, filters, setFilters, resetFilte
                             aria-label={t("clear")}
                             title={t("clear")}
                             onClick={() => { setText(""); update({ query: "" }) }}
-                            className="disabled:pointer-events-none disabled:opacity-30 absolute end-2 top-1/2 -translate-y-1/2 opacity-60 hover:opacity-100"
+                            className="disabled:pointer-events-none disabled:opacity-30 absolute inset-e-2 top-1/2 -translate-y-1/2 opacity-60 hover:opacity-100"
                         >
                             <RiCloseLine />
                         </button>

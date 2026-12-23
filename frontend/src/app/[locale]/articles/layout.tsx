@@ -2,6 +2,9 @@ import { QueryClient, HydrationBoundary, dehydrate } from "@tanstack/react-query
 import { fetchArticles as queryFn, DefaultArticlesFilters } from "@/components/articles";
 import { Endpoints } from "@/shared/constants";
 import { initTranslations } from "@/shared/i18n";
+import type { Metadata } from "next";
+import { appMetadata } from "@/shared/lib/app-metadata";
+import { AppRoutes } from "@/shared/routes";
 import { TranslationsProvider } from "@/app/[locale]/_providers/client-translation-provider";
 
 // "articles" first: it is the default namespace, so t("share") reads articles.json
@@ -11,6 +14,12 @@ const NAMESPACES = ["articles", "common"];
 type Props = {
     children: React.ReactNode
     params: Promise<{ locale: string }>
+}
+
+/** The articles app's title, description and own address (the article pages set their own, see appMetadata). */
+export async function generateMetadata(props: Props): Promise<Metadata> {
+    const { locale } = await props.params;
+    return appMetadata(locale, AppRoutes.articles);
 }
 
 export default async function ArticlesLayout(props: Props) {

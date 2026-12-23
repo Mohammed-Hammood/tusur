@@ -20,7 +20,7 @@ export function StatusSelect({ value, onChange, id, disabled }: Props) {
             <SelectTrigger id={id}>
                 <SelectValue />
             </SelectTrigger>
-            <SelectContent className="z-[200] max-h-72">
+            <SelectContent className="z-200 max-h-72">
                 {STATUSES.map((item) => (
                     <SelectItem key={item} value={item}>
                         {/* same size for every status, icon and name centered both ways */}

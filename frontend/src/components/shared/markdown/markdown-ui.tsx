@@ -23,13 +23,13 @@ function CodeBlock({ language, code }: { language: string; code: string }) {
 
     return (
         // every token span gets the size of the block: the global "* { font-size }" rule would fix them at 14px
-        <div dir="ltr" className="my-3 overflow-hidden rounded-lg text-[0.9em] [&_*]:[font-size:inherit]">
+        <div dir="ltr" className="my-3 overflow-hidden rounded-lg text-[0.9em] **:[font-size:inherit]">
             <div className="flex items-center justify-between gap-2 bg-[#21222c] px-3 py-1 text-[0.8em] text-neutral-300">
                 <span className="font-mono lowercase">{language === "text" ? "" : language}</span>
                 <button
                     type="button"
                     onClick={copy}
-                    className="flex items-center gap-1 rounded bg-transparent px-1.5 py-0.5 text-neutral-300 transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40"
+                    className="flex items-center gap-1 rounded bg-transparent px-1.5 py-0.5 text-neutral-300 transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-white/40"
                     aria-label={t(copied ? "code_copied" : "code_copy")}
                 >
                     {copied ? <RiCheckLine aria-hidden /> : <RiFileCopyLine aria-hidden />}

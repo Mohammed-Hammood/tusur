@@ -12,6 +12,7 @@ import { useModalBusy, type ModalTheme } from "@/components/shared/modal-shell";
 import { getDate, getTime } from "@/shared/lib";
 import type { TrackerTypes, TaskTypes } from "@/shared/types";
 import { fetchTrackersAnalytics, type TrackerMilliseconds, type TrackersAnalyticsResponse } from "../actions";
+import { formatClock } from "@/shared/lib/datetime"
 
 Chart.register(CategoryScale, LinearScale, PointElement, LineElement, Title, Tooltip, Legend);
 
@@ -64,11 +65,6 @@ function StatCard({ title, hint, action, children }: StatCardPropsT): JSX.Elemen
         </Card>
     );
 }
-
-const formatDuration = (milliseconds: number): string => {
-    const { allHours, minutes, seconds } = getTime(milliseconds);
-    return `${allHours}:${minutes}:${seconds}`;
-};
 
 /** Time spent for a period, as numbers and a chart. Texts live in progress-tracker.json. */
 export function TrackersAnalyticsForm({ tracker, type, theme }: TrackersAnalyticsFormPropsT): JSX.Element {
@@ -240,10 +236,10 @@ export function TrackersAnalyticsForm({ tracker, type, theme }: TrackersAnalytic
             {activePeriod !== "" && totalMilliseconds >= 0 && limitedPeriod >= 0 && (
                 <div className="flex w-full flex-wrap gap-2">
                     <StatCard title={`${startDate} - ${endDate}`}>
-                        {formatDuration(limitedPeriod + activeTaskMilliseconds)}
+                        {formatClock(limitedPeriod + activeTaskMilliseconds)}
                     </StatCard>
                     <StatCard title={t(type === "alltrackers" ? "analytics_total_all_trackers" : "analytics_total_all_tasks")}>
-                        {formatDuration(totalMilliseconds + activeTaskMilliseconds)}
+                        {formatClock(totalMilliseconds + activeTaskMilliseconds)}
                     </StatCard>
                     <StatCard title={t("analytics_trackers")} hint={t("analytics_trackers_hint")}>
                         {trackersCount}
@@ -271,7 +267,7 @@ export function TrackersAnalyticsForm({ tracker, type, theme }: TrackersAnalytic
                             </button>
                         }
                     >
-                        {formatDuration(isActiveTracker(item.id) ? item.milliseconds + activeTaskMilliseconds : item.milliseconds)}
+                        {formatClock(isActiveTracker(item.id) ? item.milliseconds + activeTaskMilliseconds : item.milliseconds)}
                     </StatCard>
                 ))}
             </div>

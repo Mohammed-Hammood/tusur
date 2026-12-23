@@ -1,4 +1,5 @@
 "use client";
+import { AppHeading } from "@/components/shared/app-heading";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useAuth } from "@/components/shared/hooks";
@@ -17,19 +18,40 @@ import { PathBar } from "@/components/shared/path-bar";
 import { SideCard, SideColumn, SideLayout } from "@/components/shared/side-card";
 import { Button } from "@/components/shared/shadcn-ui";
 import { AppRoutes } from "@/shared/routes";
+import { ARTICLE_DRAFT_QUERY, ARTICLE_DRAFT_STORAGE_KEY } from "@/shared/constants";
 import { ArticleTypes, ShareLinkTypes } from "@/shared/types";
 
 function ArticlesPage() {
     const { articles, articles_count, filters, isLoading, isFetching, isError, refetch, setFilters, resetFilters } = ArticlesQuery();
     const { limit, page } = filters;
-    const { isAdmin, isAuthenticated, profile } = useAuth();
-    // the author (and the admins) manage an article and see it while it is a draft
-    const canManage = (article: ArticleTypes): boolean => isAdmin || (!!profile && article.user.id === profile.id);
+    const { isAdmin } = useAuth();
     const { t } = useTranslation();
     const [shareLinkModal, setShareLinkModal] = useState<ShareLinkTypes | null>(null);
     const [addArticleModal, setAddArticleModal] = useState<boolean>(false);
+    const [articleDraft, setArticleDraft] = useState<{ title: string; content: string } | null>(null);
 
-    const visibleArticles = articles.filter(item => item.is_public || canManage(item));
+    // "Use as an article draft" in the markdown editor: the new article form opens with its text (admins only)
+    useEffect(() => {
+        if (!isAdmin) return;
+        const url = new URL(window.location.href);
+        if (url.searchParams.get(ARTICLE_DRAFT_QUERY) !== "markdown") return;
+        let draft: { title: string; content: string } | null = null;
+        try {
+            const saved = JSON.parse(sessionStorage.getItem(ARTICLE_DRAFT_STORAGE_KEY) ?? "null");
+            if (saved && typeof saved.content === "string") draft = { title: typeof saved.title === "string" ? saved.title : "", content: saved.content };
+            sessionStorage.removeItem(ARTICLE_DRAFT_STORAGE_KEY);
+        } catch {
+            // no storage, or broken data: nothing to open
+        }
+        // the address loses ?draft, so a reload does not open the form again
+        url.searchParams.delete(ARTICLE_DRAFT_QUERY);
+        window.history.replaceState(window.history.state, "", url);
+        if (!draft) return;
+        setArticleDraft(draft); // eslint-disable-line react-hooks/set-state-in-effect -- read once from the browser storage
+        setAddArticleModal(true);
+    }, [isAdmin]);
+
+    const visibleArticles = articles.filter(item => item.is_public || isAdmin);
 
     // the "Recently read" list is saved on the device: read it on the client
     const loadHistory = useArticlesHistoryStore(state => state.load);
@@ -62,7 +84,7 @@ function ArticlesPage() {
             <SideLayout>
                 <SideColumn>
                     <SideCard className="gap-1">
-                        <h1 className="text-2xl font-bold tracking-tight">{t("page_title")}</h1>
+                        <AppHeading icon="articles">{t("page_title")}</AppHeading>
                         <p className="text-sm text-muted-foreground">{t("page_description")}</p>
                     </SideCard>
                     <ArticlesFilters
@@ -71,7 +93,7 @@ function ArticlesPage() {
                         articlesCount={articles_count}
                         disabled={isFetching}
                         resetFilters={resetFilters}
-                        onAdd={isAuthenticated ? () => setAddArticleModal(true) : undefined}
+                        onAdd={isAdmin ? () => setAddArticleModal(true) : undefined}
                     />
                     <RecentlyRead />
                 </SideColumn>
@@ -96,7 +118,7 @@ function ArticlesPage() {
                                     <ArticleCard
                                         key={article.id}
                                         article={article}
-                                        showPrivate={canManage(article)}
+                                        showPrivate={isAdmin}
                                         onShare={shareArticle}
                                         onCategoryClick={category => setFilters({ ...filters, category, page: 1 })}
                                     />
@@ -107,7 +129,11 @@ function ArticlesPage() {
                 </section>
             </SideLayout>
         </main>
-        <AddEditArticleModal open={addArticleModal} onClose={() => setAddArticleModal(false)} />
+        <AddEditArticleModal
+            open={addArticleModal}
+            onClose={() => { setAddArticleModal(false); setArticleDraft(null); }}
+            draft={articleDraft}
+        />
         <SocialShareModal open={!!shareLinkModal} onClose={() => setShareLinkModal(null)} item={shareLinkModal} />
     </>)
 }

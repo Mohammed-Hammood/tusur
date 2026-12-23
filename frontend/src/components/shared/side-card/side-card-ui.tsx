@@ -1,7 +1,7 @@
 "use client"
 import { useState, useSyncExternalStore, type ReactNode } from "react"
 import { useTranslation } from "react-i18next"
-import { RiArrowDownSLine } from "react-icons/ri"
+import { RiArrowDownSLine, RiEqualizerLine } from "react-icons/ri"
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/shared/shadcn-ui/collapsible"
 import { cn } from "@/shared/lib"
 
@@ -17,6 +17,7 @@ const getDesktop = () => window.matchMedia(DESKTOP_QUERY).matches
 /** The server does not know the screen size. */
 const getServerDesktop = () => null
 
+// buttons and fields inside the card follow its colors: see the `.bg-card` rules at the end of styles/globals.css
 const CARD_CLASS = "flex w-full flex-col rounded-lg border border-border bg-card text-card-foreground"
 const BODY_CLASS = "flex flex-col gap-4 px-3 pb-3 pt-1"
 
@@ -83,7 +84,7 @@ export function CollapsibleSideCard({ title, label, children, className, heading
             type="button"
             aria-label={t(isOpen ? "hide_section" : "show_section", { ns: "common", title: label })}
             // bg/text/width are explicit: the global `button` rule of globals.css paints every button grey and fit-content
-            className="flex w-full items-center justify-between gap-2 rounded-lg bg-transparent p-3 text-start text-sm font-semibold text-card-foreground hover:bg-accent/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="flex w-full items-center justify-between gap-2 rounded-lg bg-transparent p-3 text-start text-sm font-semibold text-card-foreground hover:bg-accent/60 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
         >
             <span>{title}</span>
             <RiArrowDownSLine
@@ -102,5 +103,29 @@ export function CollapsibleSideCard({ title, label, children, className, heading
                 </CollapsibleContent>
             </section>
         </Collapsible>
+    )
+}
+
+type ControlPanelCardProps = {
+    children: ReactNode
+    className?: string
+}
+
+/**
+ * The "Control panel" side card of a page: its add / edit / delete / import / export / analytics buttons
+ * (never inside the filters or settings cards). Collapsible like the other side cards.
+ */
+export function ControlPanelCard({ children, className }: ControlPanelCardProps) {
+    const { t } = useTranslation()
+    const label = t("control_panel", { ns: "common" })
+
+    return (
+        <CollapsibleSideCard
+            title={<span className="flex items-center gap-2"><RiEqualizerLine aria-hidden /> {label}</span>}
+            label={label}
+            className={className}
+        >
+            {children}
+        </CollapsibleSideCard>
     )
 }

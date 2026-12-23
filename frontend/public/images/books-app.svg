@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#7c2d12"/><stop offset="1" stop-color="#d97706"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="360" fill="url(#bg)"/>
+  <!-- shelf -->
+  <rect x="90" y="300" width="460" height="14" rx="7" fill="#451a03" fill-opacity="0.6"/>
+  <!-- standing books -->
+  <rect x="120" y="120" width="44" height="180" rx="6" fill="#2563eb"/>
+  <rect x="168" y="90" width="38" height="210" rx="6" fill="#16a34a"/>
+  <rect x="210" y="140" width="50" height="160" rx="6" fill="#dc2626"/>
+  <rect x="264" y="104" width="40" height="196" rx="6" fill="#7c3aed"/>
+  <g fill="#ffffff" fill-opacity="0.75">
+    <rect x="128" y="140" width="28" height="6" rx="3"/><rect x="128" y="270" width="28" height="6" rx="3"/>
+    <rect x="175" y="112" width="24" height="6" rx="3"/><rect x="175" y="270" width="24" height="6" rx="3"/>
+    <rect x="218" y="160" width="34" height="6" rx="3"/><rect x="218" y="270" width="34" height="6" rx="3"/>
+    <rect x="271" y="124" width="26" height="6" rx="3"/><rect x="271" y="270" width="26" height="6" rx="3"/>
+  </g>
+  <!-- leaning book -->
+  <rect x="318" y="118" width="42" height="186" rx="6" fill="#0891b2" transform="rotate(14 339 304)"/>
+  <!-- open book -->
+  <g transform="translate(380 160)">
+    <path d="M0 20q40 -24 80 0v120q-40 -20 -80 0z" fill="#ffffff"/>
+    <path d="M160 20q-40 -24 -80 0v120q40 -20 80 0z" fill="#fef3c7"/>
+    <g stroke="#94a3b8" stroke-width="4" stroke-linecap="round">
+      <path d="M14 46h52M14 66h52M14 86h44M94 46h52M94 66h52M94 86h40"/>
+    </g>
+  </g>
+</svg>

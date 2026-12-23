@@ -3,7 +3,7 @@ import Link from "next/link"
 import { useTranslation } from "react-i18next"
 import { RiFlagLine, RiHistoryLine } from "react-icons/ri"
 import { CollapsibleSideCard } from "@/components/shared/side-card"
-import { timeAgo } from "@/shared/lib/time-ago"
+import { timeAgo } from "@/shared/lib/datetime"
 import { AppRoutes } from "@/shared/routes"
 import { StatusLabel } from "../../progress-tracker/status-badge"
 import { TrackersQuery } from "../../progress-tracker/queries/trackers-query"
@@ -35,7 +35,7 @@ export function RecentTrackers({ currentTrackerId }: Props) {
                         <li key={tracker.id}>
                             <Link
                                 href={AppRoutes.tracker({ tracker_id: tracker.id })}
-                                className="flex items-center gap-3 rounded-lg border border-solid border-border bg-muted/40 p-2 transition-colors hover:bg-accent/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                                className="flex items-center gap-3 rounded-lg border border-solid border-border bg-muted/40 p-2 transition-colors hover:bg-accent/60 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
                             >
                                 {tracker.image?.cdn ? (
                                     // eslint-disable-next-line @next/next/no-img-element

@@ -1,0 +1,21 @@
+{
+    "page_title": "Privacy",
+    "updated": "Last updated: {{date}}",
+    "intro": "This page explains what World of Technology keeps about you and your device, why, and for how long.",
+    "device_title": "Saved on your device",
+    "device_body": "Your settings, history, favorites and the data of the mini-apps are saved in your browser, with a random device id. A copy is also kept on our server, so they survive a cleared browser and follow you to your account when you log in.",
+    "account_title": "Your account",
+    "account_body": "If you create an account, we keep your email, your name, your profile and what you write or save on the site. You can change all of it, or delete your account, in your profile settings.",
+    "stats_title": "Visit statistics",
+    "stats_body": "To understand how the site is used, we keep for each device: an approximate place (country, region and city), worked out from your IP address — the IP address itself is not stored; the browser, operating system and kind of device; your preferred language and time zone; the page a visit started on and the site or campaign it came from. Only the site's administrators see this. It is not used for ads, not sold and not shared.",
+    "dnt_title": "Do Not Track and Global Privacy Control",
+    "dnt_body": "If your browser sends Global Privacy Control or Do Not Track, we collect none of the details above while it does: your visits are only counted.",
+    "retention_title": "How long we keep it",
+    "retention_body": "The data of devices and the visit records are kept; they are not deleted automatically. When an account is deleted, the device data it used stays, but it is no longer linked to anyone.",
+    "others_title": "Other services",
+    "others_body": "The place is looked up in a database stored on our own server (IP geolocation by DB-IP): your address is not sent anywhere. Some images, audio and other media are loaded from other services, which receive the usual information any website request carries, such as your IP address. The Tech News app reads the publishers' feeds from our server, so they do not learn who you are; the pictures of the articles are loaded from the publishers' sites, and an article you open is read on its own site. The articles you have read are kept only in your browser.",
+    "choices_title": "Your choices",
+    "choices_body": "You can clear the site's data in your browser, turn on Global Privacy Control, or delete your account in your profile settings.",
+    "contact_title": "Contact",
+    "contact_body": "If you have a question about your data or this page, write to us:"
+}

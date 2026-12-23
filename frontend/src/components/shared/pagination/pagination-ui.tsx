@@ -6,8 +6,13 @@ import type { AppsNames } from "@/shared/types";
 import { PaginationModal } from "@/components/shared/modals/pagination-modal";
 import { useTranslation } from "react-i18next";
 
-const navButton = "h-9 min-w-9 px-2.5 rounded-lg border-[var(--borderColor)] bg-[var(--white)] text-inherit shadow-none transition-all hover:border-[var(--main-color)] hover:bg-[var(--main-color)] hover:text-white hover:shadow-md active:scale-95 disabled:pointer-events-auto disabled:cursor-not-allowed disabled:opacity-45 disabled:hover:border-[var(--borderColor)] disabled:hover:bg-[var(--white)] disabled:hover:text-inherit disabled:hover:shadow-none disabled:active:scale-100 [&_svg]:size-[13px]";
-const pageButton = "h-9 gap-1.5 px-3.5 rounded-lg border-[var(--borderColor)] bg-[var(--white)] text-inherit font-normal tabular-nums shadow-none transition-all hover:border-[var(--main-color)] hover:bg-[var(--main-color)]/10 hover:text-inherit hover:shadow-md active:scale-95 disabled:pointer-events-auto disabled:cursor-default disabled:opacity-45 disabled:hover:border-[var(--borderColor)] disabled:hover:bg-[var(--white)] disabled:hover:shadow-none disabled:active:scale-100";
+// No container: only the buttons, centered. Each button is a small card in the theme's card colors (`bg-card`,
+// `border-border`, `text-card-foreground`), so it follows the colors chosen in the settings - no hard-coded white.
+// On hover the border takes the card's text color.
+const BAR = "flex w-full select-none flex-wrap items-center justify-center gap-1.5 text-sm"
+const BUTTON = "border-border bg-card text-card-foreground shadow-none hover:border-card-foreground hover:bg-card hover:text-card-foreground"
+const navButton = `${BUTTON} size-9 shrink-0 rounded-md p-0 [&_svg]:size-4 disabled:pointer-events-auto disabled:cursor-not-allowed disabled:opacity-40`
+const pageButton = `${BUTTON} h-9 gap-1.5 rounded-md px-3 font-normal tabular-nums disabled:pointer-events-auto disabled:cursor-default disabled:opacity-60`
 
 interface Props {
     /** Kept for backward compatibility with existing call sites; no longer required. */
@@ -26,7 +31,7 @@ export function Pagination(props: Props) {
     const [paginationModal, setPaginationModal] = useState<boolean>(false);
     const triggerRef = useRef<HTMLButtonElement>(null);
     const { t, i18n } = useTranslation("common");
-    const ltr = !['arabic', 'ar', 'fa'].includes(i18n.language);
+    const ltr = i18n.dir(i18n.language) === "ltr";
 
     // Derived values. Page is clamped so a stale/out-of-range `page` never breaks the controls.
     const totalPages = Math.max(1, Math.ceil(totalCount / Math.max(1, limit)));
@@ -55,7 +60,7 @@ export function Pagination(props: Props) {
 
     return (
         <>
-            <nav className="flex w-full select-none flex-wrap items-center justify-center gap-1.5 p-[5px] text-[13px]" aria-label={t("pagination_navigation")}>
+            <nav className={BAR} aria-label={t("pagination_navigation")}>
                 <Button
                     type="button"
                     variant="outline"
@@ -92,7 +97,7 @@ export function Pagination(props: Props) {
                     onClick={() => setPaginationModal(true)}
                     disabled={disabled || totalPages === 1}
                 >
-                    <span className="font-bold text-[var(--main-color)]">{currentPage}</span>
+                    <span className="font-semibold">{currentPage}</span>
                     <span className="opacity-70">{t("pagination_of_total", { total: totalPages })}</span>
                 </Button>
 

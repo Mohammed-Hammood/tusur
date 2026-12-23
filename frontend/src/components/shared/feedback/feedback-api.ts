@@ -10,7 +10,7 @@ export type FeedbackItemT = {
   object: number;
 };
 
-type MyRatingT = { rating: number | null; article_rating: number | null; article_ratings_count: number };
+type MyRatingT = { rating: number | null; comment: string; article_rating: number | null; article_ratings_count: number };
 
 /** Only the articles can be rated (new API: /articles/<id>/rating). */
 const ratingUrl = (appName: AppsNames, objectId: number): string | null =>

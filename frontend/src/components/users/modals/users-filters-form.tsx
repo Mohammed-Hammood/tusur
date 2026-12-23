@@ -49,7 +49,7 @@ export function UsersFiltersForm({ onClose, filters, setFilters, resetFilters }:
                     <SelectTrigger id="users-filters-order">
                         <SelectValue />
                     </SelectTrigger>
-                    <SelectContent className="z-[200]">
+                    <SelectContent className="z-200">
                         <SelectItem value="id">{t("order_oldest")}</SelectItem>
                         <SelectItem value="-id">{t("order_newest")}</SelectItem>
                     </SelectContent>
@@ -62,7 +62,7 @@ export function UsersFiltersForm({ onClose, filters, setFilters, resetFilters }:
                     <SelectTrigger id="users-filters-limit">
                         <SelectValue />
                     </SelectTrigger>
-                    <SelectContent className="z-[200]">
+                    <SelectContent className="z-200">
                         {LIMITS.map((item) => (
                             <SelectItem key={item} value={String(item)}>
                                 {t("per_page_chip", { count: item })}

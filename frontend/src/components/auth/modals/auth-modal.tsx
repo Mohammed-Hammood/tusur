@@ -4,10 +4,10 @@ import dynamic from "next/dynamic";
 import { useTranslation } from "react-i18next";
 import { Loader } from "@/components/shared/loaders/loader-ui";
 import { AUTH_NAMESPACE } from "@/components/shared/auth-field";
-import type { AuthFormT } from "../auth-form";
+import type { AuthFormT } from "../auth-form/auth-form";
 
 // Both chunks are downloaded only when the modal is opened (the page itself loads neither).
-const loadForm = () => import("../auth-form").then((m) => m.AuthForm);
+const loadForm = () => import("../auth-form/auth-form").then((m) => m.AuthForm);
 // `loading` is not optional: without it next/dynamic has no Suspense boundary of its own, so while the chunk loads
 // the nearest boundary above is used - the app-wide one in ClientComponents, which covers the whole page with a loader.
 const ModalShell = dynamic(() => import("@/components/shared/modal-shell").then((m) => m.ModalShell), {

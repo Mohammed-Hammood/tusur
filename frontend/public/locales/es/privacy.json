@@ -1,0 +1,21 @@
+{
+    "page_title": "Privacidad",
+    "updated": "Última actualización: {{date}}",
+    "intro": "Esta página explica qué guarda World of Technology sobre ti y tu dispositivo, por qué y durante cuánto tiempo.",
+    "device_title": "Guardado en tu dispositivo",
+    "device_body": "Tus ajustes, historial, favoritos y los datos de las miniaplicaciones se guardan en tu navegador, con un identificador aleatorio del dispositivo. También guardamos una copia en nuestro servidor, para que no se pierdan si borras el navegador y te acompañen a tu cuenta al iniciar sesión.",
+    "account_title": "Tu cuenta",
+    "account_body": "Si creas una cuenta, guardamos tu correo, tu nombre, tu perfil y lo que escribes o guardas en el sitio. Puedes cambiarlo todo, o eliminar tu cuenta, en los ajustes de tu perfil.",
+    "stats_title": "Estadísticas de visitas",
+    "stats_body": "Para entender cómo se usa el sitio, guardamos de cada dispositivo: un lugar aproximado (país, región y ciudad), deducido de tu dirección IP — la dirección IP no se guarda; el navegador, el sistema operativo y el tipo de dispositivo; tu idioma preferido y tu zona horaria; la página en la que empezó una visita y el sitio o la campaña de la que vino. Solo los administradores del sitio lo ven. No se usa para publicidad, no se vende ni se comparte.",
+    "dnt_title": "Do Not Track y Global Privacy Control",
+    "dnt_body": "Si tu navegador envía Global Privacy Control o Do Not Track, no recogemos ninguno de los datos anteriores mientras lo haga: tus visitas solo se cuentan.",
+    "retention_title": "Cuánto tiempo los guardamos",
+    "retention_body": "Los datos de los dispositivos y los registros de visitas se guardan; no se eliminan automáticamente. Cuando se elimina una cuenta, los datos de los dispositivos que usó se quedan, pero ya no están vinculados a nadie.",
+    "others_title": "Otros servicios",
+    "others_body": "El lugar se busca en una base de datos guardada en nuestro propio servidor (geolocalización IP por DB-IP): tu dirección no se envía a nadie. Algunas imágenes, audios y otros medios se cargan desde otros servicios, que reciben la información habitual de cualquier petición web, como tu dirección IP. La app de noticias de tecnología lee las fuentes de los editores desde nuestro servidor, así que no saben quién eres; las imágenes de los artículos se cargan desde los sitios de los editores, y un artículo que abres se lee en su propio sitio. Los artículos que has leído se guardan solo en tu navegador.",
+    "choices_title": "Tus opciones",
+    "choices_body": "Puedes borrar los datos del sitio en tu navegador, activar Global Privacy Control o eliminar tu cuenta en los ajustes de tu perfil.",
+    "contact_title": "Contacto",
+    "contact_body": "Si tienes alguna pregunta sobre tus datos o sobre esta página, escríbenos a:"
+}

@@ -1,4 +1,4 @@
-import { VisitorDefaultData } from "@/shared/constants";
+import { DEFAULT_SETTINGS } from "@/shared/constants/settings";
 
 type RGBA = [number, number, number, number];
 
@@ -13,7 +13,7 @@ export type ThemePresetT = {
 };
 
 const WHITE: RGBA = [255, 255, 255, 1];
-const defaults = VisitorDefaultData.settings;
+const defaults = DEFAULT_SETTINGS;
 
 /** Shades of one color, from very light (50) to almost black (950) (Tailwind palettes). */
 type PaletteT = Record<50 | 100 | 200 | 300 | 400 | 500 | 600 | 700 | 800 | 900 | 950, string>
@@ -35,6 +35,7 @@ const FAMILIES: Record<string, PaletteT> = {
     cyan: { 50: "#ecfeff", 100: "#cffafe", 200: "#a5f3fc", 300: "#67e8f9", 400: "#22d3ee", 500: "#06b6d4", 600: "#0891b2", 700: "#0e7490", 800: "#155e75", 900: "#164e63", 950: "#083344" },
     pink: { 50: "#fdf2f8", 100: "#fce7f3", 200: "#fbcfe8", 300: "#f9a8d4", 400: "#f472b6", 500: "#ec4899", 600: "#db2777", 700: "#be185d", 800: "#9d174d", 900: "#831843", 950: "#500724" },
     slate: { 50: "#f8fafc", 100: "#f1f5f9", 200: "#e2e8f0", 300: "#cbd5e1", 400: "#94a3b8", 500: "#64748b", 600: "#475569", 700: "#334155", 800: "#1e293b", 900: "#0f172a", 950: "#020617" },
+    stone: { 50: "#fafaf9", 100: "#f5f5f4", 200: "#e7e5e4", 300: "#d6d3d1", 400: "#a8a29e", 500: "#78716c", 600: "#57534e", 700: "#44403c", 800: "#292524", 900: "#1c1917", 950: "#0c0a09" },
 }
 
 export const THEME_SHADES = ["lighter", "light", "default", "dark", "darker"] as const

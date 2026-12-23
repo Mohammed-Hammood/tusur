@@ -38,7 +38,7 @@ export function ModalShellHeader(props: Props): JSX.Element {
     const expandLabel = t(expanded ? "modal_collapse" : "modal_expand");
 
     return (
-        // a <div>: the modal title bar is not a page header (the site header styles are on `.site-header` only)
+        // a <div>: the modal title bar is not a page header (the site header colors are on the header element only)
         <div className="flex items-center justify-between gap-2 border-b border-border bg-muted/60 py-1.5 ps-4 pe-2 text-foreground">
             <div className="min-w-0 flex-1 cursor-default py-1" onDoubleClick={expandable ? onToggleExpanded : undefined}>
                 <DialogPrimitive.Title className="truncate text-base font-semibold leading-tight">
@@ -71,7 +71,7 @@ export function ModalShellHeader(props: Props): JSX.Element {
                                     onClick={() => onThemeChange(item)}
                                     className={cn(
                                         "flex size-7 items-center justify-center rounded-full transition-colors [&_svg]:size-4",
-                                        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                                        "focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring",
                                         selected
                                             ? "bg-primary text-primary-foreground"
                                             : "text-muted-foreground hover:bg-accent hover:text-accent-foreground",

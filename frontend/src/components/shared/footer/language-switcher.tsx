@@ -3,24 +3,13 @@ import { useTransition } from "react"
 import { usePathname, useRouter } from "next/navigation"
 import { cn } from "@/shared/lib/cn"
 import i18nConfig from "@/shared/i18n"
+import { LOCALE_NAMES } from "@/shared/constants/locale-names"
 
-const LANGUAGES: { lng: LocaleT; title: string }[] = [
-    { lng: "en", title: "English" },
-    { lng: "ru", title: "Русский" },
-    { lng: "ar", title: "عربي" },
-    { lng: "fa", title: "فارسی" },
-    { lng: "es", title: "Español" },
-]
+const LANGUAGES: { lng: LocaleT; title: string }[] = (["en", "ru", "ar", "fa", "es"] as const).map((lng) => ({ lng, title: LOCALE_NAMES[lng] }))
 
 const localeFromPath = (pathname: string): LocaleT => {
     const first = pathname.split("/")[1] as LocaleT
     return i18nConfig.locales.includes(first) ? first : i18nConfig.defaultLocale
-}
-
-/** Remembers the language for 30 days (the middleware reads this cookie). */
-const saveLocaleCookie = (lng: LocaleT): void => {
-    const secure = window.location.protocol === "https:" ? ";Secure" : ""
-    document.cookie = `NEXT_LOCALE=${lng};max-age=${30 * 24 * 60 * 60};path=/;SameSite=Lax${secure}`
 }
 
 type Props = {
@@ -37,11 +26,12 @@ export function LanguageSwitcher({ label, className }: Props) {
 
     const change = (lng: LocaleT): void => {
         if (lng === current) return
-        saveLocaleCookie(lng)
+        const secure = window.location.protocol === "https:" ? ";Secure" : ""
+        document.cookie = `NEXT_LOCALE=${lng};max-age=${30 * 24 * 60 * 60};path=/;SameSite=Lax${secure}`
 
         const parts = pathname.split("/")
-        const withoutLocale = i18nConfig.locales.includes(parts[1] as LocaleT) ? [parts[0], ...parts.slice(2)] : parts
-        const rest = withoutLocale.join("/")
+        if (i18nConfig.locales.includes(parts[1] as LocaleT)) parts.splice(1, 1)
+        const rest = parts.join("/")
         const target = `/${lng}${rest === "/" ? "" : rest}${window.location.search}${window.location.hash}`
         startTransition(() => router.push(target))
     }
@@ -58,7 +48,7 @@ export function LanguageSwitcher({ label, className }: Props) {
                     disabled={isPending}
                     className={cn(
                         "rounded-full border border-current bg-transparent px-3 py-1 text-xs text-inherit transition",
-                        "opacity-70 hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                        "opacity-70 hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring",
                         "disabled:cursor-wait",
                         lng === current && "pointer-events-none font-semibold opacity-100 ring-1 ring-current",
                     )}

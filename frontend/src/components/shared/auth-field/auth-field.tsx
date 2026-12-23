@@ -106,7 +106,7 @@ export function AuthField<T extends FieldValues>({
                                 aria-pressed={isVisible}
                                 aria-label={t(isVisible ? "hide_password" : "show_password")}
                                 title={t(isVisible ? "hide_password" : "show_password")}
-                                className="absolute inset-y-0 end-0 flex w-10 items-center justify-center rounded-e-md text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50"
+                                className="absolute inset-y-0 inset-e-0 flex w-10 items-center justify-center rounded-e-md text-muted-foreground outline-hidden hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50"
                             >
                                 {isVisible ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
                             </button>

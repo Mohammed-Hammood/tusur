@@ -23,7 +23,7 @@ export type SocialShareModalPropsT = {
 
 /** Modal with the link of `item`, the copy button and the social networks to share it on. Texts live in common.json. */
 export function SocialShareModal({ open, onClose, item }: SocialShareModalPropsT): JSX.Element | null {
-    const { t } = useTranslation("common");
+    const { t } = useTranslation(["common", "apps"]);
     const isOpen = open && !!item;
 
     // Start the form download together with the modal shell, not after it.

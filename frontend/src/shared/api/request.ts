@@ -39,10 +39,7 @@ export class ApiError extends Error {
 type RequestOptions = Omit<RequestInit, "body" | "headers"> & {
     /** Sent as `Authorization: Token <token>` when it is set. */
     token?: string | null
-    /**
-     * Sent as JSON, or as it is when it is a `FormData` (file uploads: the browser sets the multipart Content-Type).
-     * `Content-Type` is added only when there is a JSON body, so plain GETs stay "simple" CORS requests.
-     */
+    /** Sent as JSON. `Content-Type` is added only when there is a body, so plain GETs stay "simple" CORS requests. */
     body?: unknown
     headers?: Record<string, string>
     /**
@@ -52,18 +49,6 @@ type RequestOptions = Omit<RequestInit, "body" | "headers"> & {
     checkBodyStatus?: boolean
 }
 
-const PUBLIC_API_URL = (process.env.NEXT_PUBLIC_BACKEND_API_URL ?? "").replace(/\/+$/, "")
-
-/**
- * On the server, the address of the API it can reach: `API_URL` (e.g. http://api:8000/api in docker compose,
- * where the public address goes through nginx on the host) replaces the public one. Query keys keep the public
- * URL, so what the server prefetches is what the browser looks for.
- */
-const serverSideURL = (url: string): string => {
-    const internal = typeof window === "undefined" ? process.env.API_URL?.replace(/\/+$/, "") : undefined
-    return internal && PUBLIC_API_URL && url.startsWith(PUBLIC_API_URL) ? internal + url.slice(PUBLIC_API_URL.length) : url
-}
-
 /**
  * The one place where the app calls `fetch` for JSON endpoints: parses the JSON, adds the token and
  * throws an `ApiError` (never a bare string/object) when the response is not ok.
@@ -71,14 +56,13 @@ const serverSideURL = (url: string): string => {
  */
 export async function request<T>(url: string, options: RequestOptions = {}): Promise<T> {
     const { token, body, headers, checkBodyStatus, ...init } = options
-    const isForm = typeof FormData !== "undefined" && body instanceof FormData
-    const hasJsonBody = body !== undefined && !isForm
+    const hasBody = body !== undefined
 
-    const res = await fetch(serverSideURL(url), {
+    const res = await fetch(url, {
         ...init,
-        body: isForm ? body : hasJsonBody ? JSON.stringify(body) : undefined,
+        body: hasBody ? JSON.stringify(body) : undefined,
         headers: {
-            ...(hasJsonBody ? { "Content-Type": "application/json" } : {}),
+            ...(hasBody ? { "Content-Type": "application/json" } : {}),
             ...(token ? { Authorization: `Token ${token}` } : {}),
             ...headers,
         },

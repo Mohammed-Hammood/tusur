@@ -19,10 +19,12 @@ export type AddEditArticleModalPropsT = {
     onClose: () => void;
     /** The article to edit. Without it the modal creates a new article. */
     article?: ArticleTypes | null;
+    /** A new article starts with this title and markdown (e.g. sent from the markdown editor). */
+    draft?: { title: string; content: string } | null;
 };
 
 /** Modal that adds an article, or edits `article` when it is given. */
-export function AddEditArticleModal({ open, onClose, article }: AddEditArticleModalPropsT): JSX.Element | null {
+export function AddEditArticleModal({ open, onClose, article, draft }: AddEditArticleModalPropsT): JSX.Element | null {
     const { t } = useTranslation("articles");
 
     // Start the form download together with the modal shell, not after it.
@@ -44,7 +46,7 @@ export function AddEditArticleModal({ open, onClose, article }: AddEditArticleMo
                 expandable
             >
                 {({ close, theme }) => (
-                    <AddEditArticleForm article={article ?? undefined} onClose={close} theme={theme} />
+                    <AddEditArticleForm article={article ?? undefined} draft={draft ?? undefined} onClose={close} theme={theme} />
                 )}
             </ModalShell>
         </Suspense>

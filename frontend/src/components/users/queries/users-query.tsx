@@ -12,7 +12,7 @@ export const UsersQuery = () => {
     const { token } = useAuth()
     const [filters, setFilters] = useState<UsersFiltersTypes>(DefaultUsersFilters);
     // the filters keep their old values ("id" / "-id"); the API names the order "oldest" / "newest"
-    const url = Endpoints.profiles({ query: filters.query, order: filters.order === "-id" ? "newest" : "oldest", page: filters.page, limit: filters.limit })
+    const url = Endpoints.profiles({ query: filters.query, order: filters.order === "-id" ? "newest" : "oldest", page: filters.page, limit: filters.limit, show: filters.show })
 
     const { isLoading, data, isFetching, isError, refetch } = useQuery({
         queryKey: [url],

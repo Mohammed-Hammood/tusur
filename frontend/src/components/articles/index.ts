@@ -9,6 +9,5 @@ export * from "./constants";
 export * from "./recently-read";
 export * from "./similar-articles";
 export * from "./article-link-row";
-export * from "./profile-articles";
 export * from "./comments";
 export * from "./ratings";

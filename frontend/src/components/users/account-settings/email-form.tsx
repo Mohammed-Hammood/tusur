@@ -8,7 +8,7 @@ import { AuthField } from "@/components/shared/auth-field";
 import { USERS_NAMESPACE } from "./users-namespace";
 import { FormAlert, SubmitButton } from "./form-parts";
 import { ProfileEmailSchema, type ProfileEmailT } from "./model";
-import { useProfileMutation } from "./use-profile-mutation";
+import { useProfileMutation } from "../hooks/use-profile-mutation";
 import { useAuth } from "@/components/shared/hooks";
 
 type Props = {

@@ -63,7 +63,7 @@ export const ActiveTaskCard = ({
     return (
         <Card className={cn("bg-card text-card-foreground", className)}>
             <div className="flex items-start gap-2 p-4 pb-2">
-                <CardTitle className="min-w-0 flex-1 break-words text-l font-semibold leading-snug">{activeTask.title}</CardTitle>
+                <CardTitle className="min-w-0 flex-1 wrap-break-word text-l font-semibold leading-snug">{activeTask.title}</CardTitle>
                 {onPin && (
                     <Button
                         size="icon"

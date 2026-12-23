@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" width="640" height="360">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0f172a"/><stop offset="1" stop-color="#1e3a8a"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="360" fill="url(#bg)"/>
+  <!-- editor pane -->
+  <rect x="48" y="56" width="256" height="248" rx="14" fill="#1e1e1e" stroke="#334155" stroke-width="2"/>
+  <rect x="48" y="56" width="256" height="30" rx="14" fill="#252526"/>
+  <rect x="48" y="72" width="256" height="14" fill="#252526"/>
+  <circle cx="68" cy="71" r="5" fill="#ef4444"/><circle cx="84" cy="71" r="5" fill="#f59e0b"/><circle cx="100" cy="71" r="5" fill="#22c55e"/>
+  <text x="68" y="122" font-family="monospace" font-size="20" fill="#569cd6"># Title</text>
+  <text x="68" y="156" font-family="monospace" font-size="16" fill="#d4d4d4">Some <tspan fill="#4ec9b0">**bold**</tspan> text</text>
+  <text x="68" y="186" font-family="monospace" font-size="16" fill="#c586c0">- <tspan fill="#d4d4d4">item one</tspan></text>
+  <text x="68" y="212" font-family="monospace" font-size="16" fill="#c586c0">- <tspan fill="#d4d4d4">item two</tspan></text>
+  <text x="68" y="246" font-family="monospace" font-size="16" fill="#ce9178">`code`</text>
+  <text x="68" y="276" font-family="monospace" font-size="16" fill="#6a9955">&gt; quote</text>
+  <!-- arrow -->
+  <path d="M316 180 h22 m-8 -9 l9 9 l-9 9" stroke="#93c5fd" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- preview pane -->
+  <rect x="350" y="56" width="242" height="248" rx="14" fill="#ffffff"/>
+  <rect x="372" y="88" width="120" height="18" rx="4" fill="#0f172a"/>
+  <rect x="372" y="124" width="54" height="10" rx="3" fill="#64748b"/><rect x="432" y="122" width="48" height="13" rx="3" fill="#0f172a"/><rect x="486" y="124" width="70" height="10" rx="3" fill="#64748b"/>
+  <circle cx="378" cy="164" r="4" fill="#334155"/><rect x="390" y="159" width="100" height="10" rx="3" fill="#64748b"/>
+  <circle cx="378" cy="188" r="4" fill="#334155"/><rect x="390" y="183" width="90" height="10" rx="3" fill="#64748b"/>
+  <rect x="372" y="210" width="70" height="20" rx="4" fill="#e2e8f0"/>
+  <rect x="372" y="246" width="4" height="26" fill="#94a3b8"/><rect x="384" y="254" width="110" height="10" rx="3" fill="#94a3b8"/>
+  <!-- markdown mark -->
+  <rect x="512" y="264" width="64" height="32" rx="6" fill="none" stroke="#2563eb" stroke-width="3"/>
+  <path d="M522 288 v-16 l8 9 l8 -9 v16 M552 272 v14 m-6 -6 l6 7 l6 -7" stroke="#2563eb" stroke-width="3" fill="none" stroke-linejoin="round"/>
+</svg>

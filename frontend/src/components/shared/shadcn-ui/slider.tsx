@@ -32,7 +32,7 @@ function Slider({
       min={min}
       max={max}
       className={cn(
-        "relative flex w-full touch-none items-center select-none data-[disabled]:opacity-50",
+        "relative flex w-full touch-none items-center select-none data-disabled:opacity-50",
         className,
       )}
       {...props}
@@ -52,7 +52,7 @@ function Slider({
           data-slot="slider-thumb"
           // The thumb is the focusable role="slider" element, so it needs the name.
           aria-label={ariaLabel}
-          className="block size-4 shrink-0 rounded-full border border-primary bg-background shadow-sm transition-[color,box-shadow] hover:ring-4 hover:ring-ring/30 focus-visible:ring-4 focus-visible:ring-ring/50 focus-visible:outline-none"
+          className="block size-4 shrink-0 rounded-full border border-primary bg-background shadow-xs transition-[color,box-shadow] hover:ring-4 hover:ring-ring/30 focus-visible:ring-4 focus-visible:ring-ring/50 focus-visible:outline-hidden"
         />
       ))}
     </SliderPrimitive.Root>

@@ -65,8 +65,6 @@ export function ModalShell({
         if (!open) return;
         clearTimeout(timerRef.current);
         closingRef.current = false;
-        // Needed as an effect: it also cancels the pending close timer, which render must not do.
-        // eslint-disable-next-line react-hooks/set-state-in-effect
         setClosing(false);
     }, [open]);
 
@@ -104,13 +102,13 @@ export function ModalShell({
                     ref={overlayRef}
                     style={animation}
                     className={cn(
-                        "fixed inset-0 z-[110] transition-colors duration-300",
+                        "fixed inset-0 z-110 transition-colors duration-300",
                         motion.overlay,
                         OVERLAY_THEMES[theme],
                     )}
                 />
                 {/* The centering box is not the overlay: a blurred panel needs the page behind it, not a parent with a filter. */}
-                <div className="pointer-events-none fixed inset-0 z-[110] flex items-center justify-center p-2 sm:p-4">
+                <div className="pointer-events-none fixed inset-0 z-110 flex items-center justify-center p-2 sm:p-4">
                     <DialogPrimitive.Content
                         ref={panelRef}
                         style={animation}
@@ -129,7 +127,7 @@ export function ModalShell({
                             panelRef.current?.focus();
                         }}
                         className={cn(
-                            "pointer-events-auto flex max-h-full w-full flex-col overflow-hidden rounded-xl border border-border shadow-2xl outline-none",
+                            "pointer-events-auto flex max-h-full w-full flex-col overflow-hidden rounded-xl border border-border shadow-2xl outline-hidden",
                             "transition-[max-width] duration-300 motion-reduce:transition-none",
                             motion.panel,
                             expanded ? "h-full max-w-full" : MODAL_SIZES[size],
@@ -160,8 +158,6 @@ export function ModalShell({
                                     aria-busy={busy}
                                 >
                                     <Suspense fallback={<Loader size={100} minHeight={200} />}>
-                                        {/* `context.close` reads refs only when it is called (from an event handler), never during render. */}
-                                        {/* eslint-disable-next-line react-hooks/refs */}
                                         {typeof children === "function" ? children(context) : children}
                                     </Suspense>
                                 </div>

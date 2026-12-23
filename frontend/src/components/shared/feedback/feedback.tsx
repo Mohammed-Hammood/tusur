@@ -4,13 +4,13 @@ import { useTranslation } from "react-i18next";
 import { Loader2, Star } from "lucide-react";
 import { Button, Card } from "@/components/shared/shadcn-ui";
 import { cn } from "@/shared/lib";
-import type { AppsNames, ArticleTypes } from "@/shared/types";
+import type { AppsNames, ArticleTypes, GameTypes, MovieTypes, ToolTypes } from "@/shared/types";
 import { useFeedback } from "./use-feedback";
 import { useAuth } from "@/components/shared/hooks";
 
 type Props = {
     appName: AppsNames;
-    object: ArticleTypes | null;
+    object: ArticleTypes | ToolTypes | GameTypes | MovieTypes | null;
 };
 
 const NAMESPACE = "feedback";
@@ -18,7 +18,7 @@ const NAMESPACE = "feedback";
 /** Translation keys of the reactions, from the worst (1 star) to the best (5 stars) */
 const REACTIONS = ["awful", "bad", "ok", "good", "amazing"] as const;
 
-/** Asks the visitor to rate an object (an article) from 1 to 5 stars, once. */
+/** Asks the visitor to rate an object (an article, a movie, …) from 1 to 5 stars, once. */
 export function Feedback({ appName, object }: Props) {
     const { t } = useTranslation(NAMESPACE);
     const { feedback, isLoading, send, isSending, isError, isSent } = useFeedback(appName, object?.id);
@@ -68,7 +68,7 @@ export function Feedback({ appName, object }: Props) {
                             onMouseEnter={() => setHovered(value)}
                             onFocus={() => setHovered(value)}
                             onBlur={() => setHovered(0)}
-                            className="rounded-full p-1 outline-none transition-transform hover:scale-125 focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 bg-transparent"
+                            className="rounded-full p-1 outline-hidden transition-transform hover:scale-125 focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 bg-transparent"
                         >
                             <Star
                                 aria-hidden

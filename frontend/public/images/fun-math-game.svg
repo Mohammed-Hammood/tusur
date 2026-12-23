@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#9d174d"/><stop offset="1" stop-color="#ea580c"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="360" fill="url(#bg)"/>
+  <!-- board -->
+  <rect x="180" y="30" width="280" height="280" rx="20" fill="#ffffff" fill-opacity="0.16"/>
+  <g fill="#ffffff" fill-opacity="0.85">
+    <rect x="196" y="46" width="56" height="56" rx="10"/><rect x="260" y="46" width="56" height="56" rx="10"/><rect x="324" y="46" width="56" height="56" rx="10"/><rect x="388" y="46" width="56" height="56" rx="10"/>
+    <rect x="196" y="110" width="56" height="56" rx="10"/><rect x="324" y="110" width="56" height="56" rx="10"/><rect x="388" y="110" width="56" height="56" rx="10"/>
+    <rect x="196" y="174" width="56" height="56" rx="10"/><rect x="260" y="174" width="56" height="56" rx="10"/><rect x="388" y="174" width="56" height="56" rx="10"/>
+    <rect x="196" y="238" width="56" height="56" rx="10"/><rect x="260" y="238" width="56" height="56" rx="10"/><rect x="324" y="238" width="56" height="56" rx="10"/><rect x="388" y="238" width="56" height="56" rx="10"/>
+  </g>
+  <!-- hole and ladder -->
+  <rect x="260" y="110" width="56" height="56" rx="10" fill="#111827"/>
+  <ellipse cx="288" cy="140" rx="18" ry="9" fill="#000000"/>
+  <rect x="324" y="174" width="56" height="56" rx="10" fill="#fbbf24"/>
+  <g stroke="#92400e" stroke-width="5" stroke-linecap="round"><path d="M340 222l12 -40M362 222l12 -40M343 212h22M347 198h22"/></g>
+  <!-- the two players -->
+  <circle cx="224" cy="266" r="17" fill="#34d399" stroke="#ffffff" stroke-width="4"/>
+  <circle cx="416" cy="74" r="17" fill="#f87171" stroke="#ffffff" stroke-width="4"/>
+  <!-- operators -->
+  <g font-family="Arial, Helvetica, sans-serif" font-weight="700" fill="#ffffff" text-anchor="middle">
+    <text x="100" y="120" font-size="64">+</text><text x="110" y="270" font-size="64">×</text>
+    <text x="540" y="130" font-size="64">÷</text><text x="535" y="275" font-size="64">−</text>
+  </g>
+</svg>

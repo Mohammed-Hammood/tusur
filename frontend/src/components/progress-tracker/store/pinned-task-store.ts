@@ -1,5 +1,4 @@
-import { create } from "zustand"
-import { persist } from "zustand/middleware"
+import { createPersistedStore } from "@/shared/lib/persisted-store"
 import type { TaskTypes } from "@/shared/types"
 
 export type PinnedTaskT = {
@@ -14,11 +13,15 @@ export type PinnedTaskT = {
 
 export type FloatingPositionT = { x: number; y: number }
 
-type PinnedTaskStore = {
+/** What is saved on this device (under `wot:pinned-task`). */
+type PinnedTaskStorageT = {
     pinned: PinnedTaskT | null
     collapsed: boolean
     /** Top-left corner of the floating timer, null until it is dragged (it then sits in its default corner). */
     position: FloatingPositionT | null
+}
+
+type PinnedTaskStore = PinnedTaskStorageT & {
     /** Only one task is pinned: pinning another one replaces it. */
     pin: (pinned: PinnedTaskT) => void
     unpin: () => void
@@ -31,8 +34,18 @@ type PinnedTaskStore = {
 }
 
 /** The task timer pinned on screen (a floating timer on every page), saved on this device. */
-export const usePinnedTaskStore = create<PinnedTaskStore>()(
-    persist(
+/** Turns anything read from the storage into valid data. */
+export function repairPinnedTask(saved: unknown): PinnedTaskStorageT {
+    const p = (saved && typeof saved === "object" ? saved : {}) as Partial<PinnedTaskStorageT>
+    const pinned = p.pinned && typeof p.pinned.task?.id === "number" && typeof p.pinned.trackerId === "number"
+        && typeof p.pinned.userId === "number" && typeof p.pinned.trackerTitle === "string"
+        ? { ...p.pinned, trackerActive: p.pinned.trackerActive !== false }
+        : null
+    const position = p.position && Number.isFinite(p.position.x) && Number.isFinite(p.position.y) ? { x: p.position.x, y: p.position.y } : null
+    return { pinned, position, collapsed: p.collapsed === true }
+}
+
+export const usePinnedTaskStore = createPersistedStore<PinnedTaskStore, PinnedTaskStorageT>(
         (set) => ({
             pinned: null,
             collapsed: false,
@@ -47,16 +60,9 @@ export const usePinnedTaskStore = create<PinnedTaskStore>()(
             setPosition: (position) => set({ position }),
         }),
         {
-            name: "pinned-task-timer",
-            // Whatever is in localStorage is checked, so broken data cannot crash the app.
-            merge: (persisted, current) => {
-                const p = (persisted ?? {}) as Partial<PinnedTaskStore>
-                const pinned = p.pinned && typeof p.pinned.task?.id === "number" && typeof p.pinned.trackerId === "number"
-                    ? { ...p.pinned, trackerActive: p.pinned.trackerActive !== false }
-                    : null
-                const position = p.position && Number.isFinite(p.position.x) && Number.isFinite(p.position.y) ? p.position : null
-                return { ...current, pinned, position, collapsed: p.collapsed === true }
-            },
-        }
-    )
+            name: "pinned-task",
+            version: 1,
+            save: ({ pinned, collapsed, position }) => ({ pinned, collapsed, position }),
+            repair: repairPinnedTask,
+        },
 )

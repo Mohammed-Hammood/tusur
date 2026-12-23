@@ -8,18 +8,19 @@ import { useModalBusy } from "@/components/shared/modal-shell";
 import { Button } from "@/components/shared/shadcn-ui";
 import { cn } from "@/shared/lib/cn";
 import i18nConfig from "@/shared/i18n";
+import { LOCALE_NAMES } from "@/shared/constants/locale-names";
 
 type LanguageFormPropsT = {
     onClose: () => void;
 };
 
-/** The title is written in the language itself, so it is never translated. */
+/** The title is written in the language itself (LOCALE_NAMES), so it is never translated. */
 const LANGUAGES: { title: string; lng: LocaleT; flag: FlagName; text: string }[] = [
-    { title: "Русский", lng: "ru", flag: "russia", text: "language_russian" },
-    { title: "English", lng: "en", flag: "united-kingdom", text: "language_english" },
-    { title: "عربي", lng: "ar", flag: "iraq", text: "language_arabic" },
-    { title: "فارسی", lng: "fa", flag: "iran", text: "language_persian" },
-    { title: "Español", lng: "es", flag: "spain", text: "language_spanish" },
+    { title: LOCALE_NAMES.ru, lng: "ru", flag: "russia", text: "language_russian" },
+    { title: LOCALE_NAMES.en, lng: "en", flag: "united-kingdom", text: "language_english" },
+    { title: LOCALE_NAMES.ar, lng: "ar", flag: "iraq", text: "language_arabic" },
+    { title: LOCALE_NAMES.fa, lng: "fa", flag: "iran", text: "language_persian" },
+    { title: LOCALE_NAMES.es, lng: "es", flag: "spain", text: "language_spanish" },
 ];
 
 const NAVIGATION_TIMEOUT_MS = 5000;
@@ -30,7 +31,16 @@ function getLocaleFromPath(pathname: string): LocaleT {
     return i18nConfig.locales.includes(first) ? first : i18nConfig.defaultLocale;
 }
 
-/** Language picker. Saving stores the choice in the NEXT_LOCALE cookie and opens the same page in the new language. */
+/**
+ * Persists the chosen language for the middleware. `Secure` cookies are rejected on plain http,
+ * which made the middleware fall back to the old locale.
+ */
+function saveLocaleCookie(language: LocaleT): void {
+    const secure = window.location.protocol === "https:" ? ";Secure" : "";
+    document.cookie = `NEXT_LOCALE=${language};max-age=${30 * 24 * 60 * 60};path=/;SameSite=Lax${secure}`;
+}
+
+/** Language picker (double-click a language to save it at once). Saving stores the choice in the NEXT_LOCALE cookie and opens the same page in the new language. */
 export function LanguageForm({ onClose }: LanguageFormPropsT) {
     const { t } = useTranslation("common");
     const router = useRouter();
@@ -55,19 +65,17 @@ export function LanguageForm({ onClose }: LanguageFormPropsT) {
         return () => clearTimeout(id);
     }, [loading]);
 
-    const save = (): void => {
-        if (selected === currentLocale) return;
+    /** Saves `language`: the selected one (Save button), or the row that was double-clicked. */
+    const save = (language: LocaleT): void => {
+        if (language === currentLocale || loading) return;
         try {
-            // Persist the choice. `Secure` cookies are rejected on plain http,
-            // which made the middleware fall back to the old locale.
-            const secure = window.location.protocol === "https:" ? ";Secure" : "";
-            document.cookie = `NEXT_LOCALE=${selected};max-age=${30 * 24 * 60 * 60};path=/;SameSite=Lax${secure}`;
+            saveLocaleCookie(language);
 
             // Remove the current locale segment (if any) and add the new one.
             const parts = pathname.split("/"); // ["", "ru", "foo"]
             if (i18nConfig.locales.includes(parts[1] as LocaleT)) parts.splice(1, 1);
             const rest = parts.join("/");
-            const newPath = `/${selected}${rest === "/" ? "" : rest}${window.location.search}${window.location.hash}`;
+            const newPath = `/${language}${rest === "/" ? "" : rest}${window.location.search}${window.location.hash}`;
 
             setLoading(true);
             router.push(newPath);
@@ -93,9 +101,13 @@ export function LanguageForm({ onClose }: LanguageFormPropsT) {
                             lang={item.lng}
                             dir="ltr"
                             onClick={() => setSelected(item.lng)}
+                            onDoubleClick={() => {
+                                setSelected(item.lng);
+                                save(item.lng);
+                            }}
                             className={cn(
                                 "flex w-full items-center justify-between gap-4 bg-transparent px-4 py-3 transition-colors",
-                                "hover:bg-accent/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
+                                "hover:bg-accent/60 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
                                 isSelected && "bg-accent text-primary",
                             )}
                         >
@@ -103,12 +115,12 @@ export function LanguageForm({ onClose }: LanguageFormPropsT) {
                             <span className="relative flex h-12 w-16 shrink-0 items-center justify-center">
                                 <Flag name={item.flag} className="h-auto max-h-full w-16 max-w-full rounded-md shadow-md ring-1 ring-black/10" />
                                 {isSelected && (
-                                    <span className="absolute -right-2 -top-2 flex h-5 w-5 items-center justify-center rounded-full bg-primary text-primary-foreground shadow">
+                                    <span className="absolute -inset-e-2 -top-2 flex h-5 w-5 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-sm">
                                         <RiCheckLine aria-hidden className="h-3.5 w-3.5" />
                                     </span>
                                 )}
                             </span>
-                            <span className="flex min-w-0 flex-col items-end gap-0.5 text-right">
+                            <span className="flex min-w-0 flex-col items-end gap-0.5 text-end">
                                 <span dir="auto" className="text-base font-semibold leading-tight">{item.title}</span>
                                 <span dir="auto" className="text-xs text-muted-foreground">{t(item.text)}</span>
                             </span>
@@ -117,7 +129,7 @@ export function LanguageForm({ onClose }: LanguageFormPropsT) {
                 })}
             </div>
 
-            <Button type="button" className="mx-2 gap-2" onClick={save} disabled={selected === currentLocale || loading}>
+            <Button type="button" className="mx-2 gap-2" onClick={() => save(selected)} disabled={selected === currentLocale || loading}>
                 {loading && <RiLoader4Line aria-hidden className="h-4 w-4 animate-spin" />}
                 {t("language_save")}
             </Button>

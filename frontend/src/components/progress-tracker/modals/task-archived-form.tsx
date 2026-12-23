@@ -71,7 +71,7 @@ export function TaskArchivedForm({
 
     return (
         <form onSubmit={handleSubmit} className="flex flex-col gap-4 p-2">
-            <p className="break-words font-semibold" dir="auto">
+            <p className="wrap-break-word font-semibold" dir="auto">
                 {task.title}
             </p>
             <div className="flex flex-col gap-1">

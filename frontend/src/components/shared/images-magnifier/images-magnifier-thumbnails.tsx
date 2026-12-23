@@ -20,7 +20,7 @@ type Props = {
 const ARROW = clsx(
     "flex h-full w-9 shrink-0 items-center justify-center border-0 bg-black text-white outline-0",
     "hover:bg-white hover:text-black disabled:pointer-events-none disabled:opacity-30",
-    "focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-white",
+    "focus-visible:outline-solid focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-white",
 );
 
 /**
@@ -43,7 +43,7 @@ export function ImagesMagnifierThumbnails({ images, activeId, onSelect }: Props)
     }, [activeIndex]);
 
     return (
-        <div dir="ltr" className="fixed inset-x-0 top-0 z-[2] mx-auto flex h-20 w-[99%] items-stretch bg-black">
+        <div dir="ltr" className="fixed inset-x-0 top-0 z-2 mx-auto flex h-20 w-[99%] items-stretch bg-black">
             <button type="button" className={ARROW} onClick={() => swiperRef.current?.slidePrev()} title={t("magnifier_scroll_left")} aria-label={t("magnifier_scroll_left")}>
                 <RiArrowLeftSLine aria-hidden className="size-6" />
             </button>
@@ -70,13 +70,13 @@ export function ImagesMagnifierThumbnails({ images, activeId, onSelect }: Props)
                 {images.map((item) => {
                     const active = item.id === activeId;
                     return (
-                        <SwiperSlide key={item.id} className="!flex !h-full !w-auto items-center py-[3px]">
+                        <SwiperSlide key={item.id} className="flex! h-full! w-auto! items-center py-[3px]">
                             <button
                                 type="button"
                                 onClick={() => onSelect(item)}
                                 aria-label={item.title || undefined}
                                 aria-current={active ? "true" : undefined}
-                                className="h-full cursor-pointer border-0 bg-transparent p-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"
+                                className="h-full cursor-pointer border-0 bg-transparent p-0 focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-white"
                             >
                                 {/* eslint-disable-next-line @next/next/no-img-element */}
                                 <img
@@ -86,7 +86,7 @@ export function ImagesMagnifierThumbnails({ images, activeId, onSelect }: Props)
                                     onLoad={() => swiperRef.current?.update()}
                                     className={clsx(
                                         "h-full w-auto select-none transition-opacity hover:opacity-100",
-                                        active ? "opacity-100 shadow-[0_0_20px_white] outline outline-1 outline-black" : "opacity-70",
+                                        active ? "opacity-100 shadow-[0_0_20px_white] outline-solid outline-1 outline-black" : "opacity-70",
                                     )}
                                 />
                             </button>

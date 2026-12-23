@@ -6,7 +6,7 @@ import { RiCloseLine, RiDeleteBinLine, RiFlagLine, RiHistoryLine } from "react-i
 import { useAuth } from "@/components/shared/hooks"
 import { Button } from "@/components/shared/shadcn-ui"
 import { CollapsibleSideCard } from "@/components/shared/side-card"
-import { timeAgo } from "@/shared/lib/time-ago"
+import { timeAgo } from "@/shared/lib/datetime"
 import { AppRoutes } from "@/shared/routes"
 import { StatusLabel } from "../status-badge"
 import { useTrackersHistoryStore } from "../store"
@@ -66,7 +66,7 @@ export function RecentlyVisitedTrackers() {
                         <li key={tracker.id} className="group relative">
                             <Link
                                 href={AppRoutes.tracker({ tracker_id: tracker.id })}
-                                className="flex items-center gap-3 rounded-lg border border-solid border-border bg-muted/40 p-2 pe-9 transition-colors hover:bg-accent/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                                className="flex items-center gap-3 rounded-lg border border-solid border-border bg-muted/40 p-2 pe-9 transition-colors hover:bg-accent/60 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
                             >
                                 {tracker.image ? (
                                     // eslint-disable-next-line @next/next/no-img-element
@@ -87,7 +87,7 @@ export function RecentlyVisitedTrackers() {
                                 type="button"
                                 variant="ghost"
                                 size="icon"
-                                className="absolute end-1 top-1/2 h-7 w-7 -translate-y-1/2 text-muted-foreground"
+                                className="absolute inset-e-1 top-1/2 h-7 w-7 -translate-y-1/2 text-muted-foreground"
                                 onClick={() => remove(userId, tracker.id)}
                                 title={t("recently_visited_remove")}
                                 aria-label={`${t("recently_visited_remove")}: ${tracker.title}`}

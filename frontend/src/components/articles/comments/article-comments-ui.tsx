@@ -35,6 +35,7 @@ import {
     type CommentsOrderT,
     type CommentT,
 } from "./comments-api"
+import { formatDateTime } from "@/shared/lib/datetime"
 
 /** The cache key of every comments list of an article (all orders and pages). */
 const commentsKey = (articleId: number) => ["article-comments", articleId] as const
@@ -186,7 +187,7 @@ function CommentItem({ articleId, comment, replying, onReply, onCloseReply }: Co
                     <Link href={AppRoutes.profile({ domain: comment.author.handle })} className="font-semibold hover:underline" dir="auto">
                         {name}
                     </Link>
-                    <time dateTime={comment.created_at} title={new Date(comment.created_at).toLocaleString(i18n.language)} className="text-xs text-muted-foreground">
+                    <time dateTime={comment.created_at} title={formatDateTime(comment.created_at, i18n.language)} className="text-xs text-muted-foreground">
                         {timeAgo(comment.created_at, i18n.language)}
                     </time>
                     {edited && <span className="text-xs text-muted-foreground">({t("comment_edited")})</span>}
@@ -201,7 +202,7 @@ function CommentItem({ articleId, comment, replying, onReply, onCloseReply }: Co
                         onDone={() => setEditing(false)}
                         onCancel={() => setEditing(false)}
                     />
-                    : <p className="whitespace-pre-wrap break-words text-sm" dir="auto">
+                    : <p className="whitespace-pre-wrap wrap-break-word text-sm" dir="auto">
                         {comment.reply_to && (
                             <Link href={AppRoutes.profile({ domain: comment.reply_to.handle })} className="me-1 font-medium text-primary hover:underline">
                                 @{comment.reply_to.full_name || comment.reply_to.handle}

@@ -13,7 +13,7 @@ import {
     SelectTrigger,
     SelectValue,
 } from "@/components/shared/shadcn-ui"
-import { CollapsibleSideCard, SideCard } from "@/components/shared/side-card"
+import { CollapsibleSideCard, ControlPanelCard, SideCard } from "@/components/shared/side-card"
 import { TrackersProgressBar } from "../trackers-progress"
 import { TrackerTypeLabel } from "../tracker-type"
 import { StatusLabel } from "../status-badge"
@@ -47,8 +47,8 @@ const LIMITS = [5, 10, 15, 30]
  * - the search applies only with the Search button (or Enter), never while typing;
  * - every change goes back to page 1;
  * - active filters are shown as removable chips, "Reset" is enabled only when needed;
- * - the progress, the count and the "Add new tracker" / "Analytics" actions are in a plain card above,
- *   so they stay visible when the collapsible filters card is collapsed (mobile).
+ * - the count is the first line of the filters card; the progress is in a plain card above; "Add new tracker", "Analytics" and the
+ *   export / import are in the collapsible "Control panel" card.
  */
 /** The label of each sort (progress-tracker.json). */
 const ORDER_LABELS: Record<TrackersFiltersTypes["order"], string> = {
@@ -90,11 +90,11 @@ export function TrackersFilters({ trackersCount, completedTrackersCount, tracker
                 completed_trackers_count={completedTrackersCount}
                 trackers_included_in_progress_count={trackersIncludedInProgressCount}
             />
+        </SideCard>
 
-            <div className="text-sm font-medium">{t("trackers")}: {trackersCount}</div>
-
+        <ControlPanelCard>
             <div className="flex flex-col gap-2">
-                <Button type="button" variant="outline" className="gap-2" onClick={onAdd} disabled={disabled}>
+                <Button type="button" className="gap-2" onClick={onAdd} disabled={disabled}>
                     <RiAddLine aria-hidden /> {t("add_new_tracker")}
                 </Button>
                 <Button type="button" variant="outline" className="gap-2" onClick={onAnalytics} disabled={disabled}>
@@ -118,7 +118,7 @@ export function TrackersFilters({ trackersCount, completedTrackersCount, tracker
                     />
                 </div>
             </div>
-        </SideCard>
+        </ControlPanelCard>
 
         <CollapsibleSideCard title={t("filters")} label={t("filters")}>
         <form
@@ -126,10 +126,12 @@ export function TrackersFilters({ trackersCount, completedTrackersCount, tracker
             className="flex flex-col gap-4"
             role="search"
         >
+            <div className="text-sm font-medium">{t("trackers")}: {trackersCount}</div>
+
             <div className="flex flex-col gap-1.5">
                 <Label htmlFor="trackers-search">{t("search")}</Label>
                 <div className="relative">
-                    <RiSearchLine className="absolute start-2.5 top-1/2 -translate-y-1/2 opacity-50" aria-hidden />
+                    <RiSearchLine className="absolute inset-s-2.5 top-1/2 -translate-y-1/2 opacity-50" aria-hidden />
                     <Input
                         id="trackers-search"
                         type="search"
@@ -148,7 +150,7 @@ export function TrackersFilters({ trackersCount, completedTrackersCount, tracker
                             aria-label={t("clear")}
                             title={t("clear")}
                             onClick={() => { setText(""); update({ query: "" }) }}
-                            className="absolute end-2 top-1/2 -translate-y-1/2 opacity-60 hover:opacity-100 disabled:pointer-events-none disabled:opacity-30"
+                            className="absolute inset-e-2 top-1/2 -translate-y-1/2 opacity-60 hover:opacity-100 disabled:pointer-events-none disabled:opacity-30"
                         >
                             <RiCloseLine />
                         </button>

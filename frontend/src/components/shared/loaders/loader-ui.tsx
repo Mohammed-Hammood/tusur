@@ -50,7 +50,7 @@ export function Loader({
             style={{ backgroundColor, height, minHeight, margin, borderRadius, zIndex, justifyContent }}
             className={cn(
                 "flex w-full cursor-wait items-center",
-                position === "fixed" ? "fixed end-0 top-0" : "relative"
+                position === "fixed" ? "fixed inset-e-0 top-0" : "relative"
             )}
         >
             <span
@@ -68,8 +68,8 @@ export function Loader({
                 }
                 className={cn(
                     "animate-spin rounded-full",
-                    "size-[var(--loader-size-small)]",
-                    "min-[750px]:size-[var(--loader-size)]"
+                    "size-(--loader-size-small)",
+                    "min-[750px]:size-(--loader-size)"
                 )}
             />
         </div>

@@ -53,7 +53,7 @@ export function DeleteTaskForm({ onClose, task, setActiveTask, setTasks, setPage
     return (
         <form onSubmit={handleSubmit} className="flex flex-col gap-4 p-2">
             <p>{t("delete_task_question")}</p>
-            <p className="break-words font-semibold" dir="auto">
+            <p className="wrap-break-word font-semibold" dir="auto">
                 {task.title}
             </p>
             <RandomCharactersVerification

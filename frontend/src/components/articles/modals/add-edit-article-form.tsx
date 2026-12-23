@@ -1,6 +1,6 @@
 "use client";
 import { useState, type CSSProperties, type KeyboardEvent } from "react";
-import { Controller, useForm, useWatch } from "react-hook-form";
+import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { useTranslation } from "react-i18next";
@@ -43,7 +43,7 @@ const LIMITS = { title: 300, summary: 1000, content: 40000 } as const;
 // The form is inside the modal: the lists of the selects must open above it.
 // Escape closes the list only, not the whole modal.
 const SELECT_LIST = {
-    className: "z-[200] max-h-72",
+    className: "z-200 max-h-72",
     onKeyUp: (e: KeyboardEvent): void => e.stopPropagation(),
 };
 
@@ -71,6 +71,8 @@ export type AddEditArticleFormPropsT = {
     theme?: ModalTheme;
     /** The article to edit. Without it the form creates a new article. */
     article?: ArticleTypes;
+    /** A new article starts with this title and markdown. */
+    draft?: { title: string; content: string };
 };
 
 function FieldHeader({ label, htmlFor, count, max }: { label: string; htmlFor?: string; count?: number; max?: number }) {
@@ -96,7 +98,7 @@ function FieldError({ message }: { message?: string }) {
 }
 
 /** Add an article or edit an existing one. Validated with zod; the markdown can be previewed. Texts live in articles.json. */
-export function AddEditArticleForm({ onClose, theme, article }: AddEditArticleFormPropsT): JSX.Element {
+export function AddEditArticleForm({ onClose, theme, article, draft }: AddEditArticleFormPropsT): JSX.Element {
     const { t, i18n } = useTranslation("articles");
     const { invalidateArticles } = useArticlesCache();
     const { token } = useAuth();
@@ -108,14 +110,15 @@ export function AddEditArticleForm({ onClose, theme, article }: AddEditArticleFo
         register,
         control,
         handleSubmit,
+        watch,
         setValue,
         formState: { errors },
     } = useForm<FormValues>({
         resolver: zodResolver(schema),
         defaultValues: {
-            title: article?.title ?? "",
+            title: article?.title ?? draft?.title.slice(0, LIMITS.title) ?? "",
             summary: article?.summary ?? "",
-            content: article?.content ?? "",
+            content: article?.content ?? draft?.content.slice(0, LIMITS.content) ?? "",
             image: article?.image ?? null,
             // a new article starts without a category: the author has to choose one
             category: article?.category ?? "",
@@ -155,13 +158,10 @@ export function AddEditArticleForm({ onClose, theme, article }: AddEditArticleFo
     // The modal shows its loader (centered, blocks the form) while the article is being saved.
     useModalBusy(loading);
 
-    const [title, summary, content, image, tags, category, language] = useWatch({ control, name: ["title", "summary", "content", "image", "tags", "category", "language"] });
+    const [title, summary, content, image, tags, category, language] = watch(["title", "summary", "content", "image", "tags", "category", "language"]);
     // the texts are typed in the article's language: their direction follows it
     const textDir = localeDirection(language);
 
-    const categories: string[] = [...ArticleCategories];
-    // Keep a legacy category selectable instead of silently changing it.
-    if (category && !categories.includes(category)) categories.push(category);
 
     const onSubmit = (values: FormValues): void => {
         if (loading) return;
@@ -298,7 +298,7 @@ export function AddEditArticleForm({ onClose, theme, article }: AddEditArticleFo
                             control={control}
                             name="category"
                             render={({ field }) => (
-                                <CategorySelect id="article-category" value={field.value} onChange={field.onChange} categories={categories} />
+                                <CategorySelect id="article-category" value={field.value} onChange={field.onChange} categories={ArticleCategories} />
                             )}
                         />
                         <FieldError message={errors.category?.message} />

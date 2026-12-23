@@ -8,7 +8,7 @@ import { ProfilePhotoElement } from "@/components/shared/elements/profile-photo-
 import { cn } from "@/shared/lib";
 import { AppRoutes } from "@/shared/routes";
 import { useNotificationActions } from "../hooks/useNotificationActions";
-import { getNotificationPath, verbText } from "../lib";
+import { getNotificationPath, getVerbKey } from "../lib";
 import type { NotificationTypes } from "../types";
 
 type Props = {
@@ -64,7 +64,7 @@ export function NotificationsList({ items, onNavigate, emptyText, className }: P
                                     </span>
                                 )}
                                 {/* unknown verbs fall back to the text of the server */}
-                                <span>{verbText(item, t)}</span>
+                                <span>{t(getVerbKey(item.verb), { defaultValue: item.message })}</span>
                             </Link>
                             {item.data.excerpt && (
                                 <p dir="auto" className="truncate text-sm text-muted-foreground">
