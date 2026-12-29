@@ -174,14 +174,13 @@ export const downloadTrackers = async (token: string | null) => {
     saveJsonFile(await request<object>(`${Endpoints.trackersCreate}/export`, { token }), "trackers")
 }
 
-type ExportedFileT = { trackers?: unknown; goals?: unknown } | null
+type ExportedFileT = { trackers?: unknown } | null
 
 /** Thrown when a picked file is not an export of trackers. `message` is a key of progress-tracker.json. */
 export class TrackersFileError extends Error {}
 
 /**
  * Adds the trackers of an exported file as new trackers (POST /trackers/import). Answers how many were added.
- * Files saved before the rename have their trackers under "goals".
  */
 export const importTrackers = async (text: string, token: string | null) => {
     let data: unknown
@@ -190,7 +189,7 @@ export const importTrackers = async (text: string, token: string | null) => {
     } catch {
         throw new TrackersFileError("trackers_import_error_not_json")
     }
-    const trackers = Array.isArray(data) ? data : ((data as ExportedFileT)?.trackers ?? (data as ExportedFileT)?.goals)
+    const trackers = Array.isArray(data) ? data : (data as ExportedFileT)?.trackers
     if (!Array.isArray(trackers) || trackers.length === 0) throw new TrackersFileError("trackers_import_error_no_trackers")
     return request<{ trackers: number; tasks: number }>(`${Endpoints.trackersCreate}/import`, { method: "POST", body: { trackers }, token })
 }
@@ -225,8 +224,7 @@ export const importTrackerTasks = async (trackerId: number, text: string, token:
         throw new TrackersFileError("trackers_import_error_not_json")
     }
     const file = data as ({ tasks?: unknown } & ExportedFileT)
-    // "goals": files saved before the rename
-    const trackers = (file?.trackers ?? file?.goals) as { tasks?: unknown }[] | undefined
+    const trackers = file?.trackers as { tasks?: unknown }[] | undefined
     const tasks = Array.isArray(data)
         ? data
         : Array.isArray(file?.tasks)
