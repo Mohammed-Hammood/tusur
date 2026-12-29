@@ -29,7 +29,7 @@ export const VisitorDefaultData: VisitorTypes = {
             backgroundColor: [10, 10, 10, 1],
             opacity: 100,
         },
-        goals: {
+        trackers: {
             progressBarVisibility: true,
         },
         sidebar: {

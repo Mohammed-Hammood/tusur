@@ -16,8 +16,8 @@ export type VisitorTypes = {
     }[];
     /** Articles opened on this device, newest first (see ARTICLES_HISTORY_LIMIT). */
     articles_history?: ArticleHistoryItemT[];
-    /** Trackers opened on this device, newest first (see TRACKERS_HISTORY_LIMIT); each one belongs to an account. The key keeps its old name: it is saved on the devices. */
-    goals_history?: TrackerHistoryItemT[];
+    /** Trackers opened on this device, newest first (see TRACKERS_HISTORY_LIMIT); each one belongs to an account. */
+    trackers_history?: TrackerHistoryItemT[];
     settings: SettingsT;
 }
 

@@ -16,5 +16,5 @@ export CORS_ALLOWED_ORIGINS="http://localhost:3000,http://127.0.0.1:3000,https:/
 export ADMIN_URL="admin/"
 export NUM_PROXIES=0
 
-.venv/bin/python manage.py migrate --noinput
+.venv/bin/python manage.py migrate --noinput --fake-initial
 exec .venv/bin/python manage.py runserver 127.0.0.1:8000

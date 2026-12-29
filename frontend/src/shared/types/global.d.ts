@@ -38,7 +38,7 @@ type SettingsT = {
         /** Space between the lines of the article text (a multiple of the font size). */
         lineHeight: number;
     }
-    goals: {
+    trackers: {
         progressBarVisibility: boolean;
     },
     footer: {

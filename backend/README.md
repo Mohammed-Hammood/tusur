@@ -10,7 +10,7 @@ cd backend
 python3 -m venv .venv
 .venv/bin/pip install -r requirements-dev.txt
 echo "DEBUG=True" >> .env             # dev (no other settings): SQLite, in-memory cache, console emails
-.venv/bin/python manage.py migrate
+.venv/bin/python manage.py migrate --fake-initial
 .venv/bin/python manage.py createsuperuser
 .venv/bin/python manage.py runserver   # HTTP (Daphne)
 ```

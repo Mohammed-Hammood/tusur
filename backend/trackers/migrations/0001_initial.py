@@ -45,7 +45,7 @@ class Migration(migrations.Migration):
                 ('views', models.PositiveIntegerField(default=0)),
                 ('last_viewed_at', models.DateTimeField(blank=True, null=True)),
                 ('created_at', models.DateTimeField(auto_now_add=True)),
-                ('tracker', models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, related_name='share_links', to='goals.tracker')),
+                ('tracker', models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, related_name='share_links', to='trackers.tracker')),
             ],
             options={
                 'ordering': ['-created_at'],
@@ -65,11 +65,11 @@ class Migration(migrations.Migration):
                 ('duration_ms', models.PositiveBigIntegerField(default=0)),
                 ('started_at', models.DateTimeField(blank=True, null=True)),
                 ('is_current', models.BooleanField(default=False)),
-                ('tracker', models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, related_name='tasks', to='goals.tracker')),
+                ('tracker', models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, related_name='tasks', to='trackers.tracker')),
             ],
             options={
                 'ordering': ['-created_at'],
-                'indexes': [models.Index(fields=['tracker', 'archived'], name='goals_task_tracker_e5304d_idx')],
+                'indexes': [models.Index(fields=['tracker', 'archived'], name='trackers_ta_tracker_631db8_idx')],
             },
         ),
     ]

@@ -84,29 +84,29 @@ export class Visitor {
     }
     /** The trackers of `userId` opened on this device, newest first. */
     getTrackersHistory(userId: number): TrackerHistoryItemT[] {
-        const all = Array.isArray(this.data.goals_history) ? this.data.goals_history : [];
+        const all = Array.isArray(this.data.trackers_history) ? this.data.trackers_history : [];
         return all.filter(item => item.user_id === userId);
     }
     /** Puts a tracker at the top of its account's list (once), keeping TRACKERS_HISTORY_LIMIT per account. */
     addTrackerHistory(item: Omit<TrackerHistoryItemT, "visited">): TrackerHistoryItemT[] {
-        const all = Array.isArray(this.data.goals_history) ? this.data.goals_history : [];
+        const all = Array.isArray(this.data.trackers_history) ? this.data.trackers_history : [];
         const mine = [
             { ...item, visited: new Date().toISOString() },
             ...all.filter(saved => saved.user_id === item.user_id && saved.id !== item.id),
         ].slice(0, TRACKERS_HISTORY_LIMIT);
-        this.data.goals_history = [...mine, ...all.filter(saved => saved.user_id !== item.user_id)];
+        this.data.trackers_history = [...mine, ...all.filter(saved => saved.user_id !== item.user_id)];
         this.save();
         return mine;
     }
     removeTrackerHistory(userId: number, id: number): TrackerHistoryItemT[] {
-        const all = Array.isArray(this.data.goals_history) ? this.data.goals_history : [];
-        this.data.goals_history = all.filter(item => !(item.user_id === userId && item.id === id));
+        const all = Array.isArray(this.data.trackers_history) ? this.data.trackers_history : [];
+        this.data.trackers_history = all.filter(item => !(item.user_id === userId && item.id === id));
         this.save();
         return this.getTrackersHistory(userId);
     }
     clearTrackersHistory(userId: number): TrackerHistoryItemT[] {
-        const all = Array.isArray(this.data.goals_history) ? this.data.goals_history : [];
-        this.data.goals_history = all.filter(item => item.user_id !== userId);
+        const all = Array.isArray(this.data.trackers_history) ? this.data.trackers_history : [];
+        this.data.trackers_history = all.filter(item => item.user_id !== userId);
         this.save();
         return [];
     }

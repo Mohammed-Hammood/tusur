@@ -25,8 +25,8 @@ export function SettingsForm({ onClose }: SettingsFormPropsT) {
         {
             id: "setting-trackers-progress",
             label: t("settings_trackers_progress_bar"),
-            checked: settings.goals.progressBarVisibility,
-            onChange: (value: boolean) => setSettings({ param: "goals", key: "progressBarVisibility", value }),
+            checked: settings.trackers.progressBarVisibility,
+            onChange: (value: boolean) => setSettings({ param: "trackers", key: "progressBarVisibility", value }),
         },
         {
             id: "setting-scroll-to-top",
@@ -54,7 +54,7 @@ export function SettingsForm({ onClose }: SettingsFormPropsT) {
         setSettings({ param: "progressBar", key: "isVisible", value: true });
         setSettings({ param: "scrollToTop", key: "isVisible", value: true });
         setSettings({ param: "pathBar", key: "isVisible", value: true });
-        setSettings({ param: "goals", key: "progressBarVisibility", value: true });
+        setSettings({ param: "trackers", key: "progressBarVisibility", value: true });
     };
 
     return (
