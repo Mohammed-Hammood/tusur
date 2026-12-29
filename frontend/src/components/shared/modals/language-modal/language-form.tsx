@@ -30,7 +30,19 @@ function getLocaleFromPath(pathname: string): LocaleT {
     return i18nConfig.locales.includes(first) ? first : i18nConfig.defaultLocale;
 }
 
-/** Language picker. Saving stores the choice in the NEXT_LOCALE cookie and opens the same page in the new language. */
+/**
+ * Remembers the language for 30 days (the middleware reads this cookie). `Secure` cookies are rejected on plain http,
+ * which made the middleware fall back to the old locale.
+ */
+const saveLocaleCookie = (locale: LocaleT): void => {
+    const secure = window.location.protocol === "https:" ? ";Secure" : "";
+    document.cookie = `NEXT_LOCALE=${locale};max-age=${30 * 24 * 60 * 60};path=/;SameSite=Lax${secure}`;
+};
+
+/**
+ * Language picker. Saving (with the button or a double click on a language) stores the choice in the NEXT_LOCALE
+ * cookie and opens the same page in the new language.
+ */
 export function LanguageForm({ onClose }: LanguageFormPropsT) {
     const { t } = useTranslation("common");
     const router = useRouter();
@@ -55,19 +67,16 @@ export function LanguageForm({ onClose }: LanguageFormPropsT) {
         return () => clearTimeout(id);
     }, [loading]);
 
-    const save = (): void => {
-        if (selected === currentLocale) return;
+    const save = (locale: LocaleT): void => {
+        if (loading || locale === currentLocale) return;
         try {
-            // Persist the choice. `Secure` cookies are rejected on plain http,
-            // which made the middleware fall back to the old locale.
-            const secure = window.location.protocol === "https:" ? ";Secure" : "";
-            document.cookie = `NEXT_LOCALE=${selected};max-age=${30 * 24 * 60 * 60};path=/;SameSite=Lax${secure}`;
+            saveLocaleCookie(locale);
 
             // Remove the current locale segment (if any) and add the new one.
             const parts = pathname.split("/"); // ["", "ru", "foo"]
             if (i18nConfig.locales.includes(parts[1] as LocaleT)) parts.splice(1, 1);
             const rest = parts.join("/");
-            const newPath = `/${selected}${rest === "/" ? "" : rest}${window.location.search}${window.location.hash}`;
+            const newPath = `/${locale}${rest === "/" ? "" : rest}${window.location.search}${window.location.hash}`;
 
             setLoading(true);
             router.push(newPath);
@@ -93,6 +102,7 @@ export function LanguageForm({ onClose }: LanguageFormPropsT) {
                             lang={item.lng}
                             dir="ltr"
                             onClick={() => setSelected(item.lng)}
+                            onDoubleClick={() => save(item.lng)}
                             className={cn(
                                 "flex w-full items-center justify-between gap-4 bg-transparent px-4 py-3 transition-colors",
                                 "hover:bg-accent/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
@@ -117,7 +127,7 @@ export function LanguageForm({ onClose }: LanguageFormPropsT) {
                 })}
             </div>
 
-            <Button type="button" className="mx-2 gap-2" onClick={save} disabled={selected === currentLocale || loading}>
+            <Button type="button" className="mx-2 gap-2" onClick={() => save(selected)} disabled={selected === currentLocale || loading}>
                 {loading && <RiLoader4Line aria-hidden className="h-4 w-4 animate-spin" />}
                 {t("language_save")}
             </Button>
