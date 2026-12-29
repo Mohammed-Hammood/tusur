@@ -1,5 +1,6 @@
 from rest_framework import serializers
 
+from core.auth import is_staff
 from core.serializers import LanguageField, LanguageFilter, TagSerializer
 from images.serializers import ImageBriefSerializer
 from profiles.serializers import AuthorSerializer
@@ -7,7 +8,13 @@ from profiles.serializers import AuthorSerializer
 from .choices import ARTICLE_CATEGORY_FILTER_VALUES, ARTICLE_CATEGORY_VALUES
 
 
+def can_see_ratings(request, article) -> bool:
+    """The average rating and the number of ratings are only for the author of the article (and the admins)."""
+    return is_staff(request) or (request.user.is_authenticated and article.author_id == request.user.id)
+
+
 class ArticleListSerializer(serializers.Serializer):
+    # `rating` and `ratings_count` are null for everybody who may not see them (can_see_ratings)
     id = serializers.IntegerField()
     title = serializers.CharField()
     slug = serializers.CharField()
@@ -19,9 +26,15 @@ class ArticleListSerializer(serializers.Serializer):
     is_public = serializers.BooleanField()
     author_id = serializers.IntegerField(allow_null=True)
     rating = serializers.FloatField(allow_null=True, default=None)
-    ratings_count = serializers.IntegerField(default=0)
+    ratings_count = serializers.IntegerField(allow_null=True, default=0)
     created_at = serializers.DateTimeField()
     updated_at = serializers.DateTimeField()
+
+    def to_representation(self, instance) -> dict:
+        data = super().to_representation(instance)
+        if not can_see_ratings(self.context["request"], instance):
+            data["rating"] = data["ratings_count"] = None
+        return data
 
 
 class ArticleSerializer(ArticleListSerializer):
@@ -70,8 +83,9 @@ class RatingSerializer(serializers.Serializer):
 
 class MyRatingSerializer(serializers.Serializer):
     rating = serializers.IntegerField(allow_null=True)
+    # null for everybody but the author of the article and the admins
     article_rating = serializers.FloatField(allow_null=True)
-    article_ratings_count = serializers.IntegerField()
+    article_ratings_count = serializers.IntegerField(allow_null=True)
 
 
 class RaterSerializer(serializers.Serializer):

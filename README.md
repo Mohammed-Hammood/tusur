@@ -20,7 +20,7 @@ Course project for «Разработка приложений» (TUSUR).
 - **Frontend:** Next.js, React, TypeScript, Tailwind CSS, TanStack Query, Zustand, i18next, Chart.js
 - **Backend:** Python, Django, Django REST Framework, Django Channels (websockets)
 - **Data:** PostgreSQL, Redis
-- **Deployment:** Docker Compose, Caddy (HTTPS), GitHub Actions, Beget VPS
+- **Deployment:** Docker Compose, nginx (HTTPS), GitHub Actions, Beget VPS
 
 ## Run locally
 

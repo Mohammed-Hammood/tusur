@@ -157,8 +157,9 @@ export type BackendArticleT = {
     is_public: boolean;
     /** The id of the author (also in the list items, which have no `author`); null when the user was deleted. */
     author_id: number | null;
+    /** Both are null for everybody but the author and the admins. */
     rating: number | null;
-    ratings_count: number;
+    ratings_count: number | null;
     created_at: string;
     updated_at: string;
     author?: BackendAuthorT | null;
@@ -170,7 +171,7 @@ export type BackendArticleT = {
 const NO_AUTHOR: BackendAuthorT = { id: 0, handle: "", full_name: "", avatar: null };
 
 /** An article of the new API, in the frontend's shape. */
-export function toArticle(a: BackendArticleT): ArticleTypes & { slug: string; rating: number | null; ratings_count: number } {
+export function toArticle(a: BackendArticleT): ArticleTypes & { slug: string; rating: number | null; ratings_count: number | null } {
     const author = a.author ?? { ...NO_AUTHOR, id: a.author_id ?? 0 };
     return {
         id: a.id,

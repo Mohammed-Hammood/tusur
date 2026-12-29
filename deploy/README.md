@@ -6,8 +6,8 @@
 | https://tusur-api.worldoftechnology.net | the API, uploaded images, notifications websocket (Django) |
 
 Every push to `main` runs the tests (`.github/workflows/ci.yml`). When they pass, GitHub Actions
-builds the two images, pushes them to `ghcr.io`, copies `compose.yaml` and `Caddyfile` to the server and
-restarts the containers. Caddy obtains and renews the HTTPS certificates by itself.
+builds the two images, pushes them to `ghcr.io`, copies `compose.yaml` and `nginx.conf.template` to the server and
+restarts the containers. nginx obtains and renews the HTTPS certificates by itself (Let's Encrypt, `ngx_http_acme_module`).
 
 ## One-time setup
 
@@ -16,7 +16,7 @@ restarts the containers. Caddy obtains and renews the HTTPS certificates by itse
    2 GB of swap, opens only ports 22, 80 and 443, and creates `/opt/wt`.
 2. **DNS.** Add two `A` records pointing to the server's IP:
    `tusur.worldoftechnology.net` and `tusur-api.worldoftechnology.net`. In Cloudflare set both to
-   **DNS only** (grey cloud): Caddy on the server gets the HTTPS certificates itself.
+   **DNS only** (grey cloud): nginx on the server gets the HTTPS certificates itself.
 3. **SSH key for GitHub.** On your computer: `ssh-keygen -t ed25519 -f wt-deploy -N ""`.
    Append `wt-deploy.pub` to `~/.ssh/authorized_keys` of the deploy user on the server
    (that user must be able to run `docker`: root, or a member of the `docker` group).
@@ -37,7 +37,7 @@ restarts the containers. Caddy obtains and renews the HTTPS certificates by itse
 ```sh
 cd /opt/wt
 docker compose ps                     # state of the containers
-docker compose logs -f api            # logs of Django (also: frontend, caddy, db, redis)
+docker compose logs -f api            # logs of Django (also: frontend, nginx, db, redis)
 docker compose exec api python manage.py createsuperuser
 ```
 
@@ -45,4 +45,4 @@ The images on `ghcr.io` are private when the repository is: GitHub Actions logs 
 by hand, log in first with a personal access token that has `read:packages`:
 `echo <token> | docker login ghcr.io -u <github-user> --password-stdin`.
 
-Data lives in Docker volumes (`postgres_data`, `media`, `redis_data`, `caddy_data`); a deploy never removes it.
+Data lives in Docker volumes (`postgres_data`, `media`, `redis_data`, `nginx_acme`); a deploy never removes it.

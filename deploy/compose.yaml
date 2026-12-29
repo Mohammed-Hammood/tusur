@@ -1,6 +1,6 @@
 name: wt
 
-# Production on one server (Beget VPS): Caddy (HTTPS) -> Next.js and Django, with PostgreSQL and Redis.
+# Production on one server (Beget VPS): nginx (HTTPS) -> Next.js and Django, with PostgreSQL and Redis.
 #   https://tusur.worldoftechnology.net       the site (frontend/)
 #   https://tusur-api.worldoftechnology.net   the API and the notifications websocket (backend/)
 # The images are built and pushed by GitHub Actions (.github/workflows/ci.yml); see deploy/README.md.
@@ -11,17 +11,17 @@ x-domains: &domains
     API_DOMAIN: ${API_DOMAIN:-tusur-api.worldoftechnology.net}
 
 services:
-    caddy:
-        image: caddy:2
+    nginx:
+        image: nginx:1.30-alpine
+        # the module that gets the HTTPS certificates comes with the image, but it is not loaded by default
+        command: ["nginx", "-g", "load_module modules/ngx_http_acme_module.so; daemon off;"]
         ports:
             - 80:80
             - 443:443
-            - 443:443/udp
         environment: *domains
         volumes:
-            - ./Caddyfile:/etc/caddy/Caddyfile:ro
-            - caddy_data:/data
-            - caddy_config:/config
+            - ./nginx.conf.template:/etc/nginx/templates/default.conf.template:ro
+            - nginx_acme:/var/lib/nginx-acme
         networks:
             default:
                 # Server-side rendering calls the API by its public address; inside Docker it lands here
@@ -99,5 +99,4 @@ volumes:
     postgres_data:
     redis_data:
     media:
-    caddy_data:
-    caddy_config:
+    nginx_acme:

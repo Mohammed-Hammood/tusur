@@ -59,7 +59,7 @@ from the repository root.
 | `images` | Gallery: any logged in user publishes images (upload, validated, max size; or a link) and edits / deletes their own, admins moderate every image; tags, categories, search |
 | `articles` | Markdown articles (sanitized HTML) written by any logged in user (the author edits / deletes them; admins moderate every article), drafts for their author (`?mine=true`: my articles), filters, 1-5 ratings, comments with one level of replies and likes (`/api/articles/<id>/comments`, `/api/articles/comments/<id>[/like]`), their own 52 categories (`articles/choices.py`, same as the frontend `ArticleCategories`) |
 | `trackers` | Trackers (of a type: subject, goal, language, skill, work, project, habit, course), tasks with a timer (one running at a time), analytics, secret share links |
-| `notifications` | Notifications of a user: comments on their articles, replies to and likes of their comments, ratings of their articles (never for their own actions); read / unread, delete, load older; the frontend polls the unread count |
+| `notifications` | Notifications of a user: comments on their articles, replies to and likes of their comments, ratings of their articles (never for their own actions); read / unread, delete, load older; the unread count is pushed through a websocket |
 
 ## Old → new endpoints (for the frontend)
 

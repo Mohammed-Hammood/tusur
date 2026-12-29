@@ -100,13 +100,13 @@ jobs:
       packages: read
     steps:
       - uses: actions/checkout@v4
-      - name: Copy the compose file and the Caddyfile
+      - name: Copy the compose file and the nginx configuration
         uses: appleboy/scp-action@v0.1.7
         with:
           host: ${{ secrets.TUSUR_SSH_HOST }}
           username: ${{ secrets.TUSUR_SSH_USER }}
           key: ${{ secrets.TUSUR_SSH_KEY }}
-          source: deploy/compose.yaml,deploy/Caddyfile
+          source: deploy/compose.yaml,deploy/nginx.conf.template
           target: /opt/wt
           strip_components: 1
       - name: Pull the new images and restart

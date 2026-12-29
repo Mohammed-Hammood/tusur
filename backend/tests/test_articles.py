@@ -77,15 +77,26 @@ def test_update_article(staff_api):
     assert res.json()["title"] == "Hello world"
 
 
+def test_rating_average_is_only_for_the_author_and_admins(anon, api, other_api, staff_api):
+    article_id = api.post("/articles", ARTICLE).json()["id"]
+    other_api.put(f"/articles/{article_id}/rating", {"rating": 4})
+    for client, expected in ((anon, (None, None)), (other_api, (None, None)), (api, (4.0, 1)), (staff_api, (4.0, 1))):
+        for article in (client.get(f"/articles/{article_id}").json(), client.get("/articles").json()["items"][0]):
+            assert (article["rating"], article["ratings_count"]) == expected
+
+
 def test_ratings(api, other_api, staff_api):
     article_id = staff_api.post("/articles", ARTICLE).json()["id"]
     assert api.put(f"/articles/{article_id}/rating", {"rating": 6}).status_code == 422
-    assert api.put(f"/articles/{article_id}/rating", {"rating": 5}).json()["article_rating"] == 5
+    assert api.put(f"/articles/{article_id}/rating", {"rating": 5}).json()["rating"] == 5
     other_api.put(f"/articles/{article_id}/rating", {"rating": 2})
     res = api.put(f"/articles/{article_id}/rating", {"rating": 4})
-    assert res.json() == {"rating": 4, "article_rating": 3.0, "article_ratings_count": 2}
+    # the average and the number of ratings are only for the author and the admins
+    assert res.json() == {"rating": 4, "article_rating": None, "article_ratings_count": None}
+    summary = staff_api.get(f"/articles/{article_id}/rating").json()
+    assert summary == {"rating": None, "article_rating": 3.0, "article_ratings_count": 2}
 
-    listed = api.get("/articles", {"order": "rating"}).json()["items"][0]
+    listed = staff_api.get("/articles", {"order": "rating"}).json()["items"][0]
     assert listed["rating"] == 3.0 and listed["ratings_count"] == 2
     assert Article.objects.with_rating().search("hello").get().ratings_count == 2
 

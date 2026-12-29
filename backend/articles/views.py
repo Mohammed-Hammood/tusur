@@ -35,6 +35,7 @@ from .serializers import (
     RaterSerializer,
     RatersSerializer,
     RatingSerializer,
+    can_see_ratings,
 )
 
 ORDERING = {
@@ -134,7 +135,9 @@ class ArticleView(ApiView):
         return Response(status=status.HTTP_204_NO_CONTENT)
 
 
-def _rating_summary(article: Article, mine: ArticleRating | None) -> dict:
+def _rating_summary(request, article: Article, mine: ArticleRating | None) -> dict:
+    if not can_see_ratings(request, article):
+        return {"rating": mine.rating if mine else None, "article_rating": None, "article_ratings_count": None}
     stats = article.ratings.aggregate(avg=Avg("rating"), count=Count("id"))
     return {
         "rating": mine.rating if mine else None,
@@ -150,7 +153,7 @@ class ArticleRatingView(ApiView):
     @extend_schema(responses=MyRatingSerializer)
     def get(self, request, article_id: int):
         article = self._article(request, article_id)
-        return Response(_rating_summary(article, article.ratings.filter(user=request.user).first()))
+        return Response(_rating_summary(request, article, article.ratings.filter(user=request.user).first()))
 
     @extend_schema(request=RatingSerializer, responses=MyRatingSerializer)
     def put(self, request, article_id: int):
@@ -159,14 +162,14 @@ class ArticleRatingView(ApiView):
         data = body(request, RatingSerializer)
         mine, _ = ArticleRating.objects.update_or_create(article=article, user=request.user, defaults=data)
         notify(request.user, article.author, Notification.Verb.ARTICLE_RATED, article, rating=mine.rating)
-        return Response(_rating_summary(article, mine))
+        return Response(_rating_summary(request, article, mine))
 
     @extend_schema(responses=MyRatingSerializer)
     def delete(self, request, article_id: int):
         article = self._article(request, article_id)
         article.ratings.filter(user=request.user).delete()
         unnotify(request.user, article.author, Notification.Verb.ARTICLE_RATED, article)
-        return Response(_rating_summary(article, None))
+        return Response(_rating_summary(request, article, None))
 
 
 class ArticleRatersView(ApiView):
@@ -174,7 +177,7 @@ class ArticleRatersView(ApiView):
     def get(self, request, article_id: int):
         """Who rated the article, newest first, with the average. Only for its author (and the admins)."""
         article = get_object_or_404(Article.objects.visible_to(request.user), id=article_id)
-        if not (is_staff(request) or article.author_id == request.user.id):
+        if not can_see_ratings(request, article):
             raise ApiError(403, "Only the author can see who rated the article.")
         ratings = article.ratings.select_related("user__profile__avatar").order_by("-updated_at", "-id")
         page, count = page_of(request, ratings)
