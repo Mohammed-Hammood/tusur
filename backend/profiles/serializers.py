@@ -2,9 +2,10 @@ from rest_framework import serializers
 
 from images.serializers import ImageBriefSerializer
 
+# [r] The following serializers for profiles.
 
 class AuthorSerializer(serializers.Serializer):
-    """The author of something (post, comment, article, message). Built from a User."""
+    # [r] The author of something (post, comment, article). it's built from a User.
 
     id = serializers.IntegerField()
     handle = serializers.CharField(source="profile.handle")
@@ -13,7 +14,7 @@ class AuthorSerializer(serializers.Serializer):
 
 
 class ProfileCardSerializer(serializers.Serializer):
-    """A profile in a list (the users list)."""
+    # [r] A profile in a list (the users list).
 
     id = serializers.IntegerField(source="user_id")
     handle = serializers.CharField()
@@ -25,7 +26,7 @@ class ProfileCardSerializer(serializers.Serializer):
 
 
 class ProfileSerializer(ProfileCardSerializer):
-    """A profile as anyone sees it."""
+    # [r] A profile as anyone sees it
 
     patronymic = serializers.CharField()
     cover = ImageBriefSerializer(allow_null=True)
@@ -34,7 +35,7 @@ class ProfileSerializer(ProfileCardSerializer):
 
 
 class MyProfileSerializer(ProfileSerializer):
-    """The logged in user's own profile, with the private fields."""
+    # [r]the logged in user's own profile, with the private fields
 
     email = serializers.EmailField(source="user.email")
     is_email_verified = serializers.BooleanField(source="user.is_email_verified")

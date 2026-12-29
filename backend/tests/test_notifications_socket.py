@@ -1,4 +1,4 @@
-"""The real-time websocket of the unread count (ws(s)://<host>/api/notifications/ws)."""
+# [r] The real-time websocket of the unread count
 
 import asyncio
 
@@ -13,7 +13,7 @@ from notifications.models import Notification
 from notifications.realtime import publish_on_commit
 from notifications.services import notify
 
-# on_commit callbacks (the pushes) only run when the test really commits
+# [r] on_commit callbacks (the pushes) only run when the test really commits
 pytestmark = pytest.mark.django_db(transaction=True)
 
 ORIGIN = (b"origin", b"http://localhost:3000")
@@ -39,14 +39,11 @@ def test_socket_pushes_the_unread_count(user, other_user):
         socket = _socket()
         try:
             assert await _login(socket, token) == 0
-            # another user comments: the count arrives without asking
             await sync_to_async(notify)(other_user, user, "article_commented")
             assert await socket.receive_json_from(timeout=5) == {"type": "unread", "unread": 1}
-            # "read all" is a bulk update (no signals): it is pushed by hand
             await sync_to_async(lambda: Notification.objects.filter(recipient=user).update(is_read=True))()
             await sync_to_async(publish_on_commit)(user.pk)
             assert await socket.receive_json_from(timeout=5) == {"type": "unread", "unread": 0}
-            # keep-alive
             await socket.send_json_to({"type": "ping"})
             assert await socket.receive_json_from(timeout=5) == {"type": "pong"}
         finally:
@@ -116,7 +113,6 @@ def test_read_all_endpoint_pushes(api, user, other_user):
         sent.clear()
         assert api.post("/notifications/read-all").status_code == 204
         assert sent == [user.pk]
-        # nothing unread: nothing to push
         assert api.post("/notifications/read-all").status_code == 204
         assert sent == [user.pk]
     finally:

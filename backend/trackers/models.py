@@ -16,7 +16,7 @@ class Status(models.TextChoices):
 
 
 class TrackerType(models.TextChoices):
-    """What a tracker follows. The keys are the API's; the frontend translates the labels."""
+    # [r] What a tracker follows. The keys are the API's; the frontend translates the labels
 
     SUBJECT = "subject"
     GOAL = "goal"
@@ -42,7 +42,6 @@ class Tracker(TimeStampedModel):
     cover = models.ForeignKey("images.Image", null=True, blank=True, on_delete=models.SET_NULL, related_name="+")
     status = models.CharField(max_length=10, choices=Status.choices, default=Status.ACTIVE, db_index=True)
     archived = models.BooleanField(default=False)
-    # Counted in the "completed trackers" progress.
     count_in_progress = models.BooleanField(default=True)
 
     objects = TrackerQuerySet.as_manager()
@@ -55,9 +54,8 @@ class Tracker(TimeStampedModel):
 
 
 class Task(TimeStampedModel):
-    """
-    A piece of work on a tracker, with a timer. `duration_ms` is the time already recorded;
-    while the timer runs `started_at` is set and the running time is added on stop.
+    """ [r] the task is a piece of work on a tracker, with a timer. `duration_ms` is the time already recorded;
+        while the timer runs `started_at` is set and the running time is added on stop
     """
 
     tracker = models.ForeignKey(Tracker, on_delete=models.CASCADE, related_name="tasks")
@@ -68,7 +66,7 @@ class Task(TimeStampedModel):
     archived = models.BooleanField(default=False)
     duration_ms = models.PositiveBigIntegerField(default=0)
     started_at = models.DateTimeField(null=True, blank=True)
-    # The task selected on the tracker page (one per tracker).
+    # [r] thetask selected on the tracker page (only one per tracker)
     is_current = models.BooleanField(default=False)
 
     class Meta:
@@ -84,7 +82,7 @@ class Task(TimeStampedModel):
 
     @property
     def elapsed_ms(self) -> int:
-        """Recorded time plus the running time, if the timer is on."""
+        # [r] recorded time plus the running time, if the timer is on
         running = 0
         if self.started_at is not None:
             running = max(0, int((timezone.now() - self.started_at).total_seconds() * 1000))
@@ -96,17 +94,16 @@ def _share_token() -> str:
 
 
 class TrackerShareLink(models.Model):
-    """
-    A secret link that shows a tracker and all its tasks (read only) to anyone who has it.
+    """ [r] a secret link that shows a tracker and all its tasks (read only) to anyone who has it.
     A tracker can have several links (one per person it is shared with), each with its own
-    expiry; the owner can delete any of them at any time, and then it stops working.
+    expiry; the owner can delete any of them at any time, and then it stops working
     """
 
     tracker = models.ForeignKey(Tracker, on_delete=models.CASCADE, related_name="share_links")
-    # Who the link is for ("For my teacher"); only the owner sees it.
+    # [r] who the link is for; only the owner sees it.
     name = models.CharField(max_length=100, blank=True)
     token = models.CharField(max_length=40, unique=True, default=_share_token)
-    # None = never expires.
+    # [r] None = never expires
     expires_at = models.DateTimeField(null=True, blank=True)
     views = models.PositiveIntegerField(default=0)
     last_viewed_at = models.DateTimeField(null=True, blank=True)

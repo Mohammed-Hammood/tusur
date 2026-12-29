@@ -18,14 +18,14 @@ def _code_from_last_email() -> str:
 def test_register_returns_a_working_token_and_sends_a_code(anon):
     res = anon.post(
         "/accounts/register",
-        {"email": "New@Example.com", "password": PASSWORD, "first_name": "Ada", "last_name": "L"},
+        {"email": "mohammed@yandex.ru", "password": PASSWORD, "first_name": "Mohammed", "last_name": "Hammood"},
     )
     assert res.status_code == 201, res.json()
     body = res.json()
-    assert body["profile"]["email"] == "new@example.com"
-    assert body["profile"]["first_name"] == "Ada"
+    assert body["profile"]["email"] == "mohammed@yandex.ru"
+    assert body["profile"]["first_name"] == "Mohammed"
     assert body["profile"]["is_email_verified"] is False
-    assert len(mail.outbox) == 1  # the verification code
+    assert len(mail.outbox) == 1  # [r] the verification code
 
     res = anon.client.get("/api/profiles/me", HTTP_AUTHORIZATION=f"Token {body['token']}")
     assert res.status_code == 200
@@ -88,7 +88,7 @@ def test_email_verification(api, user):
     user.refresh_from_db()
     assert user.is_email_verified
     assert api.get("/profiles/me").json()["is_email_verified"] is True
-    assert api.post("/accounts/email/send-code").status_code == 409  # nothing left to verify
+    assert api.post("/accounts/email/send-code").status_code == 409  # [r] nothing left to verify
 
 
 def test_verification_code_stops_working_after_too_many_attempts(api, user):
@@ -134,7 +134,7 @@ def test_weak_password_answers_the_same_for_unknown_emails(anon):
 
 def test_password_reset(anon, user):
     assert anon.post("/accounts/password-reset/request", {"email": "nobody@example.com"}).status_code == 204
-    assert len(mail.outbox) == 0  # nothing tells who has an account
+    assert len(mail.outbox) == 0  # [r] nothing tells who has an account
 
     old_session = Api(user)
     assert anon.post("/accounts/password-reset/request", {"email": user.email}).status_code == 204
@@ -146,7 +146,6 @@ def test_password_reset(anon, user):
     assert res.status_code == 204
     assert old_session.get("/profiles/me").status_code == 401
     assert anon.post("/accounts/login", {"email": user.email, "password": "brand-New-pass-789"}).status_code == 200
-    # The code works once.
     res = anon.post(
         "/accounts/password-reset/confirm", {"email": user.email, "code": code, "new_password": "x-Another-pass-1"}
     )
@@ -162,7 +161,7 @@ def test_change_email_needs_password_and_new_verification(api, user, other_user)
     assert res.status_code == 200
     assert res.json()["email"] == "new@example.com"
     assert res.json()["is_email_verified"] is False
-    assert mail.outbox[-1].to == ["new@example.com"]  # a code to the new address
+    assert mail.outbox[-1].to == ["new@example.com"]  # [r] a code to the new address
 
 
 def test_delete_account_needs_the_password(api, user):
@@ -178,7 +177,7 @@ def test_login_is_rate_limited_per_ip(anon, user):
     codes = [attempt("10.0.0.1") for _ in range(11)]
     assert codes[:10] == [401] * 10
     assert codes[-1] == 429
-    assert attempt("10.0.0.2") == 401  # another visitor is not blocked
+    assert attempt("10.0.0.2") == 401  # [r] another visitor is not blocked
 
 
 def test_rate_limits_have_separate_counters(anon, api, user):

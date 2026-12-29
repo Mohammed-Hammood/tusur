@@ -16,7 +16,7 @@ class FakeResponse:
 
 @pytest.fixture
 def resend(settings, monkeypatch):
-    """The Resend backend with a fake API: the requests it gets, and the answer it gives (`response`)."""
+    # [r] the Resend backend with a fake API
     settings.EMAIL_BACKEND = "core.email.ResendBackend"
     settings.RESEND_API_KEY = "test-key"
     settings.DEFAULT_FROM_EMAIL = "World of Technology <no-reply@worldoftechnology.net>"

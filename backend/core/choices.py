@@ -1,6 +1,7 @@
-"""Choices shared by several apps: the categories of images, and the content languages.
+"""
+[r] choices shared by several apps: the categories of images, and the content languages.
 
-Articles have their own categories: `articles.choices`.
+[r] articles have their own categories: `articles.choices`.
 """
 
 from django.db import models
@@ -117,7 +118,6 @@ CATEGORY_CHOICES = [
     ("victory", "Victory"),
     ("war", "War"),
     ("wisdom", "Wisdom"),
-    # the categories of the frontend that were missing (shared/constants/categories.ts)
     ("backend", "Backend"),
     ("character", "Character"),
     ("city", "City"),
@@ -133,7 +133,6 @@ CATEGORY_CHOICES = [
 ]
 
 CATEGORY_VALUES = tuple(value for value, _ in CATEGORY_CHOICES)
-# Filters accept "all" too.
 CATEGORY_FILTER_VALUES = ("all", *CATEGORY_VALUES)
 LANGUAGE_VALUES = tuple(Language.values)
 LANGUAGE_FILTER_VALUES = ("all", *LANGUAGE_VALUES)

@@ -12,8 +12,6 @@ class Notification(models.Model):
     recipient = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="notifications")
     actor = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, on_delete=models.CASCADE, related_name="+")
     verb = models.CharField(max_length=30, choices=Verb.choices)
-    # What the notification is about, e.g. ("articlecomment", 12). `data` keeps what the client needs to show
-    # and link it (the article, the comment, a short excerpt, the rating).
     target_type = models.CharField(max_length=30, blank=True)
     target_id = models.BigIntegerField(null=True, blank=True)
     data = models.JSONField(default=dict, blank=True)
@@ -24,7 +22,7 @@ class Notification(models.Model):
         ordering = ["-created_at"]
         indexes = [
             models.Index(fields=["recipient", "is_read", "-created_at"]),
-            # Deleting an article / comment deletes its notifications (notifications/apps.py).
+            # [r] when deleting an article / comment,  deletes its notifications
             models.Index(fields=["target_type", "target_id"], name="notification_target_idx"),
         ]
 

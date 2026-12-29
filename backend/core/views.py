@@ -10,12 +10,7 @@ SUPERUSER = [IsSuperuser]
 
 
 class ApiView(APIView):
-    """
-    An APIView whose permissions (and rate limits) can differ per HTTP method:
-
-        permissions = {"GET": PUBLIC, "POST": STAFF}   # the other methods: logged in users
-        throttles = {"POST": limit("auth", "10/min")}  # the other methods: the API default
-    """
+    # [r] APIView whose permissions (and rate limits) can differ per HTTP method
 
     permissions: dict[str, list] = {}
     throttles: dict[str, list] = {}

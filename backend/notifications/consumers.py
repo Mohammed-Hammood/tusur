@@ -1,14 +1,7 @@
 """
-`ws(s)://<host>/api/notifications/ws`: the websocket that pushes the logged in user's unread count.
-
+[r] the websocket that pushes the logged in user's unread count.
 The token never goes in the URL (URLs end up in logs): the browser opens the socket, then sends it as the
 first message. Every message is JSON.
-
-    client -> {"type": "auth", "token": "<token>"}    first, within AUTH_TIMEOUT_SECONDS
-    server <- {"type": "unread", "unread": 3}          at once after the login, then after every change
-    client -> {"type": "ping"}                         any time after the login (keeps proxies from closing it)
-    server <- {"type": "pong"}
-
 The socket is closed with code 4401 when the token is missing, refused, or comes too late.
 """
 
@@ -65,7 +58,6 @@ class NotificationsConsumer(AsyncJsonWebsocketConsumer):
                 return
             self.user_id = user_id
             self._auth_timer.cancel()
-            # joined first, then the current count: no change can fall between the two
             self.group = group_name(user_id)
             await self.channel_layer.group_add(self.group, self.channel_name)
             await self.notifications_unread(await database_sync_to_async(unread_event)(user_id))
@@ -73,5 +65,4 @@ class NotificationsConsumer(AsyncJsonWebsocketConsumer):
             await self.send_json({"type": "pong"})
 
     async def notifications_unread(self, event: dict) -> None:
-        """Called by the channel layer (realtime.publish)."""
         await self.send_json({"type": "unread", "unread": event["unread"]})

@@ -1,10 +1,5 @@
 """
-Cache of the public read endpoints (Redis in production, see CACHES in settings.py).
-
-Only anonymous GET requests are cached: logged in users can see their own drafts and private images, so their
-answers differ per user. The keys carry a version per section ("articles", "images"); any change of the data a
-section shows bumps its version (signals connected in `connect_invalidation`), so a stale answer is never served.
-RESPONSE_CACHE_SECONDS is only the upper bound of how long an unused answer stays in the cache.
+[r] cache of the public read endpoints (Redis in production, see CACHES in settings.py).
 """
 
 from __future__ import annotations
@@ -22,7 +17,7 @@ from rest_framework.response import Response
 
 log = logging.getLogger(__name__)
 
-# Which models each section shows (an article card shows its author's profile and its cover image, ...).
+# [r] Which models each section shows (an article card shows its author's profile and its cover image, ...).
 SECTIONS: dict[str, list[str]] = {
     "articles": [
         "articles.Article",
@@ -46,22 +41,21 @@ def version(section: str) -> int:
 
 
 def bump(section: str) -> None:
-    """Makes every cached answer of the section stale."""
+    """[r] Makes every cached answer of the section stale."""
     try:
         cache.incr(_version_key(section))
-    except ValueError:  # not in the cache yet (or evicted): any new value is a new version
+    except ValueError: 
         cache.set(_version_key(section), version(section) + 1, timeout=None)
 
 
 def cached_for_anonymous(section: str):
-    """Decorator of an `ApiView.get` method: anonymous answers come from the cache when they can."""
+    """[r] decorator of an `ApiView.get` method: anonymous answers come from the cache when they can."""
 
     def decorator(method):
         @functools.wraps(method)
         def wrapper(self, request, *args, **kwargs):
             if request.user.is_authenticated:
                 return method(self, request, *args, **kwargs)
-            # scheme and host too: uploaded images get absolute URLs built from them (images/serializers.py)
             path = hashlib.sha256(request.build_absolute_uri().encode()).hexdigest()[:32]
             key = f"resp:{section}:v{version(section)}:{path}"
             try:
@@ -89,7 +83,7 @@ def cached_for_anonymous(section: str):
 
 def connect_invalidation() -> None:
     """
-    Bumps the sections when the data they show is saved or deleted: at once, and again after the commit (an answer
+    [r] Bumps the sections when the data they show is saved or deleted: at once, and again after the commit (an answer
     cached by another request while the transaction was still open would show the old data).
     """
     by_model: dict[str, set[str]] = {}

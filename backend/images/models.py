@@ -17,11 +17,7 @@ class ImageQuerySet(models.QuerySet):
 
 
 class Image(TimeStampedModel):
-    """
-    An image used by the site: either an uploaded `file` or an external `url` (CDN).
-    Images in the gallery (`in_gallery`) are chosen by admins; the ones users upload for their profile
-    stay out of it.
-    """
+    # [r] An image used by the site: either an uploaded file or an external url (CDN)
 
     title = models.CharField(max_length=300, default="image")
     description = models.TextField(blank=True)

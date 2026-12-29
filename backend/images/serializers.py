@@ -5,19 +5,18 @@ from core.serializers import CategoryField, CategoryFilter, TagSerializer
 
 
 def absolute_src(image, context) -> str:
-    """Uploaded files are served by this server: give the frontend (another origin) a full URL."""
+    # [r] the uploaded files are served by this server: it gives the frontend a full URL
     src = image.src
     if not src or not src.startswith("/"):
         return src
     request = (context or {}).get("request")
     if request is not None:
         return request.build_absolute_uri(src)
-    # Built outside a request (e.g. a management command): the public address of the API, when it is known.
     return f"{settings.API_ORIGIN}{src}" if settings.API_ORIGIN else src
 
 
 class ImageBriefSerializer(serializers.Serializer):
-    """An image inside another object (profile picture, article cover, ...)."""
+    # [r] This serializer is used to display a brief version of an image inside another object (profile picture, article cover, ...)
 
     id = serializers.IntegerField()
     title = serializers.CharField()
@@ -38,7 +37,7 @@ class ImageSerializer(ImageBriefSerializer):
 
 
 class ImageCreateSerializer(serializers.Serializer):
-    """An image added by its link (any logged in user). Files are uploaded with `ImageUploadSerializer`."""
+    # [r] This serializer is used to create a new image by providing its URL (by any logged in user)
 
     url = serializers.URLField(max_length=1000)
     title = serializers.CharField(max_length=300, default="image")

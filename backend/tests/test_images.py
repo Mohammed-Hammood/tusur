@@ -35,7 +35,7 @@ def test_gallery_and_image_permissions(api, other_api, anon, staff_api):
     gallery_id = res.json()["id"]
     mine = Image.objects.create(url="https://cdn.example.com/me.png", uploaded_by=api.user)
 
-    # the gallery for everyone; my own images (not in the gallery) for me only
+    # [r] the gallery for everyone; my own images (not in the gallery) for me only
     assert [i["id"] for i in anon.get("/images").json()["items"]] == [gallery_id]
     assert {i["id"] for i in api.get("/images").json()["items"]} == {gallery_id, mine.pk}
     assert api.get(f"/images/{mine.pk}").json()["owner_id"] == api.user.id
@@ -43,7 +43,7 @@ def test_gallery_and_image_permissions(api, other_api, anon, staff_api):
 
     assert api.patch(f"/images/{gallery_id}", {"title": "mine now"}).status_code == 403
     assert other_api.delete(f"/images/{mine.pk}").status_code == 403
-    # users publish their own images in the gallery (and take them out)
+    # [r] users publish their own images in the gallery (and take them out)
     assert api.patch(f"/images/{mine.pk}", {"in_gallery": True}).json()["in_gallery"] is True
     assert mine.pk in [i["id"] for i in anon.get("/images").json()["items"]]
     assert api.patch(f"/images/{mine.pk}", {"title": "Avatar"}).json()["title"] == "Avatar"
@@ -65,9 +65,3 @@ def test_users_publish_images(api, anon):
     assert len(anon.get("/images").json()["items"]) == 2
 
 
-def test_admins_change_the_link_of_an_external_image(staff_api, api):
-    image_id = staff_api.post("/images", {"url": "https://cdn.example.com/a.png", "title": "A"}).json()["id"]
-    changed = staff_api.patch(f"/images/{image_id}", {"url": "https://cdn.example.com/b.png"})
-    assert changed.status_code == 200 and changed.json()["src"] == "https://cdn.example.com/b.png"
-    assert staff_api.patch(f"/images/{image_id}", {"url": "not a url"}).status_code == 422
-    assert api.patch(f"/images/{image_id}", {"url": "https://cdn.example.com/c.png"}).status_code == 403

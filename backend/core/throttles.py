@@ -1,7 +1,6 @@
 """
-Rate limits. Every limit has its own `scope`, so its counter is separate from the others
+[r] rate limits. Every limit has its own `scope`, so its counter is separate from the others
 (e.g. a per-minute and a per-day limit of the same endpoint never share a counter).
-Logged in users are counted per user, anonymous requests per IP (see NUM_PROXIES behind a proxy).
 """
 
 from rest_framework.throttling import SimpleRateThrottle
@@ -18,8 +17,8 @@ class Throttle(SimpleRateThrottle):
 
 
 def limit(scope: str, *rates: str) -> list[type[Throttle]]:
-    """`limit("login", "10/min", "100/day")` → one throttle class per rate, each with its own counter."""
+    #[r] limit("login", "10/min", "100/day") -> one throttle class per rate, each with its own counter
     return [
         type(f"Throttle_{scope}_{i}", (Throttle,), {"scope": f"{scope}:{rate}", "rate": rate})
         for i, rate in enumerate(rates)
-    ]
+    ] 

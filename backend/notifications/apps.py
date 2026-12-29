@@ -13,14 +13,14 @@ class NotificationsConfig(AppConfig):
         def _changed(sender, instance, **kwargs) -> None:
             publish_on_commit(instance.recipient_id)
 
-        # Every created, changed or deleted notification is pushed to the recipient's open tabs (realtime.py).
+        # [r] Every created, changed or deleted notification is pushed to the recipient's open tabs (realtime.py).
         post_save.connect(_changed, sender=Notification, weak=False, dispatch_uid="notifications-push-save")
         post_delete.connect(_changed, sender=Notification, weak=False, dispatch_uid="notifications-push-delete")
 
         def _forget(sender, instance, **kwargs) -> None:
             forget_target(instance)
 
-        # The models notifications can be about (they describe themselves with `notification_data`):
+        # [r] The models notifications can be about (they describe themselves with `notification_data`):
         # when one is deleted, its notifications go too. Connected per model, so the other models keep
         # Django's fast bulk deletes.
         for model in apps.get_models():

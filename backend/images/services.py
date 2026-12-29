@@ -9,7 +9,7 @@ ALLOWED_FORMATS = {"JPEG", "PNG", "GIF", "WEBP"}
 
 
 def validate_image_upload(file: UploadedFile) -> None:
-    """Refuses files that are too big or are not really images (whatever their name says)."""
+    # [r] this function refuses files that are too big or are not really images
     max_bytes = settings.MAX_IMAGE_UPLOAD_MB * 1024 * 1024
     if file.size and file.size > max_bytes:
         raise ApiError(413, f"The image must be smaller than {settings.MAX_IMAGE_UPLOAD_MB} MB.")

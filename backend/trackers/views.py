@@ -69,9 +69,7 @@ def _check_refs(request, data: dict) -> None:
         raise ApiError(422, f"cover_id: image {cover_id} does not exist.")
 
 
-# --- Trackers ---
-
-
+# [r] Trackers 
 class TrackersView(ApiView):
     @extend_schema(parameters=[TrackerFilterSerializer], responses=paginated_schema(TrackerSerializer))
     def get(self, request):
@@ -112,7 +110,7 @@ class AnalyticsView(ApiView):
 
 
 def _valid_link(token: str) -> TrackerShareLink:
-    """The link of `token`: 404 when there is none (never made, or deleted), 410 when it has expired."""
+    # [r] The link of `token`: 404 when there is none (never made, or deleted), 410 when it has expired
     link = get_object_or_404(
         TrackerShareLink.objects.select_related("tracker__cover", "tracker__owner__profile__avatar"), token=token
     )
@@ -126,7 +124,8 @@ class SharedTrackerView(ApiView):
 
     @extend_schema(responses={200: SharedTrackerSerializer, 404: None, 410: None})
     def get(self, request, token: str):
-        """A tracker shared with a secret link: the tracker, all its tasks and its owner. Read only, no login needed."""
+        # [r] A tracker shared with a secret link: the tracker, all its tasks and its owner. 
+        # Read only, no login needed
         link = _valid_link(token)
         shared = {
             "tracker": link.tracker,
@@ -142,10 +141,6 @@ class SharedTrackerViewedView(ApiView):
 
     @extend_schema(request=None, responses={204: None, 404: None, 410: None})
     def post(self, request, token: str):
-        """
-        Counts one opening of the shared page (the page calls it once; its refreshes don't count).
-        The owner opening their own link is not counted.
-        """
         link = _valid_link(token)
         if request.user.id != link.tracker.owner_id:
             TrackerShareLink.objects.filter(pk=link.pk).update(views=F("views") + 1, last_viewed_at=timezone.now())
@@ -179,13 +174,13 @@ def _my_share_link(request, tracker_id: int, link_id: int) -> TrackerShareLink:
 class TrackerShareLinksView(ApiView):
     @extend_schema(responses=ShareLinkSerializer(many=True))
     def get(self, request, tracker_id: int):
-        """The share links of the tracker (expired ones too, until the owner deletes them), newest first."""
+        # [r] the share links of the tracker (expired ones too, until the owner deletes them), newest first
         links = _my_tracker(request, tracker_id).share_links.all()
         return Response([out(ShareLinkSerializer, link, request) for link in links])
 
     @extend_schema(request=ShareLinkCreateSerializer, responses={201: ShareLinkSerializer})
     def post(self, request, tracker_id: int):
-        """Creates a new secret link: anyone who has it can see the tracker and its tasks (read only)."""
+        # [r] this method creates a new secret link: anyone who has it can see the tracker and its tasks (read only).
         tracker = _my_tracker(request, tracker_id)
         data = body(request, ShareLinkCreateSerializer)
         if tracker.share_links.count() >= MAX_SHARE_LINKS:
@@ -197,7 +192,7 @@ class TrackerShareLinksView(ApiView):
 class TrackerShareLinkView(ApiView):
     @extend_schema(request=ShareLinkUpdateSerializer, responses=ShareLinkSerializer)
     def patch(self, request, tracker_id: int, link_id: int):
-        """Renames the link or changes its expiry (an expired link can be extended this way)."""
+        # [r] this method renames the link or changes its expiry (an expired link can be extended this way).
         link = _my_share_link(request, tracker_id, link_id)
         apply_changes(link, body(request, ShareLinkUpdateSerializer, partial=True))
         link.save()
@@ -205,13 +200,11 @@ class TrackerShareLinkView(ApiView):
 
     @extend_schema(responses={204: None})
     def delete(self, request, tracker_id: int, link_id: int):
-        """Deletes the link: it stops working at once."""
         _my_share_link(request, tracker_id, link_id).delete()
         return _no_content()
 
 
-# --- Tasks ---
-
+# ==== Tasks ====
 
 class TasksView(ApiView):
     @extend_schema(parameters=[TaskFilterSerializer], responses=paginated_schema(TaskSerializer))
@@ -242,7 +235,7 @@ class TasksView(ApiView):
 class TaskTitlesView(ApiView):
     @extend_schema(responses=list[str])
     def get(self, request, tracker_id: int):
-        """The titles already used in this tracker (suggestions for a new task)."""
+        # [r] this methods returns the titles already used in this tracker (suggestions for a new task)
         tracker = _my_tracker(request, tracker_id)
         return Response(list(tracker.tasks.order_by("title").values_list("title", flat=True).distinct()[:200]))
 
@@ -250,7 +243,7 @@ class TaskTitlesView(ApiView):
 class RunningTaskView(ApiView):
     @extend_schema(responses={200: TaskSerializer, 204: None})
     def get(self, request):
-        """The task whose timer is running (204 when none)."""
+        # [r] this method returns the task whose timer is running (204 when none)
         task = Task.objects.filter(tracker__owner=request.user, started_at__isnull=False).first()
         return Response(out(TaskSerializer, task, request)) if task else _no_content()
 
@@ -278,7 +271,7 @@ class TaskView(ApiView):
 class StartTaskView(ApiView):
     @extend_schema(request=None, responses=TaskSerializer)
     def post(self, request, task_id: int):
-        """Starts the timer (and stops the one running on another task)."""
+        # [r] this method starts the timer and stops the one running on another task
         task = _my_task(request, task_id)
         if task.archived:
             raise ApiError(409, "Archived tasks can't be started.")
@@ -294,13 +287,13 @@ class StopTaskView(ApiView):
 class SelectTaskView(ApiView):
     @extend_schema(request=None, responses=TaskSerializer)
     def post(self, request, task_id: int):
-        """Makes it the current task of its tracker (without starting the timer)."""
+        # [r] this method makes it the current task of its tracker, without starting the timer
         task = _my_task(request, task_id)
         make_current(task)
         return Response(out(TaskSerializer, task, request))
 
 
-# --- Export / import ---
+# === Export / import ===
 
 # 2: "goals" became "trackers" (with a type)
 EXPORT_VERSION = 2
@@ -316,7 +309,7 @@ TASK_FIELDS = ("title", "note", "color", "status", "archived")
 
 
 def _exported_tasks(tracker: Tracker) -> list[dict]:
-    """The tasks of a tracker as they are exported: a running task with the time it shows now."""
+    # [r] this function returns the tasks of a tracker as they are exported: a running task with the time it shows now
     return [
         {
             **{field: getattr(task, field) for field in TASK_FIELDS},
@@ -328,7 +321,7 @@ def _exported_tasks(tracker: Tracker) -> list[dict]:
 
 
 def _import_tasks(tracker: Tracker, tasks: list[dict]) -> int:
-    """Adds the tasks (stopped, not current) to the tracker, keeping their dates (never in the future)."""
+    # [r] this method adds the tasks (stopped, not current) to the tracker, keeping their dates
     now = timezone.now()
     created = Task.objects.bulk_create(
         Task(tracker=tracker, **{k: v for k, v in task.items() if k != "created_at"}) for task in tasks
@@ -342,7 +335,7 @@ def _import_tasks(tracker: Tracker, tasks: list[dict]) -> int:
 class TrackersExportView(ApiView):
     @extend_schema(responses=TrackersExportSerializer)
     def get(self, request):
-        """All the trackers of the user with their tasks, as a file to keep or to import elsewhere."""
+        # [r] this method returns all the trackers of the user with their tasks, as a file to keep or to import elsewhere
         trackers = Tracker.objects.filter(owner=request.user).prefetch_related(
             Prefetch("tasks", queryset=Task.objects.order_by("created_at"))
         )
@@ -350,7 +343,6 @@ class TrackersExportView(ApiView):
         for tracker in trackers.order_by("created_at"):
             item = {field: getattr(tracker, field) for field in TRACKER_FIELDS}
             item["cover_id"] = tracker.cover_id
-            # a running task is saved with the time it shows now
             item["tasks"] = [
                 {
                     **{field: getattr(task, field) for field in TASK_FIELDS},
@@ -373,7 +365,7 @@ class TrackersImportView(ApiView):
     @extend_schema(request=TrackersImportSerializer, responses={201: ImportResultSerializer})
     @transaction.atomic
     def post(self, request):
-        """Adds the trackers of an export (always as new trackers: nothing is overwritten). Tasks come stopped."""
+        # [r] this method adds the trackers of an export (always as new trackers: nothing is overwritten). Tasks come stopped.
         trackers = body(request, TrackersImportSerializer)["trackers"]
         usable_covers = set(
             Image.objects.filter(
@@ -396,7 +388,7 @@ class TrackersImportView(ApiView):
 class TrackerTasksExportView(ApiView):
     @extend_schema(responses=TrackerTasksExportSerializer)
     def get(self, request, tracker_id: int):
-        """The tasks of one tracker (active and archived), as a file to keep or to import in another tracker."""
+        # [r] this method returns the tasks of one tracker (active and archived), as a file to keep or to import in another tracker
         tracker = _my_tracker(request, tracker_id)
         data = {
             "version": EXPORT_VERSION,
@@ -411,7 +403,7 @@ class TrackerTasksImportView(ApiView):
     @extend_schema(request=TasksImportSerializer, responses={201: ImportResultSerializer})
     @transaction.atomic
     def post(self, request, tracker_id: int):
-        """Adds the tasks of a file to this tracker (stopped; the current task stays)."""
+        # [r] this method adds the tasks of a file to this tracker (stopped; the current task stays)
         tracker = _my_tracker(request, tracker_id)
         tasks = body(request, TasksImportSerializer)["tasks"]
         result = {"trackers": 0, "tasks": _import_tasks(tracker, tasks)}

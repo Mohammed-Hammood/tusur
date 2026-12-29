@@ -27,7 +27,7 @@ def _mine(request):
 class NotificationsView(ApiView):
     @extend_schema(parameters=[NotificationFilterSerializer], responses=NotificationListSerializer)
     def get(self, request):
-        """The notifications of the logged in user, newest first."""
+        # [r] the notifications of the logged in user, newest first
         filters = query(request, NotificationFilterSerializer)
         notifications = _mine(request)
         if filters["is_read"] is not None:
@@ -42,7 +42,7 @@ class NotificationsView(ApiView):
 
     @extend_schema(parameters=[ClearSerializer], responses={204: None})
     def delete(self, request):
-        """Deletes the read notifications (`?only_read=false`: all of them)."""
+        # [r] deletes the read notifications ("?only_read=false": all of them)
         notifications = Notification.objects.filter(recipient=request.user)
         if query(request, ClearSerializer)["only_read"]:
             notifications = notifications.filter(is_read=True)
@@ -59,7 +59,6 @@ class UnreadCountView(ApiView):
 class ReadAllView(ApiView):
     @extend_schema(request=None, responses={204: None})
     def post(self, request):
-        # a bulk update sends no signals, so the open tabs are told here
         if Notification.objects.filter(recipient=request.user, is_read=False).update(is_read=True):
             publish_on_commit(request.user.pk)
         return Response(status=status.HTTP_204_NO_CONTENT)
@@ -72,7 +71,7 @@ class NotificationView(ApiView):
 
     @extend_schema(request=ReadSerializer, responses=NotificationSerializer)
     def patch(self, request, notification_id: int):
-        """Marks the notification as read (`is_read: false`: unread again)."""
+        # [r] this marks the notification as read (is_read: false: unread again).
         notification = get_object_or_404(_mine(request), id=notification_id)
         is_read = body(request, ReadSerializer)["is_read"]
         if notification.is_read != is_read:

@@ -23,7 +23,7 @@ def stop_task(task: Task) -> Task:
 
 @transaction.atomic
 def start_task(task: Task) -> Task:
-    """Starts the task's timer. One timer runs at a time per user: the running one is stopped first."""
+    # [r] starts the task's timer. One timer runs at a time per user: the running one is stopped first
     now = timezone.now()
     running = Task.objects.select_for_update().filter(tracker__owner_id=task.tracker.owner_id, started_at__isnull=False)
     for other in running.exclude(pk=task.pk):
@@ -38,14 +38,14 @@ def start_task(task: Task) -> Task:
 
 @transaction.atomic
 def make_current(task: Task) -> None:
-    """Selects the task on its tracker page (one current task per tracker). Statuses never change by themselves."""
+    # [r] selects the task on its tracker page (one current task per tracker)
     Task.objects.filter(tracker=task.tracker, is_current=True).exclude(pk=task.pk).update(is_current=False)
     task.is_current = True
     task.save(update_fields=["is_current", "updated_at"])
 
 
 def analytics(user, start, end, tracker_id: int | None) -> dict:
-    """Time spent: in total, during [start, end] (by the day the task was created), and per tracker."""
+    # [r] Time spent: in total, during [start, end] (by the day the task was created), and per tracker
     tz = timezone.get_current_timezone()
     period = (
         timezone.make_aware(datetime.combine(start, time.min), tz),
@@ -63,7 +63,7 @@ def analytics(user, start, end, tracker_id: int | None) -> dict:
         for row in tasks.filter(in_period).values("tracker_id", "tracker__title").annotate(ms=Sum("duration_ms"))
     }
 
-    # The running timer counts too.
+    # [r] the running timer counts too
     running = tasks.filter(started_at__isnull=False).select_related("tracker").first()
     if running is not None:
         extra = running.elapsed_ms - running.duration_ms

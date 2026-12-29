@@ -77,8 +77,7 @@ MIDDLEWARE = [
 
 ROOT_URLCONF = "config.urls"
 
-# [r] The API URLs have no trailing slash (/api/articles, /api/articles/12): each app's routes are included under
-# "api/<app>" and start with "/" on purpose.
+
 SILENCED_SYSTEM_CHECKS = ["urls.W002"]
 WSGI_APPLICATION = "config.wsgi.application"
 ASGI_APPLICATION = "config.asgi.application"
@@ -158,15 +157,14 @@ STORAGES = {
         else "django.contrib.staticfiles.storage.StaticFilesStorage"
     },
 }
-# Uploaded images (profile pictures, gallery images). Bigger files are refused by the API.
+# [r] uploaded images (profile pictures, gallery images). bigger files are refused by the API.
 MAX_IMAGE_UPLOAD_MB = env.int("MAX_IMAGE_UPLOAD_MB", default=5)
-# Django serves the uploads itself when nothing sits in front of it (e.g. Railway, without nginx).
+
 SERVE_MEDIA = env.bool("SERVE_MEDIA", default=False)
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
-# Email: through the API of Resend (RESEND_API_KEY) or an SMTP server (EMAIL_HOST).
-# With neither the emails are only printed to the console (the log), never sent.
+# [r] Email settings
 RESEND_API_KEY = env("RESEND_API_KEY", default="").strip()
 EMAIL_HOST = env("EMAIL_HOST", default="")
 if RESEND_API_KEY:
@@ -184,7 +182,7 @@ DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL", default="World of Technology <no-
 
 REST_FRAMEWORK = {
     "DEFAULT_AUTHENTICATION_CLASSES": ["core.auth.TokenAuthentication"],
-    # Secure by default: every endpoint needs a token unless its view says otherwise (core/views.py).
+    # [r] secure by default: every endpoint needs a token unless its view says otherwise (core/views.py).
     "DEFAULT_PERMISSION_CLASSES": ["rest_framework.permissions.IsAuthenticated"],
     "DEFAULT_THROTTLE_CLASSES": ["core.throttles.Throttle"],
     "DEFAULT_RENDERER_CLASSES": ["rest_framework.renderers.JSONRenderer"],
@@ -196,8 +194,7 @@ REST_FRAMEWORK = {
     "EXCEPTION_HANDLER": "core.exceptions.exception_handler",
     "DEFAULT_SCHEMA_CLASS": "core.schema.AutoSchema",
     "UNAUTHENTICATED_USER": "django.contrib.auth.models.AnonymousUser",
-    # How many proxies (nginx, load balancer) are in front of the app: the client IP used by the rate
-    # limits (core/throttles.py) is read from X-Forwarded-For accordingly. None = the connection's address.
+    # [r] how many proxies (nginx, load balancer) are in front of the app
     "NUM_PROXIES": env.int("NUM_PROXIES", default=0) or None,
 }
 
@@ -223,7 +220,7 @@ SPECTACULAR_SETTINGS = {
 if not DEBUG:
     SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
     SECURE_SSL_REDIRECT = env.bool("SECURE_SSL_REDIRECT", default=True)
-    # the platform's health check comes over plain HTTP
+    # [r] the platform's health check comes over plain HTTP
     SECURE_REDIRECT_EXEMPT = [r"^health/$"]
     SESSION_COOKIE_SECURE = True
     CSRF_COOKIE_SECURE = True

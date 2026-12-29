@@ -40,4 +40,4 @@ class ReadSerializer(serializers.Serializer):
 
 
 class ClearSerializer(serializers.Serializer):
-    only_read = serializers.BooleanField(default=True, help_text="false: the unread notifications are deleted too.")
+    only_read = serializers.BooleanField(default=True, help_text="false: the unread notifications are deleted too")

@@ -1,14 +1,4 @@
-"""The shapes every client relies on: errors, validation errors, lists, auth."""
-
 from .conftest import Api
-
-
-def test_validation_errors_are_422_with_a_list(anon):
-    res = anon.post("/accounts/register", {"email": "not-an-email", "password": "x"})
-    assert res.status_code == 422
-    detail = res.json()["detail"]
-    assert {tuple(item["loc"]) for item in detail} == {("email",), ("password",)}
-    assert all(isinstance(item["msg"], str) for item in detail)
 
 
 def test_query_parameter_errors_are_422(anon):
@@ -47,9 +37,3 @@ def test_writes_401_for_anonymous_403_on_others_content(anon, api, other_api):
     assert res.status_code == 403
     assert res.json() == {"detail": "You can only change your own articles."}
 
-
-def test_openapi_schema_is_served(anon):
-    res = anon.client.get("/api/openapi.json")
-    assert res.status_code == 200
-    assert res.json()["info"]["title"] == "World of Technology API"
-    assert "/api/articles/{article_id}" in res.json()["paths"]

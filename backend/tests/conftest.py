@@ -9,7 +9,6 @@ from accounts.models import AuthToken, User
 
 
 class Api:
-    """A test client for the JSON API, logged in as `user` (or anonymous)."""
 
     def __init__(self, user: User | None = None) -> None:
         self.client = Client()
@@ -44,7 +43,6 @@ class Api:
 
 @pytest.fixture(autouse=True)
 def _clear_cache():
-    """Rate limit counters live in the cache: start every test from zero."""
     cache.clear()
     yield
     cache.clear()
@@ -63,12 +61,12 @@ def make_user(db):
 
 @pytest.fixture
 def user(make_user) -> User:
-    return make_user("alice@example.com")
+    return make_user("mohammed@yandex.ru")
 
 
 @pytest.fixture
 def other_user(make_user) -> User:
-    return make_user("bob@example.com")
+    return make_user("ali@example.com")
 
 
 @pytest.fixture

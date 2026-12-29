@@ -50,7 +50,7 @@ class TrackerFilterSerializer(serializers.Serializer):
 
 
 class ProgressSerializer(serializers.Serializer):
-    """Trackers counted in the progress, and how many of them are completed."""
+    # [r] trackers counted in the progress, and how many of them are completed
 
     total = serializers.IntegerField()
     completed = serializers.IntegerField()
@@ -132,7 +132,7 @@ MAX_SHARE_LINKS = 20
 
 
 class ShareLinkSerializer(serializers.Serializer):
-    """A share link as its owner sees it."""
+    # [r] A share link as its owner sees it
 
     id = serializers.IntegerField()
     name = serializers.CharField()
@@ -162,7 +162,7 @@ class ShareLinkUpdateSerializer(ShareLinkCreateSerializer):
 
 
 class SharedTrackerSerializer(serializers.Serializer):
-    """What the people with the link see: the tracker, all its tasks (archived ones too) and its owner."""
+    # [r] what the people with the link see: the tracker, all its tasks (archived ones too) and its owner
 
     tracker = TrackerSerializer()
     tasks = TaskSerializer(many=True)
@@ -170,7 +170,7 @@ class SharedTrackerSerializer(serializers.Serializer):
     expires_at = serializers.DateTimeField(allow_null=True)
 
 
-# --- Export / import (a JSON file of the user's trackers and tasks) ---
+# ==== [r] Export / import (a JSON file of the user's trackers and tasks) ===
 
 MAX_IMPORTED_TRACKERS = 200
 MAX_IMPORTED_TASKS = 1000

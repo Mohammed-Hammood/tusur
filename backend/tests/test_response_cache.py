@@ -1,10 +1,10 @@
-"""Anonymous answers of the public pages come from the cache; any change of their data empties it."""
+# [r]Anonymous answers of the public pages come from the cache; any change of their data empties it
 
 import pytest
 
 ARTICLE = {"title": "Cached", "summary": "S", "content": "C", "category": "computer_science", "is_public": True}
 
-pytestmark = pytest.mark.django_db(transaction=True)  # the cache is emptied after the commit
+pytestmark = pytest.mark.django_db(transaction=True)  # [r] the cache is emptied after the commit
 
 
 def test_article_list_is_cached_and_invalidated(anon, api):

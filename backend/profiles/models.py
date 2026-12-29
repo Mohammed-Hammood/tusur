@@ -61,7 +61,7 @@ def default_settings() -> dict:
 
 
 class Profile(TimeStampedModel):
-    """The public side of a user. Created automatically with the user; its id is the user's id."""
+    # [r] the public side of a user. it's created automatically with the user
 
     class Gender(models.TextChoices):
         MALE = "male"
@@ -93,7 +93,6 @@ class Profile(TimeStampedModel):
         return " ".join(part for part in (self.first_name, self.last_name) if part) or self.handle
 
     def next_handle_change(self):
-        """When the handle can be changed again (None: now)."""
         if self.handle_changed_at is None:
             return None
         next_change = self.handle_changed_at + HANDLE_CHANGE_INTERVAL

@@ -26,7 +26,8 @@ from .services import validate_image_upload
 
 
 def _visible_images(request):
-    """The gallery, plus the user's own images (admins see every image)."""
+    # [r] this function returns the images that are visible to the user
+    # The gallery, plus the user's own images (admins see every image)
     images = Image.objects.prefetch_related("tags")
     if is_staff(request):
         return images
@@ -48,9 +49,6 @@ class ImagesView(ApiView):
     @extend_schema(parameters=[ImageFilterSerializer], responses=paginated_schema(ImageSerializer))
     @cached_for_anonymous("images")
     def get(self, request):
-        """
-        The gallery. Users also see their own images that are not in it; admins see every image.
-        """
         filters = query(request, ImageFilterSerializer)
         images = _visible_images(request).search(filters["query"])
         if filters["category"] != "all":
@@ -60,7 +58,7 @@ class ImagesView(ApiView):
     @extend_schema(request=ImageCreateSerializer, responses={201: ImageSerializer})
     @transaction.atomic
     def post(self, request):
-        """Adds an image by its link (any logged in user)."""
+        # [r] this method adds an image by its link (any logged in user)
         data = body(request, ImageCreateSerializer)
         tags = data.pop("tags")
         image = Image.objects.create(**data, uploaded_by=request.user)
@@ -72,8 +70,8 @@ class ImageUploadView(ApiView):
     @extend_schema(request={"multipart/form-data": ImageUploadSerializer}, responses={201: ImageSerializer})
     def post(self, request):
         """
-        Uploads an image file. Any logged in user: a profile picture or a cover (`in_gallery` false, the default),
-        or a photo published in the gallery (`in_gallery` true).
+        [r] this method uploads an image file. any logged in user: a profile picture or a cover (`in_gallery: false, the default),
+        or a photo published in the gallery (in_gallery: true)
         """
         data = body(request, ImageUploadSerializer)
         validate_image_upload(data["file"])

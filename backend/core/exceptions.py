@@ -1,10 +1,5 @@
 """
-Errors of the API: always JSON with the matching HTTP status.
-
-- `{"detail": "..."}` for every error (404, 401, 403, 409, 429, ...), with more fields when an error has them
-  (`ApiError(409, "...", existing={...})`);
-- validation errors (body, query parameters, model / password validation) are 422 with a list:
-  `{"detail": [{"loc": ["field"], "msg": "..."}]}`.
+[r] Errors of the API: always JSON with the matching HTTP status.
 """
 
 from django.core.exceptions import ValidationError as DjangoValidationError
@@ -15,8 +10,6 @@ from rest_framework.views import exception_handler as drf_exception_handler
 
 
 class ApiError(APIException):
-    """`raise ApiError(409, "This email is taken.")`; keyword arguments are added to the JSON next to `detail`."""
-
     def __init__(self, status_code: int, detail: str, **extra) -> None:
         self.status_code = status_code
         self.extra = extra
@@ -24,7 +17,7 @@ class ApiError(APIException):
 
 
 def _flatten(errors, loc: list) -> list[dict]:
-    """DRF error trees ({"field": ["msg"], "nested": {...}}) → a flat list of {loc, msg}."""
+    """[r] DRF error trees """
     if isinstance(errors, dict):
         return [item for key, value in errors.items() for item in _flatten(value, [*loc, key])]
     if isinstance(errors, list):

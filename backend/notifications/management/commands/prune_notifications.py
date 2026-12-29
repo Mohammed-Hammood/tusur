@@ -1,13 +1,11 @@
 from datetime import timedelta
-
 from django.core.management.base import BaseCommand
 from django.utils import timezone
-
 from notifications.models import Notification
 
 
 class Command(BaseCommand):
-    help = "Deletes the old notifications (run it daily, e.g. from cron)."
+    help = "Deletes the old notifications (read and unread)."
 
     def add_arguments(self, parser) -> None:
         parser.add_argument("--read-days", type=int, default=30, help="Read notifications older than this go.")

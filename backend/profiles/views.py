@@ -39,7 +39,6 @@ def _profile_by_handle(handle: str) -> Profile:
 class ProfilesView(ApiView):
     @extend_schema(parameters=[ProfileFilterSerializer], responses=paginated_schema(ProfileCardSerializer))
     def get(self, request):
-        """The users (any logged in user may list them)."""
         filters = query(request, ProfileFilterSerializer)
         profiles = Profile.objects.select_related("avatar").filter(user__is_active=True).search(filters["query"])
         profiles = profiles.order_by("-user_id" if filters["order"] == "newest" else "user_id")
@@ -56,7 +55,6 @@ class MyProfileView(ApiView):
         profile = my_profile(request.user)
         changes = body(request, ProfileUpdateSerializer, partial=True)
 
-        # Pictures: a gallery image, or one the user uploaded.
         for field in ("avatar_id", "cover_id"):
             image_id = changes.get(field)
             if (
@@ -74,7 +72,7 @@ class MyProfileView(ApiView):
 class MyHandleView(ApiView):
     @extend_schema(request=HandleSerializer, responses=MyProfileSerializer)
     def put(self, request):
-        """The handle is the profile's address (/users/<handle>). It can change once every 90 days."""
+        # [r] The handle is the profile's address (/users/<handle>). It can change once every 90 days.
         profile = my_profile(request.user)
         handle = body(request, HandleSerializer)["handle"].strip()
         if handle.lower() != profile.handle.lower():

@@ -1,4 +1,4 @@
-# Do not remove the "noqa" comments in this file: they tell ruff (the linter the CI runs) that the
+# [r] Do not remove the "noqa" comments in this file: they tell ruff (the linter the CI runs) that the
 # flagged lines are written that way on purpose. Without them `ruff check` fails, and so does the CI.
 from typing import Any
 
@@ -16,7 +16,7 @@ class DetailSerializer(serializers.Serializer):
     detail = serializers.CharField()
 
 
-def CategoryField(**kwargs) -> serializers.ChoiceField:  # noqa: N802 (used like a field class)
+def CategoryField(**kwargs) -> serializers.ChoiceField:  # noqa: N802 
     return serializers.ChoiceField(choices=CATEGORY_VALUES, **kwargs)
 
 
@@ -33,7 +33,7 @@ def LanguageFilter(**kwargs) -> serializers.ChoiceField:  # noqa: N802
 
 
 def validated(serializer_class, data, **kwargs) -> dict[str, Any]:
-    """Validates `data` (body or query parameters) with `serializer_class`: the clean data, or a 422."""
+    """[r] Validates `data` (body or query parameters) """
     serializer = serializer_class(data=data, **kwargs)
     serializer.is_valid(raise_exception=True)
     return serializer.validated_data
@@ -44,7 +44,7 @@ def query(request, serializer_class) -> dict[str, Any]:
 
 
 def body(request, serializer_class, partial: bool = False) -> dict[str, Any]:
-    """The request body validated. With `partial=True` (PATCH) only the fields that were sent."""
+    """[r] The request body validated. """
     return validated(serializer_class, request.data, partial=partial)
 
 

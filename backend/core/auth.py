@@ -1,9 +1,5 @@
 """
-Authentication and permissions of the API.
-
-Clients send `Authorization: Token <key>` (the frontend already does) or `Authorization: Bearer <key>`.
-A missing, unknown or expired token makes the request anonymous: public endpoints still answer,
-the others answer 401.
+[r] Authentication and permissions of the API.
 """
 
 from rest_framework.authentication import BaseAuthentication, get_authorization_header
@@ -24,12 +20,12 @@ class TokenAuthentication(BaseAuthentication):
         return token.user, token
 
     def authenticate_header(self, request) -> str:
-        # makes DRF answer 401 (not 403) to anonymous requests on protected endpoints
+        # [r] this makes DRF answer 401 (not 403) to anonymous requests on protected endpoints
         return "Token"
 
 
 class IsStaff(BasePermission):
-    """Admins only: 401 without a token, 403 for users who are not staff."""
+    # [r] admins only: 401 without a token, 403 for users who are not staff
 
     message = "Only admins can do this."
 
@@ -38,7 +34,7 @@ class IsStaff(BasePermission):
 
 
 class IsSuperuser(BasePermission):
-    """Superusers only (the whole data of the site): 401 without a token, 403 for everybody else."""
+    # [r] superusers only: 401 without a token, 403 for everybody else
 
     message = "Only superusers can do this."
 

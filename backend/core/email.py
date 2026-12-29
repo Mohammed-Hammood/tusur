@@ -1,8 +1,5 @@
 """
-[r]
-It sends Django's emails through the API of Resend (https://resend.com), over HTTPS: works where outgoing SMTP
-is blocked (many VPS and PaaS hosts). 
-But it needs RESEND_API_KEY to be set (config/settings.py); `send_mail` as usual.
+[r] It sends Django's emails through the API of Resend (https://resend.com), over HTTPS, but it needs RESEND_API_KEY to be set 
 """
 
 import requests
@@ -15,7 +12,7 @@ TIMEOUT_SECONDS = 10
 
 
 class ResendError(Exception):
-    """Resend refused the email (wrong key, domain not verified, daily limit reached...)."""
+    """[r] Resend refused the email (wrong key, domain not verified, daily limit reached...)."""
 
 
 class ResendBackend(BaseEmailBackend):

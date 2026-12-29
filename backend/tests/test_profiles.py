@@ -41,14 +41,13 @@ def test_change_handle_rules(api, user, other_user):
     res = api.put("/profiles/me/handle", {"handle": "alice.dev"})
     assert res.status_code == 200
     assert res.json()["handle"] == "alice.dev"
-    # Once every 90 days.
+    # [r] once every 90 days.
     assert api.put("/profiles/me/handle", {"handle": "alice2"}).status_code == 409
     Profile.objects.filter(user=user).update(handle_changed_at=timezone.now() - timedelta(days=91))
     assert api.put("/profiles/me/handle", {"handle": "alice2"}).status_code == 200
 
 
 def test_regular_users_can_list_and_open_profiles(api, user, make_user, anon):
-    """The users page is not for admins only: any logged in user lists the users and opens their profiles."""
     assert not user.is_staff
     other = make_user()
     Profile.objects.filter(user=other).update(first_name="Nora", bio="Hello")
@@ -56,7 +55,7 @@ def test_regular_users_can_list_and_open_profiles(api, user, make_user, anon):
     assert res.status_code == 200, res.json()
     card = next(item for item in res.json()["items"] if item["id"] == other.pk)
     assert card["first_name"] == "Nora" and card["bio"] == "Hello"
-    assert "email" not in card  # private fields stay private
+    assert "email" not in card  # [r] private fields stay private
     profile = api.get(f"/profiles/{card['handle']}")
     assert profile.status_code == 200, profile.json()
     assert "email" not in profile.json()

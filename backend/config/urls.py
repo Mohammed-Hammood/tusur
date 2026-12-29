@@ -22,7 +22,7 @@ API_APPS = [
 urlpatterns = [
     path(settings.ADMIN_URL, admin.site.urls),
     path("health/", health),
-    # The OpenAPI schema (to generate the frontend types); the interactive docs only in development.
+    # [r] this schema is to generate the frontend types and the interactive docs only in development.
     path("api/openapi.json", SpectacularJSONAPIView.as_view(), name="schema"),
     *[path(f"api/{app}", include(f"{app}.urls")) for app in API_APPS],
 ]
@@ -30,5 +30,5 @@ urlpatterns = [
 if settings.DEBUG:
     urlpatterns += [path("api/docs", SpectacularSwaggerView.as_view(url_name="schema"))]
 if settings.DEBUG or settings.SERVE_MEDIA:
-    # static() does nothing when DEBUG is off, so the route is written out
+    # [r] static() does nothing when DEBUG is off, so the route is written out
     urlpatterns += [re_path(r"^media/(?P<path>.*)$", serve, {"document_root": settings.MEDIA_ROOT})]

@@ -1,4 +1,4 @@
-"""Notifications: who gets what from comments, replies, likes and ratings, and the notifications API."""
+# [r]Notifications: who gets what from comments, replies, likes and ratings, and the notifications
 
 import pytest
 
@@ -27,7 +27,7 @@ def _verbs(api) -> list[str]:
 def test_comments_replies_and_likes_notify(api, other_api, third_api, user, other_user):
     Profile.objects.filter(user=other_user).update(handle="bob")
     article_id = _article(api)
-    # own actions never notify
+    # [r] users'own actions never notify
     own = api.post(f"/articles/{article_id}/comments", {"body": "Mine"}).json()
     api.put(f"/articles/comments/{own['id']}/like")
     assert _verbs(api) == []
@@ -42,20 +42,17 @@ def test_comments_replies_and_likes_notify(api, other_api, third_api, user, othe
         "excerpt": "Nice article",
     }
 
-    # a reply tells the author it answers; the article's author is told once, not twice
     third_api.post(f"/articles/{article_id}/comments", {"body": "Agree", "parent_id": comment["id"]})
     assert _verbs(other_api) == ["comment_replied"]
     third_api.post(f"/articles/{article_id}/comments", {"body": "You too", "parent_id": own["id"]})
     assert _verbs(api) == ["comment_replied", "article_commented", "article_commented"]
 
-    # liking twice or again after taking it back keeps one notification; taking it back removes it
     api.put(f"/articles/comments/{comment['id']}/like")
     api.put(f"/articles/comments/{comment['id']}/like")
     assert _verbs(other_api) == ["comment_liked", "comment_replied"]
     api.delete(f"/articles/comments/{comment['id']}/like")
     assert _verbs(other_api) == ["comment_replied"]
 
-    # editing updates the excerpt, deleting the comment removes its notifications (its replies' too)
     other_api.patch(f"/articles/comments/{comment['id']}", {"body": "Edited"})
     assert api.get("/notifications").json()["items"][-1]["data"]["excerpt"] == "Edited"
     other_api.delete(f"/articles/comments/{comment['id']}")
@@ -96,7 +93,7 @@ def test_notifications_api(anon, api, other_api):
     assert [n["data"]["excerpt"] for n in older["items"]] == ["one"]
 
     first = page["items"][0]["id"]
-    # somebody else's notification does not exist for you
+
     assert other_api.patch(f"/notifications/{first}", {"is_read": True}).status_code == 404
     assert api.patch(f"/notifications/{first}", {"is_read": True}).json()["is_read"] is True
     assert api.get("/notifications", {"is_read": False}).json()["count"] == 2
@@ -104,7 +101,7 @@ def test_notifications_api(anon, api, other_api):
     assert api.get("/notifications/unread-count").json() == {"unread": 0}
 
     api.patch(f"/notifications/{first}", {"is_read": False})
-    assert api.delete("/notifications").status_code == 204  # the read ones
+    assert api.delete("/notifications").status_code == 204  
     assert [n["id"] for n in api.get("/notifications").json()["items"]] == [first]
     assert api.delete(f"/notifications/{first}").status_code == 204
     assert api.get("/notifications").json()["count"] == 0
