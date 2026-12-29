@@ -37,20 +37,18 @@ export function TaskCard({
     return (
         <Card className={cn(
             "flex flex-col overflow-hidden bg-card transition-shadow hover:shadow-md text-card-foreground",
-            task.active && "border-primary shadow-xs"
+            task.active && "border-primary shadow-sm"
         )}>
             <button
                 type="button"
                 onClick={() => activeTaskHandler(task)}
-                className="min-h-[38px] w-full wrap-break-word p-3 text-start font-medium"
-                // the color the user picked: a hex value, or a color name in older tasks ("darkblue")
-                style={{ color: task.color || undefined }}
+                className={cn("min-h-[38px] w-full break-words p-3 text-start font-medium", task.color)}
             >
                 {task.title}
             </button>
 
             {task.note.trim().length > 0 && (
-                <div className="whitespace-pre-wrap wrap-break-word bg-muted/60 px-3 py-1.5 text-sm">{task.note}</div>
+                <div className="whitespace-pre-wrap break-words bg-muted/60 px-3 py-1.5 text-sm">{task.note}</div>
             )}
 
             <div className="flex flex-col px-3 pt-2 text-xs text-muted-foreground">

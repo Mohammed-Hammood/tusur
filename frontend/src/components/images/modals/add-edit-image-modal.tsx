@@ -39,8 +39,7 @@ export function AddEditImageModal({ open, onClose, image }: AddEditImageModalPro
             <ModalShell
                 open
                 onClose={onClose}
-                // a photo found on Unsplash or Pixabay is added to the gallery, not edited
-                title={t(image?.external ? "image_save_external_title" : image ? "image_edit_title" : "image_add_title")}
+                title={t(image ? "image_edit_title" : "image_add_title")}
                 size="xl"
                 expandable
             >

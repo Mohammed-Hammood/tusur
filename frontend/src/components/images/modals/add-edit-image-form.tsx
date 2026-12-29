@@ -1,6 +1,6 @@
 "use client";
-import { useState, type KeyboardEvent } from "react";
-import { Controller, useForm } from "react-hook-form";
+import { useEffect, useState, type KeyboardEvent } from "react";
+import { Controller, useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
@@ -31,8 +31,8 @@ const LIMITS = { title: 300, cdn: 1000, source: 1000, description: 1000 } as con
 
 const schema = z.object({
     title: z.string().trim().min(1, "image_error_title").max(LIMITS.title),
-    // the link of the image: the new API keeps only valid http(s) links
-    cdn: z.string().trim().min(1, "image_error_cdn").max(LIMITS.cdn).url("image_error_cdn_url"),
+    // the link of the image: the new API keeps only valid http(s) links (empty when a file is uploaded instead)
+    cdn: z.union([z.literal(""), z.string().trim().max(LIMITS.cdn).url("image_error_cdn_url")]),
     source: z.string().trim().max(LIMITS.source),
     description: z.string().trim().max(LIMITS.description),
     category: z.string().min(1),
@@ -51,7 +51,7 @@ export type AddEditImageFormPropsT = {
 
 // The form is inside the modal: the lists of the selects must open above it.
 // Escape closes the list only, not the whole modal.
-const selectContentProps = { className: "z-200 max-h-72", onKeyUp: (e: KeyboardEvent) => e.stopPropagation() }
+const selectContentProps = { className: "z-[200] max-h-72", onKeyUp: (e: KeyboardEvent) => e.stopPropagation() }
 
 function FieldHeader({ label, htmlFor, count, max }: { label: string; htmlFor?: string; count?: number; max?: number }) {
     return (
@@ -67,22 +67,34 @@ function FieldError({ message }: { message?: string }) {
     return message ? <p role="alert" className="text-xs text-destructive">{t(message)}</p> : null
 }
 
-/** Add / edit a gallery image. Validated with zod; the gallery list is refreshed after saving. */
+/**
+ * Add / edit an image. A new image is a file uploaded from the device or the link of an image; any logged in user
+ * adds images, and owners (and admins) edit them. Validated with zod; the gallery list is refreshed after saving.
+ */
 export function AddEditImageForm({ onClose, image }: AddEditImageFormPropsT): JSX.Element {
     const { t } = useTranslation("images")
     const queryClient = useQueryClient()
     const { token } = useAuth()
     const handleError = useApiErrorHandler()
     const [tagText, setTagText] = useState("")
-    // a photo found on Unsplash or Pixabay: saving adds it to the gallery (the server fetches it by its id)
-    const external = image?.external
+    // a new image can be a file from the device instead of a link
+    const canUpload = !image
+    const [file, setFile] = useState<File | null>(null)
+    const [filePreview, setFilePreview] = useState<string>("")
+    useEffect(() => {
+        // Needed as an effect: it creates a browser object URL and frees it in the cleanup.
+        // eslint-disable-next-line react-hooks/set-state-in-effect
+        if (!file) return setFilePreview("")
+        const objectUrl = URL.createObjectURL(file)
+        setFilePreview(objectUrl)
+        return () => URL.revokeObjectURL(objectUrl)
+    }, [file])
 
-    const { register, control, handleSubmit, watch, setValue, formState: { errors } } = useForm<FormValues>({
+    const { register, control, handleSubmit, setValue, setError, formState: { errors } } = useForm<FormValues>({
         resolver: zodResolver(schema),
         defaultValues: {
             title: image?.title ?? "",
             cdn: image?.cdn ?? "",
-            // an external photo: its page on Unsplash or Pixabay, the credit to keep
             source: image?.source ?? "",
             description: image?.description ?? "",
             category: image?.category ?? "other",
@@ -93,7 +105,7 @@ export function AddEditImageForm({ onClose, image }: AddEditImageFormPropsT): JS
 
     const { mutate, isPending: loading } = useMutation({
         mutationKey: ["images", "save"],
-        mutationFn: (input: SaveImageInput) => saveImage({ imageId: image?.id ?? 0, image: input, external }, token),
+        mutationFn: (input: SaveImageInput) => saveImage({ imageId: image?.id ?? 0, image: input }, token),
         retry: 0,
         onError: handleError,
         onSuccess: () => {
@@ -109,12 +121,17 @@ export function AddEditImageForm({ onClose, image }: AddEditImageFormPropsT): JS
     // The modal shows its loader (centered, blocks the form) while the image is being saved.
     useModalBusy(loading)
 
-    const [title, cdn, source, description, tags] = watch(["title", "cdn", "source", "description", "tags"])
-    const preview = cdn.trim()
+    const [title, cdn, source, description, tags] = useWatch({ control, name: ["title", "cdn", "source", "description", "tags"] })
+    const preview = filePreview || cdn.trim()
 
     const onSubmit = (values: FormValues): void => {
         if (loading) return
+        if (!file && !values.cdn) {
+            setError("cdn", { message: canUpload ? "image_error_file_or_cdn" : "image_error_cdn" })
+            return
+        }
         mutate({
+            file,
             title: values.title,
             cdn: values.cdn,
             source: values.source,
@@ -152,6 +169,22 @@ export function AddEditImageForm({ onClose, image }: AddEditImageFormPropsT): JS
                 <FieldError message={errors.title?.message} />
             </div>
 
+            {canUpload && (
+                <div className="flex flex-col gap-1.5">
+                    <Label htmlFor="image-file">{t("image_file")}</Label>
+                    <Input
+                        id="image-file"
+                        type="file"
+                        accept="image/png,image/jpeg,image/webp,image/gif"
+                        onChange={e => {
+                            setFile(e.target.files?.[0] ?? null)
+                            if (e.target.files?.[0]) setValue("cdn", "")
+                        }}
+                    />
+                    <p className="text-xs text-muted-foreground">{t("image_file_or_link")}</p>
+                </div>
+            )}
+
             <div className="flex flex-col gap-1.5">
                 <FieldHeader label={t("image_cdn")} htmlFor="image-cdn" count={cdn.length} max={LIMITS.cdn} />
                 <Textarea
@@ -161,12 +194,12 @@ export function AddEditImageForm({ onClose, image }: AddEditImageFormPropsT): JS
                     maxLength={LIMITS.cdn}
                     aria-invalid={!!errors.cdn}
                     className="font-mono text-[13px] read-only:opacity-70"
-                    readOnly={!!external}
+                    readOnly={!!file}
                     {...register("cdn")}
                 />
                 <FieldError message={errors.cdn?.message} />
-                {external && <p className="text-xs text-muted-foreground">{t(`image_external_${external.provider}_note`)}</p>}
                 {preview && (
+                    // eslint-disable-next-line @next/next/no-img-element
                     <img
                         src={preview}
                         alt=""
@@ -189,11 +222,14 @@ export function AddEditImageForm({ onClose, image }: AddEditImageFormPropsT): JS
                         control={control}
                         name="category"
                         render={({ field }) => {
+                            // Keep a legacy category selectable instead of silently changing it.
+                            const categories: string[] = [...ImageCategories]
+                            if (field.value && !categories.includes(field.value)) categories.push(field.value)
                             return (
                                 <Select value={field.value} onValueChange={field.onChange}>
                                     <SelectTrigger><SelectValue /></SelectTrigger>
                                     <SelectContent {...selectContentProps}>
-                                        {ImageCategories.map(c => <SelectItem key={c} value={c}>{t(categoryKey(c), { ns: "common" })}</SelectItem>)}
+                                        {categories.map(c => <SelectItem key={c} value={c}>{t(categoryKey(c), { ns: "common" })}</SelectItem>)}
                                     </SelectContent>
                                 </Select>
                             )

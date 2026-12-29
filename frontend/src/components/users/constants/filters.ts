@@ -5,5 +5,4 @@ export const DefaultUsersFilters: UsersFiltersTypes = {
   query: "",
   limit: 10,
   page: 1,
-  show: "all",
 };

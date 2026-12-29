@@ -1,18 +1,7 @@
 import type { ProfilePublicTypes } from "@/shared/types";
 
 /** What a notification is about (backend/notifications/models.py `Notification.Verb`). */
-export type NotificationVerbT =
-    | "post_liked"
-    | "post_commented"
-    | "comment_liked"
-    | "friend_request"
-    | "friend_accepted"
-    | "game3x_invite"
-    | "game3x_accepted"
-    | "game3x_declined"
-    | "article_commented"
-    | "comment_replied"
-    | "article_comment_liked";
+export type NotificationVerbT = "article_commented" | "comment_replied" | "comment_liked" | "article_rated";
 
 /** A notification of the new API, with its actor in the shape of a public profile. */
 export type NotificationTypes = {
@@ -22,22 +11,11 @@ export type NotificationTypes = {
     message: string;
     /** Who did it (null: the system). */
     actor: ProfilePublicTypes | null;
-    /** "post", "comment", "articlecomment", "profile", "match" (or "" when it is about nothing in particular). */
+    /** "article" or "articlecomment" (or "" when it is about nothing in particular). */
     target_type: string;
     target_id: number | null;
-    /**
-     * What is needed to show and link it: `post_id` or `article_id` (+ `article_slug`), `comment_id`, `excerpt`,
-     * `handle`, `match_id` (a 3X game).
-     */
-    data: {
-        post_id?: number;
-        article_id?: number;
-        article_slug?: string;
-        comment_id?: number;
-        excerpt?: string;
-        handle?: string;
-        match_id?: number;
-    };
+    /** What is needed to show and link it: the article, the comment, a short excerpt, the rating (1-5). */
+    data: { article_id?: number; article_slug?: string; comment_id?: number; excerpt?: string; rating?: number };
     is_read: boolean;
     created_at: string;
 };

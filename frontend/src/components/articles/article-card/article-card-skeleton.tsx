@@ -29,7 +29,7 @@ export function ArticleCardSkeleton() {
 }
 
 export function ArticlesListSkeleton({ count = 4 }: { count?: number }) {
-    const { t } = useTranslation()
+    const { t } = useTranslation("articles")
     return (
         <div role="status" aria-busy="true" aria-live="polite" className="flex flex-col gap-3">
             <span className="sr-only">{t("loading")}</span>

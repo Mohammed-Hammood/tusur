@@ -11,7 +11,6 @@ type SettingsT = {
         isVisible: boolean;
         opacity: number;
         hoverColor: string;
-        isExpanded: boolean;
     };
     pathBar: {
         isVisible: boolean;
@@ -21,13 +20,25 @@ type SettingsT = {
         backgroundColor: number[];
         opacity: number;
     }
+    controlPanel: {
+        isVisible: boolean;
+    }
     header: {
         marginsColor: number[];
         color: number[];
         opacity: number;
         backgroundColor: number[];
     }
-    trackers: {
+    articles:{
+        maxWidth: number;
+        fontSize: number;
+        backgroundColor: string;
+        fontColor: string;
+        fontFamily: string;
+        /** Space between the lines of the article text (a multiple of the font size). */
+        lineHeight: number;
+    }
+    goals: {
         progressBarVisibility: boolean;
     },
     footer: {
@@ -51,19 +62,6 @@ type SettingsT = {
     }
 };
 
-type TimingsT = {
-    Asr: string;
-    Dhuhr: string;
-    Fajr: string;
-    Firstthird: string;
-    Imsak: string;
-    Isha: string;
-    Lastthird: string;
-    Maghrib: string;
-    Midnight: string;
-    Sunrise: string;
-    Sunset: string;
-}
 /**
  * React 19 no longer declares the global `JSX` namespace; many components still write `JSX.Element`
  * as their return type. This keeps that name pointing at React's JSX element type.

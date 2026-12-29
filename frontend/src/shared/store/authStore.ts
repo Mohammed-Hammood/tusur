@@ -23,6 +23,7 @@ export type InitialAuthT = {
 };
 
 interface AuthStore extends AuthenticationTypes {
+  /** Without `email_verified` the store keeps what it knew (a profile change does not verify anything). */
   login: (payload: {
     profile: ProfileTypes;
     email_verified?: boolean;
@@ -32,7 +33,7 @@ interface AuthStore extends AuthenticationTypes {
   setEmailVerification: (value: boolean) => void;
   setUser: (payload: {
     profile: ProfileTypes;
-    verified_email?: boolean;
+    email_verified?: boolean;
     token?: string;
   }) => void;
   setAuthenticating: (value: boolean) => void;
@@ -57,7 +58,7 @@ export const createAuthStore = ({ token, profile, emailVerified, checking }: Ini
         isAuthenticated: true,
         isLoading: false,
         profile,
-        emailVerified: email_verified ?? false,
+        ...(email_verified !== undefined ? { emailVerified: email_verified } : {}),
         isAdmin: profile.user.is_staff,
         ...(token ? { token } : {}),
       });
@@ -80,13 +81,13 @@ export const createAuthStore = ({ token, profile, emailVerified, checking }: Ini
       set({ emailVerified });
     },
 
-    setUser({ profile, verified_email, token }) {
+    setUser({ profile, email_verified, token }) {
       set({
         profile,
+        ...(email_verified !== undefined ? { emailVerified: email_verified } : {}),
         isAuthenticated: true,
         isLoading: false,
         isAdmin: profile.user.is_staff,
-        ...(verified_email ? { emailVerified: verified_email } : {}),
         ...(token ? { token } : {}),
       });
     },

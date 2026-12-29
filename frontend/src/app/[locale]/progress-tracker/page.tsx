@@ -1,5 +1,4 @@
 "use client"
-import { AppHeading } from "@/components/shared/app-heading";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useApiErrorHandler, useAuth } from "@/components/shared/hooks";
@@ -13,7 +12,6 @@ import {
     DeleteTrackerModal,
     TrackersAnalyticsModal,
 } from "@/components/progress-tracker";
-import { QuoteCategories } from "@/components/quotes/constants";
 import { LoginRequired } from "@/components/shared/login-required";
 import { Pagination } from "@/components/shared/pagination";
 import { PathBar } from "@/components/shared/path-bar";
@@ -85,7 +83,7 @@ function ProgressTrackerPage() {
             <SideLayout>
                 <SideColumn>
                     <SideCard className="gap-1">
-                        <AppHeading icon="progress">{t("page_title")}</AppHeading>
+                        <h1 className="text-2xl font-bold tracking-tight">{t("page_title")}</h1>
                         <p className="text-sm text-muted-foreground">{t("page_description")}</p>
                     </SideCard>
                     <TrackersFilters
@@ -134,14 +132,12 @@ function ProgressTrackerPage() {
         </main>
 
         <AddEditTrackerModal
-            quoteCategories={QuoteCategories}
             open={activeModal === ModalType.Add}
             onClose={() => setActiveModal(null)}
             redirect
             filters={filters}
         />
         <AddEditTrackerModal
-            quoteCategories={QuoteCategories}
             open={!!editTrackerModal}
             onClose={() => setEditTrackerModal(null)}
             tracker={editTrackerModal}

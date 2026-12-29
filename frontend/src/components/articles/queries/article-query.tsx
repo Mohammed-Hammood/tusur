@@ -9,7 +9,7 @@ import { fetchArticle } from "./articles-api"
 export const ArticleQuery = () => {
     const params = useParams<{ article_id: string, article_slug: string }>()
     const url = Endpoints.article(params.article_id)
-    // with the token, admins also get their drafts
+    // with the token, authors also get their own drafts (admins: every draft)
     const { token } = useAuth()
 
     const { isPending, isFetching, data } = useQuery({

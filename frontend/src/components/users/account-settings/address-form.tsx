@@ -1,6 +1,7 @@
 "use client";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Form, Input, Label } from "@/components/shared/shadcn-ui";
 import { updateProfileDomain } from "../actions";
@@ -10,7 +11,7 @@ import { AuthField } from "@/components/shared/auth-field";
 import { USERS_NAMESPACE } from "./users-namespace";
 import { FormAlert, SubmitButton } from "./form-parts";
 import { ProfileDomainSchema, type ProfileDomainT } from "./model";
-import { useProfileMutation } from "../hooks/use-profile-mutation";
+import { useProfileMutation } from "./use-profile-mutation";
 import { useAuth } from "@/components/shared/hooks";
 
 /** The profile URL can be changed once every 3 months. */
@@ -33,7 +34,9 @@ export function AddressForm({ profile, onClose }: Props) {
     const { t } = useTranslation(USERS_NAMESPACE);
 
     const lastUpdated = new Date(profile.domain_last_updated).getTime();
-    const canBeChanged = Number.isNaN(lastUpdated) || Date.now() - lastUpdated >= DOMAIN_COOLDOWN_MS;
+    // the time the form was opened (render must not read the clock)
+    const [openedAt] = useState(Date.now);
+    const canBeChanged = Number.isNaN(lastUpdated) || openedAt - lastUpdated >= DOMAIN_COOLDOWN_MS;
 
     const form = useForm<ProfileDomainT>({
         resolver: zodResolver(ProfileDomainSchema),
@@ -47,7 +50,7 @@ export function AddressForm({ profile, onClose }: Props) {
     });
 
     const origin = typeof window === "undefined" ? "" : window.location.origin;
-    const domain = form.watch("domain").trim();
+    const domain = useWatch({ control: form.control, name: "domain" }).trim();
 
     return (
         <Form {...form}>
