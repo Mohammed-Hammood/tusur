@@ -1,5 +1,6 @@
 """
-[r] It sends Django's emails through the API of Resend (https://resend.com), over HTTPS, but it needs RESEND_API_KEY to be set 
+[r] It sends Django's emails through the API of Resend (https://resend.com), over HTTPS,
+but it needs RESEND_API_KEY to be set
 """
 
 import requests

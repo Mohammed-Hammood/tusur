@@ -21,4 +21,4 @@ def limit(scope: str, *rates: str) -> list[type[Throttle]]:
     return [
         type(f"Throttle_{scope}_{i}", (Throttle,), {"scope": f"{scope}:{rate}", "rate": rate})
         for i, rate in enumerate(rates)
-    ] 
+    ]

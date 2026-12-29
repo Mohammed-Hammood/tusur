@@ -16,7 +16,7 @@ class DetailSerializer(serializers.Serializer):
     detail = serializers.CharField()
 
 
-def CategoryField(**kwargs) -> serializers.ChoiceField:  # noqa: N802 
+def CategoryField(**kwargs) -> serializers.ChoiceField:  # noqa: N802
     return serializers.ChoiceField(choices=CATEGORY_VALUES, **kwargs)
 
 

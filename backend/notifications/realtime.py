@@ -1,5 +1,6 @@
 """
-[r] Real-time notifications: every change of a user's notifications is pushed to that user's open browser tabs through a websocket.
+[r] Real-time notifications: every change of a user's notifications is pushed to that user's open browser tabs
+through a websocket.
 """
 
 from __future__ import annotations
@@ -31,7 +32,7 @@ def publish(user_id: int) -> None:
     # [r] Sends the user's new unread count to the user's open sockets
     try:
         async_to_sync(get_channel_layer().group_send)(group_name(user_id), unread_event(user_id))
-    except Exception: 
+    except Exception:
         log.warning("could not push the notifications of user %s", user_id, exc_info=True)
 
 

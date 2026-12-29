@@ -101,7 +101,7 @@ def test_notifications_api(anon, api, other_api):
     assert api.get("/notifications/unread-count").json() == {"unread": 0}
 
     api.patch(f"/notifications/{first}", {"is_read": False})
-    assert api.delete("/notifications").status_code == 204  
+    assert api.delete("/notifications").status_code == 204
     assert [n["id"] for n in api.get("/notifications").json()["items"]] == [first]
     assert api.delete(f"/notifications/{first}").status_code == 204
     assert api.get("/notifications").json()["count"] == 0

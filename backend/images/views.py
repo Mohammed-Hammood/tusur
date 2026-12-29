@@ -70,8 +70,8 @@ class ImageUploadView(ApiView):
     @extend_schema(request={"multipart/form-data": ImageUploadSerializer}, responses={201: ImageSerializer})
     def post(self, request):
         """
-        [r] this method uploads an image file. any logged in user: a profile picture or a cover (`in_gallery: false, the default),
-        or a photo published in the gallery (in_gallery: true)
+        [r] this method uploads an image file. any logged in user: a profile picture or a cover
+        (`in_gallery: false, the default), or a photo published in the gallery (in_gallery: true)
         """
         data = body(request, ImageUploadSerializer)
         validate_image_upload(data["file"])

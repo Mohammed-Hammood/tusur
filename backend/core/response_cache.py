@@ -44,7 +44,7 @@ def bump(section: str) -> None:
     """[r] Makes every cached answer of the section stale."""
     try:
         cache.incr(_version_key(section))
-    except ValueError: 
+    except ValueError:
         cache.set(_version_key(section), version(section) + 1, timeout=None)
 
 

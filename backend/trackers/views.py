@@ -69,7 +69,7 @@ def _check_refs(request, data: dict) -> None:
         raise ApiError(422, f"cover_id: image {cover_id} does not exist.")
 
 
-# [r] Trackers 
+# [r] Trackers
 class TrackersView(ApiView):
     @extend_schema(parameters=[TrackerFilterSerializer], responses=paginated_schema(TrackerSerializer))
     def get(self, request):
@@ -124,7 +124,7 @@ class SharedTrackerView(ApiView):
 
     @extend_schema(responses={200: SharedTrackerSerializer, 404: None, 410: None})
     def get(self, request, token: str):
-        # [r] A tracker shared with a secret link: the tracker, all its tasks and its owner. 
+        # [r] A tracker shared with a secret link: the tracker, all its tasks and its owner.
         # Read only, no login needed
         link = _valid_link(token)
         shared = {
@@ -335,7 +335,8 @@ def _import_tasks(tracker: Tracker, tasks: list[dict]) -> int:
 class TrackersExportView(ApiView):
     @extend_schema(responses=TrackersExportSerializer)
     def get(self, request):
-        # [r] this method returns all the trackers of the user with their tasks, as a file to keep or to import elsewhere
+        # [r] this method returns all the trackers of the user with their tasks,
+        # as a file to keep or to import elsewhere
         trackers = Tracker.objects.filter(owner=request.user).prefetch_related(
             Prefetch("tasks", queryset=Task.objects.order_by("created_at"))
         )
@@ -365,7 +366,8 @@ class TrackersImportView(ApiView):
     @extend_schema(request=TrackersImportSerializer, responses={201: ImportResultSerializer})
     @transaction.atomic
     def post(self, request):
-        # [r] this method adds the trackers of an export (always as new trackers: nothing is overwritten). Tasks come stopped.
+        # [r] this method adds the trackers of an export (always as new trackers: nothing is overwritten).
+        # Tasks come stopped.
         trackers = body(request, TrackersImportSerializer)["trackers"]
         usable_covers = set(
             Image.objects.filter(
@@ -388,7 +390,8 @@ class TrackersImportView(ApiView):
 class TrackerTasksExportView(ApiView):
     @extend_schema(responses=TrackerTasksExportSerializer)
     def get(self, request, tracker_id: int):
-        # [r] this method returns the tasks of one tracker (active and archived), as a file to keep or to import in another tracker
+        # [r] this method returns the tasks of one tracker (active and archived),
+        # as a file to keep or to import in another tracker
         tracker = _my_tracker(request, tracker_id)
         data = {
             "version": EXPORT_VERSION,

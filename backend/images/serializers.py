@@ -16,7 +16,8 @@ def absolute_src(image, context) -> str:
 
 
 class ImageBriefSerializer(serializers.Serializer):
-    # [r] This serializer is used to display a brief version of an image inside another object (profile picture, article cover, ...)
+    # [r] This serializer is used to display a brief version of an image inside another object
+    # (profile picture, article cover, ...)
 
     id = serializers.IntegerField()
     title = serializers.CharField()
